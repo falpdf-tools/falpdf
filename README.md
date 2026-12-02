@@ -7,6 +7,40 @@ no build step. Static files only — ready for GitHub Pages.
 - Live: https://falpdf.com
 - Privacy: your files never leave your browser. Every tool says so on screen.
 
+## P0 SEO (2026-12-02) — prerendered homepage + alias canonical fix
+
+**P0-1 — Homepage prerendered (audit C1).** `index.html` used to have an
+empty `<main id="app">` — hero, H1, tool grid, FAQ were all JS-injected.
+Now the homepage ships static HTML: H1 "Everything You Need to Work With
+PDFs.", search box, filter pills, all 55 tool cards + 6 Popular cards (61
+cards, each with its real icon SVG, title, description and clean-URL link),
+Why Choose, How It Works, all 7 FAQs as static text, CTA band. Built by
+`/tmp/gen-homepage.js` (build-time only, NOT deployed) which calls the REAL
+`homeHTML()` from `assets/js/app.js` (exposed as `window.FALPDF.homeHTML`)
+with the REAL registry + icons, so static content can never drift from what
+the app renders; static card links use clean canonical URLs. `index.html`
+grew 26,196 → 95,156 bytes. Head (title/meta/canonical/JSON-LD) untouched.
+On load, `route()` hydrates the static markup (binds events) instead of
+replacing it — once per page load — and `bindHome()` refreshes the Recently
+used section from localStorage, so search, filters, dark mode, hamburger,
+tool routing and recently-used all work exactly as before.
+
+**P0-2 — Alias duplicates fixed (audit C2).** Canonical per pair:
+`/merge-pdf`, `/split-pdf`, `/compress-pdf` are PRIMARY (short, memorable,
+already requested for indexing). `/pdf-merger`, `/pdf-splitter`,
+`/pdf-compressor` are SECONDARY: they still open the tool for users, but
+their canonical + og:url + JSON-LD URLs now point at the primary (the 3
+secondary files are now byte-identical to their primaries). Sitemap dropped
+the 3 secondaries: 63 → **60 URLs** (home + 52 canonical tools + 3
+primaries + 4 legal). `llms.txt` links point at primaries and notes the
+alternates. Hash routes (`#/pdf-merger` etc.) and `404.html` still work.
+NOTE: `/tmp/gen-tool-pages.js` predates this decision — it would regenerate
+the secondaries with self-referencing canonicals and its sitemap cross-check
+expects 55 tool URLs in the sitemap. Do NOT re-run it without updating its
+canonical logic first. Minor known leftover: related-tool links on tool
+pages still point at the secondary slugs for the 3 tools; the canonical
+consolidates them (P1 cleanup).
+
 ## Design — v3 iLovePDF-style redesign (2026-12-02)
 
 One brand colour: red `#E5322D` (from the new red F logo). Background pale

@@ -274,3 +274,44 @@ so the router keeps the prerendered legal content instead of replacing
 `#app` with the homepage. No AdSense code and no Google Analytics were
 added (no IDs exist — do not invent them). `google19427044bf261ac5.html`
 was not touched. Generator: `/tmp/add-legal-pages.js` (build-time only).
+
+## P1 SEO — per-tool content + category pages (2026-12-02, deploy-ready, not yet live)
+
+- **Per-tool SEO content (all 55 tools):** every prerendered tool page now has a
+  unique intro paragraph, 4–6 tool-specific "How to use" steps, a "Formats and
+  limits" section and 2–4 per-tool FAQs (180 unique FAQs total, 0 duplicates
+  across tools), plus 3–5 related tools linked by canonical URL. Content was
+  written from each tool's actual code — honest limits are stated (e.g. PDF
+  Compressor only re-saves via pdf-lib; Summarizer/Rewriter are rule-based;
+  Translator is English-input MyMemory with an Urdu word-list fallback; local
+  AI tools download 100–500 MB models on first use with labelled fallbacks).
+  JSON-LD on tool pages is now SoftwareApplication + BreadcrumbList (Home /
+  Category / Tool) + FAQPage matching the visible FAQs.
+- **P0 leftovers fixed:** related-tool links repointed to canonical primaries
+  (/merge-pdf, /split-pdf, /compress-pdf — no secondary-slug hrefs remain
+  anywhere in the generated pages); homepage head ItemList JSON-LD now lists
+  the primaries; `/tmp/gen-tool-pages.js` was rewritten as v2 (the old one
+  predated P0-2 and would have restored self-canonicals on re-run).
+- **Real category pages (7, new):** /pdf-tools (12), /image-tools (10),
+  /ai-tools (8), /developer-tools (10), /productivity-tools (10),
+  /local-ai-tools (5), and /tools (all 55 grouped by category). Each has its
+  own title/meta/canonical/H1/intro/tool grid and WebPage + BreadcrumbList +
+  ItemList JSON-LD. Wired in via the homepage "Browse by category" row, footer
+  headings (PDF/Image/Everyday) + a footer "Browse by category" line, and
+  tool-page breadcrumbs (now clean URLs, not #/category/...). `app.js` gained a
+  `CATEGORY_PAGES` guard (same pattern as `LEGAL_PAGES`) so direct loads keep
+  the static category content; hash routes (#/category/...) still work.
+- **Sitemap 60 -> 67 URLs** (home + 55 canonical tools + 7 category/all-tools
+  + 4 legal); llms.txt gained a "Browse by category" section.
+- **Tests:** 1407 curl/raw-HTML checks 0 fail (all 67 sitemap URLs 200, every
+  tool page's intro/steps/FAQs in raw HTML without JS, alias pages
+  byte-identical to primaries, category pages correct); 30 jsdom checks 0 fail
+  (homepage hydration/search/filter/dark mode/hamburger, category guards,
+  tool pages, hash routes, word counter 6, percentage 20% of 150 = 30).
+  Generators: `/tmp/gen-tool-pages.js` (v2, idempotent — re-run produces
+  identical files), content data `/tmp/tool-seo-content.json` (merged from
+  `/tmp/tool-seo-{pdf,image-dev,ai-personal}.json`).
+- **Still needs a real-browser/Search Console check after redeploy:** re-test
+  the homepage + one category page in Search Console URL Inspection; submit
+  the updated sitemap (67 URLs) so the 7 new pages are discovered; request
+  indexing for the 7 category pages within the daily quota.

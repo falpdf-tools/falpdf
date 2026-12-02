@@ -259,15 +259,32 @@
     desc: 'Reduce PDF file size in the browser',
     render: function (body, ctx) {
       body.appendChild(privacyNote());
-      body.appendChild(el('p', '', 'Honest note: this re-saves your PDF with object streams, which removes some overhead. True image recompression is limited in the browser, so savings may be small — especially for PDFs that are mostly scanned images.'));
+      body.appendChild(el('p', '', 'Honest note: in-browser compression re-saves your PDF, which removes some overhead. True image recompression is limited in the browser, so savings may be small — especially for PDFs that are mostly scanned images.'));
       var input = fileInput('pdf-compressor-input', '.pdf,application/pdf', false);
       var info = el('p', '', 'No file chosen yet.');
       var status = statusEl();
       var btn = el('button', 'btn', 'Compress PDF');
       btn.disabled = true;
-      var file = null;
+      var file = null, quality = 'recommended';
+      var qGroup = el('div', 'quality-group');
+      var qLevels = [
+        ['recommended', 'Recommended', 'Best balance — re-saves with object streams. Smallest size without changing the PDF structure.'],
+        ['smaller', 'Smaller file', 'Same re-save as Recommended. In the browser there is no separate image recompression, so the extra saving over Recommended is usually tiny — pick this if every kilobyte counts.'],
+        ['maximum', 'Maximum quality', 'Keeps the original file structure (no object streams). Largest output, most compatible — use it if the compressed file has any display problem.']
+      ];
+      qLevels.forEach(function (q) {
+        var lab = document.createElement('label'); lab.className = 'quality-option' + (q[0] === 'recommended' ? ' selected' : '');
+        var radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'pdf-compressor-quality'; radio.value = q[0]; radio.checked = q[0] === 'recommended';
+        radio.addEventListener('change', function () { quality = q[0]; Array.prototype.forEach.call(qGroup.querySelectorAll('.quality-option'), function (o) { o.classList.toggle('selected', o.contains(radio) || o.querySelector('input').checked); }); });
+        var txt = document.createElement('span');
+        var b = document.createElement('b'); b.textContent = q[1]; txt.appendChild(b);
+        var sp = document.createElement('span'); sp.textContent = q[2]; txt.appendChild(sp);
+        lab.appendChild(radio); lab.appendChild(txt); qGroup.appendChild(lab);
+      });
       body.appendChild(labelEl('pdf-compressor-input', 'Choose a PDF:'));
-      body.appendChild(input); body.appendChild(info); body.appendChild(btn); body.appendChild(status);
+      body.appendChild(input); body.appendChild(info);
+      body.appendChild(el('p', '', 'Compression quality:'));
+      body.appendChild(qGroup); body.appendChild(btn); body.appendChild(status);
       input.addEventListener('change', function () {
         file = (input.files && input.files[0]) || null;
         if (!file || !isPdf(file)) { setStatus(status, 'Please choose a PDF file.', false); btn.disabled = true; return; }
@@ -280,7 +297,7 @@
         var before = file.size;
         loadPdfLib(ctx).then(function (PDFLib) {
           return readAsArrayBuffer(file).then(function (buf) { return PDFLib.PDFDocument.load(buf); });
-        }).then(function (doc) { return doc.save({ useObjectStreams: true }); })
+        }).then(function (doc) { return doc.save({ useObjectStreams: quality !== 'maximum' }); })
           .then(function (bytes) {
             downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'compressed.pdf');
             var after = bytes.length, pct = before ? Math.round((1 - after / before) * 100) : 0;

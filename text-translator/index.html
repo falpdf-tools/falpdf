@@ -63,8 +63,44 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "AI & Productivity",
+          "item": "https://falpdf.com/ai-tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "Text Translator",
           "item": "https://falpdf.com/text-translator"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/text-translator#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I translate from a language other than English?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The tool is built for English input: it sends your text to MyMemory with the language pair en plus your chosen target language."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if the translation service is unreachable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For Urdu, the tool shows the offline word-by-word dictionary fallback and says so clearly; for other languages it leaves the output empty and reports that translation needs internet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How good is the offline Urdu lookup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It only replaces words and phrases in its small built-in list, such as hello, thank you, good morning and friend, and leaves unmatched words in English, so it is a word lookup rather than a sentence translation."
+          }
         }
       ]
     }
@@ -80,12 +116,52 @@
       <span class="logo-text">Fal<b>PDF</b></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#/" data-scroll="home" class="active">Home</a>
-      <a href="#/tools" data-scroll="tools">All Tools</a>
-      <a href="#/features" data-scroll="features">Features</a>
-      <a href="#/how" data-scroll="how">How It Works</a>
+      <a href="/merge-pdf" data-tool="pdf-merger">Merge PDF</a>
+      <a href="/split-pdf" data-tool="pdf-splitter">Split PDF</a>
+      <a href="/compress-pdf" data-tool="pdf-compressor">Compress PDF</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-to-jpg,jpg-to-pdf,pdf-to-text,document-converter,screenshot-to-pdf">Convert PDF <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/document-converter">Document Converter</a>
+          <a href="/screenshot-to-pdf">Screenshot to PDF</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-merger,pdf-splitter,pdf-compressor,pdf-to-jpg,jpg-to-pdf,pdf-page-organizer,pdf-to-text,pdf-page-numbering,pdf-watermark,word-counter,text-diff-checker,document-converter">All PDF Tools <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-merger">PDF Merger</a>
+          <a href="/pdf-splitter">PDF Splitter</a>
+          <a href="/pdf-compressor">PDF Compressor</a>
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-page-organizer">PDF Page Organizer</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/pdf-page-numbering">PDF Page Numbering</a>
+          <a href="/pdf-watermark">PDF Watermark</a>
+          <a href="/word-counter">Word Counter</a>
+          <a href="/text-diff-checker">Text Diff Checker</a>
+          <a href="/document-converter">Document Converter</a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
+      <div class="nav-dropdown">
+        <button class="icon-btn apps-btn" id="apps-btn" type="button" aria-label="All tools" title="All tools" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="nav-menu right" role="menu">
+          <div class="menu-head">All tools</div>
+          <a href="/pdf-tools">PDF Tools</a>
+          <a href="/image-tools">Image Tools</a>
+          <a href="/ai-tools">AI Tools</a>
+          <a href="/developer-tools">Developer Tools</a>
+          <a href="/productivity-tools">Everyday Tools</a>
+          <a href="/tools">All 55 tools</a>
+        </div>
+      </div>
       <button class="icon-btn" id="nav-search-btn" type="button" aria-label="Search tools" title="Search tools">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
@@ -98,7 +174,7 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>AI &amp; Productivity</span> &nbsp;/&nbsp; Text Translator</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1EDF4"/><path d="M28 6l10 10H28z" fill="#B8D5E5"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#B8D5E5"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#B8D5E5"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0369A1"/><circle cx="38" cy="37" r="11" fill="#fff"/><ellipse cx="38" cy="37" rx="4.5" ry="11" fill="none" stroke="#0369A1" stroke-width="2"/><path d="M27 37h22" stroke="#0369A1" stroke-width="2"/><text x="51" y="54" font-size="14" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">A</text></svg></div><div><h1>Text Translator</h1><p>Translate text (free API fallback, no key). Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">AI &amp; Productivity</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><h2 class="section-title">How to use the Text Translator</h2><p>Translate text (free API fallback, no key). The tool runs entirely in your browser, so your files never leave your device — there is no server processing them and nothing is stored online.</p><ol class="how-steps"><li><strong>Open the tool below</strong> — it loads instantly, with no account and no install.</li><li><strong>Add your input</strong> — choose a file on your device, or type or paste your text or values.</li><li><strong>Get your result</strong> — adjust the options if the tool has any, then download or copy the result.</li></ol><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/ai-prompt-generator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FCE6E6"/><path d="M28 6l10 10H28z" fill="#F8C6C4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F8C6C4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F8C6C4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E5322D"/><path d="M40 25l3.8 8.2L52 37l-8.2 3.8L40 49l-3.8-8.2L28 37l8.2-3.8z" fill="#fff"/><path d="M53 27l1.4 3.1L57.5 31.5l-3.1 1.4L53 36l-1.4-3.1-3.1-1.4 3.1-1.4z" fill="#fff"/></svg></span><h3>AI Prompt Generator</h3><p>Generate ready-made AI prompts</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/prompt-organizer"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#F6EAE1"/><path d="M28 6l10 10H28z" fill="#EACFBA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#EACFBA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#EACFBA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#B45309"/><rect x="27" y="28" width="12" height="5" rx="2" fill="#fff"/><path d="M26 33h28v13a3 3 0 0 1-3 3H29a3 3 0 0 1-3-3z" fill="#fff"/><rect x="30" y="38" width="14" height="3" rx="1.5" fill="#B45309"/><rect x="30" y="43" width="10" height="3" rx="1.5" fill="#B45309"/></svg></span><h3>Prompt Organizer</h3><p>Save and organise your prompts in this browser</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/prompt-formatter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E4EAFA"/><path d="M28 6l10 10H28z" fill="#C0CDF4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C0CDF4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C0CDF4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#1D4ED8"/><rect x="28" y="30" width="18" height="4" rx="2" fill="#fff"/><rect x="28" y="38" width="22" height="4" rx="2" fill="#fff"/><rect x="28" y="46" width="14" height="4" rx="2" fill="#fff"/><path d="M53 26l1.4 3.1 3.1 1.4-3.1 1.4L53 35l-1.4-3.1-3.1-1.4 3.1-1.4z" fill="#fff"/></svg></span><h3>Prompt Formatter</h3><p>Structure messy prompts into a clean format</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/markdown-editor"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E7E8EB"/><path d="M28 6l10 10H28z" fill="#C6CACF"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C6CACF"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C6CACF"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#334155"/><rect x="30" y="26" width="18" height="28" rx="2" fill="#fff"/><text x="39" y="41" font-size="15" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#334155" text-anchor="middle">M</text><path d="M39 45v5M36.5 47.5L39 50l2.5-2.5" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Markdown Editor</h3><p>Write Markdown with live preview</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/ai-tools">AI &amp; Productivity</a> &nbsp;/&nbsp; Text Translator</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1EDF4"/><path d="M28 6l10 10H28z" fill="#B8D5E5"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#B8D5E5"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#B8D5E5"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0369A1"/><circle cx="38" cy="37" r="11" fill="#fff"/><ellipse cx="38" cy="37" rx="4.5" ry="11" fill="none" stroke="#0369A1" stroke-width="2"/><path d="M27 37h22" stroke="#0369A1" stroke-width="2"/><text x="51" y="54" font-size="14" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">A</text></svg></div><div><h1>Text Translator</h1><p>Translate text (free API fallback, no key). Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">AI &amp; Productivity</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><p class="lead" style="font-size:17px">The Text Translator translates English text into Urdu, Spanish, French, German or Arabic using the free MyMemory API, with no key and no signup, so translation needs an internet connection. If the API cannot be reached, Urdu gets a clearly labelled offline fallback — a small built-in English-to-Urdu word list that replaces only the words it knows and leaves the rest in English. Choosing English as the target simply returns the text unchanged.</p><h2 class="section-title">How to use the Text Translator</h2><ol class="how-steps"><li>Paste or type English text into the English text box.</li><li>Choose a target language from the Translate to dropdown — Urdu, Spanish, French, German, Arabic or English.</li><li>Click Translate and wait for the MyMemory result in the Translation box.</li><li>If you are offline and want Urdu, click Offline word lookup (Urdu) instead for the dictionary fallback.</li><li>Click Copy to copy the translation, or Clear to empty both boxes.</li></ol><h2 class="section-title">Formats and limits</h2><p><strong>Formats:</strong> Input is English plain text; output is translated plain text in the chosen language, shown in a read-only box and copyable.</p><p><strong>Limits:</strong> Translation needs internet and the free MyMemory service can rate-limit or fail; the offline fallback is word-by-word English-Urdu only and is not a full translation.</p><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Frequently asked questions</h2><details class="faq-item"><summary>Can I translate from a language other than English?</summary><p>No. The tool is built for English input: it sends your text to MyMemory with the language pair en plus your chosen target language.</p></details><details class="faq-item"><summary>What happens if the translation service is unreachable?</summary><p>For Urdu, the tool shows the offline word-by-word dictionary fallback and says so clearly; for other languages it leaves the output empty and reports that translation needs internet.</p></details><details class="faq-item"><summary>How good is the offline Urdu lookup?</summary><p>It only replaces words and phrases in its small built-in list, such as hello, thank you, good morning and friend, and leaves unmatched words in English, so it is a word lookup rather than a sentence translation.</p></details><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/text-summarizer"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2EFEE"/><path d="M28 6l10 10H28z" fill="#BCD9D6"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCD9D6"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCD9D6"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0F766E"/><rect x="28" y="27" width="24" height="3.6" rx="1.8" fill="#fff"/><rect x="28" y="32.5" width="24" height="3.6" rx="1.8" fill="#fff"/><rect x="28" y="38" width="24" height="3.6" rx="1.8" fill="#fff"/><path d="M41 43v4M38.5 44.5L41 47l2.5-2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="49" width="12" height="3.6" rx="1.8" fill="#fff"/><rect x="28" y="54" width="8" height="3.6" rx="1.8" fill="#fff"/></svg></span><h3>Text Summarizer</h3><p>Summarise text locally, no API</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/text-rewriter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#F7E3EC"/><path d="M28 6l10 10H28z" fill="#EDBED2"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#EDBED2"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#EDBED2"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#BE185D"/><g transform="rotate(45 41 40)"><rect x="37" y="25" width="8" height="19" rx="2" fill="#fff"/><path d="M37 44h8l-4 9z" fill="#fff"/><path d="M39.6 49.5h2.8L41 53z" fill="#BE185D"/></g><rect x="28" y="52" width="12" height="3" rx="1.5" fill="#fff"/></svg></span><h3>Text Rewriter</h3><p>Rewrite text with local paraphrase helpers</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/speech-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2F2F1"/><path d="M28 6l10 10H28z" fill="#BBE1DE"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BBE1DE"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BBE1DE"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0D9488"/><rect x="30" y="27" width="8" height="13" rx="4" fill="#fff"/><path d="M26 35a8 8 0 0 0 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="32" y="43" width="4" height="5" fill="#fff"/><path d="M46 33a6.5 6.5 0 0 1 0 8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50.5 29.5a11 11 0 0 1 0 15" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Speech to Text</h3><p>Voice typing with your microphone</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/audio-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="37" y="26" width="8" height="13" rx="4" fill="#fff"/><path d="M33 34a8 8 0 0 0 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="39" y="42" width="4" height="5" fill="#fff"/><rect x="28" y="49" width="3" height="5" rx="1.5" fill="#fff"/><rect x="33" y="47" width="3" height="7" rx="1.5" fill="#fff"/><rect x="38" y="50" width="3" height="4" rx="1.5" fill="#fff"/><rect x="43" y="47" width="3" height="7" rx="1.5" fill="#fff"/><rect x="48" y="49" width="3" height="5" rx="1.5" fill="#fff"/><rect x="53" y="50" width="3" height="4" rx="1.5" fill="#fff"/></svg></span><h3>Audio to Text</h3><p>Transcribe uploaded audio in your browser</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/local-ai-chat"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FCE6E6"/><path d="M28 6l10 10H28z" fill="#F8C6C4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F8C6C4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F8C6C4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E5322D"/><rect x="27" y="27" width="25" height="16" rx="7" fill="#fff"/><path d="M33 43l-2.5 8 8.5-8z" fill="#fff"/><path d="M41 29.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#E5322D"/></svg></span><h3>Local AI Chat</h3><p>Chat with a small AI model in your browser</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -107,7 +183,7 @@
         <p style="margin:14px 0 0;max-width:320px">Free daily-use tools that run entirely in your browser. Merge, compress, convert and organise PDFs — plus image, AI, developer and everyday tools. No signup, no API key.</p>
       </div>
       <div>
-        <h4>PDF Tools</h4>
+        <h4><a href="/pdf-tools">PDF Tools</a></h4>
         <ul>
           <li><a href="#/pdf-merger">PDF Merger</a></li>
           <li><a href="#/pdf-splitter">PDF Splitter</a></li>
@@ -124,7 +200,7 @@
         </ul>
       </div>
       <div>
-        <h4>Image Tools</h4>
+        <h4><a href="/image-tools">Image Tools</a></h4>
         <ul>
           <li><a href="#/image-compressor">Image Compressor</a></li>
           <li><a href="#/image-resizer">Image Resizer</a></li>
@@ -154,7 +230,7 @@
         </ul>
       </div>
       <div>
-        <h4>Everyday Tools</h4>
+        <h4><a href="/productivity-tools">Everyday Tools</a></h4>
         <ul>
           <li><a href="#/age-calculator">Age Calculator</a></li>
           <li><a href="#/percentage-calculator">Percentage Calculator</a></li>
@@ -182,6 +258,7 @@
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
       <span>Your files never leave your browser.</span>
     </div>
+    <div class="footer-cats">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All Tools</a></div>
   </div>
 </footer>
 <div id="toast-root" aria-live="polite"></div>

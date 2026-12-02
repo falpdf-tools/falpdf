@@ -224,7 +224,7 @@ window.FALPDF = window.FALPDF || {};
     if(a.indexOf('audio')>=0) return 'Select Audio File';
     return 'Select File';
   }
-  function enhanceDropzones(body){
+  function enhanceDropzones(body, opts){
     // Always build the dropzone UI (hidden native input + red Select pill).
     // Only the drag-and-drop file *assignment* needs DataTransfer; click-to-
     // browse works without it, including in headless test environments.
@@ -294,8 +294,14 @@ window.FALPDF = window.FALPDF || {};
         }catch(err){ showToast('Drop did not work in this browser — please use the red Select button instead.', 'error'); }
       });
     });
-    // Gate settings/process controls until a file is chosen (file tools only)
-    if(workspace && body.querySelector('input[type=file]')){
+    // Gate settings/process controls until a file is chosen (file tools only).
+    // Skipped when opts.noGate: tools that also work WITHOUT a file (Document
+    // Converter takes typed text; QR Scanner can use the camera). Gating those
+    // locked their controls forever on the text/camera path — the gate only
+    // lifts when a file is chosen, so typing text left the Convert button pale
+    // pink and mouse-dead (keyboard Enter bypasses pointer-events, which is
+    // why Enter still worked). Each tool still guards empty input itself.
+    if(workspace && body.querySelector('input[type=file]') && !(opts && opts.noGate)){
       workspace.classList.add('needs-file');
       Array.prototype.forEach.call(body.children, function(child){
         if(child.classList && !child.classList.contains('dropzone') && child.tagName!=='P') child.classList.add('gated');
@@ -334,7 +340,8 @@ window.FALPDF = window.FALPDF || {};
       downloadText: downloadText, toast: toast };
     try { t.render(document.getElementById('tool-body'), ctx2); }
     catch(e){ var st=document.getElementById('tool-status'); if(st){ st.textContent='This tool failed to load: '+e.message; st.className='status error'; } }
-    enhanceDropzones(document.getElementById('tool-body'));
+    // noGate for tools with a working non-file path (see enhanceDropzones).
+    enhanceDropzones(document.getElementById('tool-body'), { noGate: t.slug === 'document-converter' || t.slug === 'qr-code-scanner' });
     // Processing state: show the (indeterminate) progress bar while a tool
     // works, hide it on download (ctx2.downloadBlob) or when the status line
     // reports Done / a failure. The bar is honest UI feedback, not a timer.

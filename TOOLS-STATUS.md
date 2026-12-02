@@ -3,6 +3,39 @@
 55 tools total: 50 core + 5 local AI features. All registered, no duplicates.
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
 
+## P0 SEO (2026-12-02) — prerendered homepage (C1) + alias canonical fix (C2)
+
+- **P0-1 — Homepage prerendered.** `index.html` shipped an empty
+  `<main id="app">`; hero, H1, grid, FAQ were JS-only. Generator
+  `/tmp/gen-homepage.js` (build-time only, NOT deployed) calls the REAL
+  `homeHTML()` from `assets/js/app.js` (exposed as `window.FALPDF.homeHTML`)
+  with the REAL registry (55 tools, parsed from `assets/js/tools/*.js`) and
+  REAL icons, and writes the result as static HTML into `<main id="app">`.
+  Static content: H1, search box, filter pills, 61 cards (55 all-grid + 6
+  Popular, each with real icon SVG, title, description, clean-URL link), Why
+  Choose, How It Works, all 7 FAQs as static text, CTA band. Static card
+  links use clean canonical URLs (`/merge-pdf` etc. for the 3 aliased
+  tools). `index.html` 26,196 → 95,156 bytes; head (title/meta/canonical/
+  JSON-LD) untouched. Hydration: `route()` binds events to the static
+  markup instead of replacing it (once per page load); `bindHome()` refreshes
+  the Recently used section from localStorage. Search, filters, dark mode,
+  hamburger, tool routing, recently-used all work as before.
+- **P0-2 — Alias canonical fix.** Primaries: `/merge-pdf`, `/split-pdf`,
+  `/compress-pdf`. Secondaries `/pdf-merger`, `/pdf-splitter`,
+  `/pdf-compressor` still open the tool, but their canonical + og:url +
+  JSON-LD URLs point at the primary; the 3 files are now byte-identical to
+  their primaries. Sitemap: 63 → **60 URLs** (secondaries removed).
+  `llms.txt`: links point at primaries + alternate-URL note. Hash routes
+  and `404.html` unchanged.
+- **Generator warning:** `/tmp/gen-tool-pages.js` predates P0-2 and would
+  regenerate the secondaries with self-referencing canonicals (and its
+  sitemap cross-check expects 55 tool URLs). Do NOT re-run it without
+  updating its canonical logic. It also requires an empty `<main id="app">`
+  placeholder in `index.html`, which the homepage prerender removed.
+- **Known leftover (minor):** related-tool links on tool pages still point
+  at the secondary slugs for the 3 tools; the canonical consolidates them.
+  P1 cleanup.
+
 ## SEO fix (2026-12-02) — prerendered tool pages: clean URLs now return HTTP 200
 
 - **The problem (found by Google Search Console):** the site was a hash-routed

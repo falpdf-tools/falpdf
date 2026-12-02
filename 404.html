@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FalPDF — Redirecting…</title>
+<meta name="robots" content="noindex">
+<script>
+/* GitHub Pages SPA fallback: a clean URL like /merge-pdf becomes /#/pdf-merger.
+   Only real tool slugs (and the 3 brief aliases) redirect to a tool page;
+   anything else goes home. */
+(function(){
+  var SLUGS = ["ai-prompt-generator","prompt-organizer","prompt-formatter","markdown-editor","text-summarizer","text-rewriter","text-translator","ai-response-formatter","pdf-merger","pdf-splitter","pdf-compressor","pdf-to-jpg","jpg-to-pdf","pdf-page-organizer","pdf-to-text","pdf-page-numbering","pdf-watermark","word-counter","text-diff-checker","document-converter","image-compressor","image-resizer","image-cropper","background-remover","image-format-converter","image-to-webp","webp-to-png","screenshot-to-pdf","image-color-picker","social-media-image-resizer","json-formatter","json-validator","base64-encoder-decoder","url-encoder-decoder","qr-code-generator","qr-code-scanner","password-generator","uuid-generator","html-previewer","color-picker-hex-converter","age-calculator","percentage-calculator","discount-calculator","emi-calculator","unit-converter","date-difference-calculator","time-zone-converter","pomodoro-timer","text-case-converter","typing-speed-tester","local-ai-chat","audio-to-text","speech-to-text","image-to-text","ai-image-description"];
+  var ALIASES = {"merge-pdf":"pdf-merger","split-pdf":"pdf-splitter","compress-pdf":"pdf-compressor"};
+  var path = (window.location.pathname || "/").replace(/^\/+|\/+$/g, "");
+  var slug = ALIASES[path] || path;
+  if (SLUGS.indexOf(slug) >= 0) { window.location.replace("/#/" + slug); }
+  else if (path.indexOf("category/") === 0) { window.location.replace("/#/" + path); }
+  else { window.location.replace("/#/"); }
+})();
+</script>
+</head>
+<body><p>Redirecting to FalPDF… <a href="/#/">Go home</a></p></body>
+</html>

@@ -56,4 +56,7 @@
   <url><loc>https://falpdf.com/#/speech-to-text</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://falpdf.com/#/image-to-text</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://falpdf.com/#/ai-image-description</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://falpdf.com/merge-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://falpdf.com/split-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://falpdf.com/compress-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

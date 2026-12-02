@@ -3,7 +3,39 @@
 55 tools total: 50 core + 5 local AI features. All registered, no duplicates.
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
 
-## How it was tested (2026-12-02)
+## Premium redesign (2026-12-02) — what changed
+
+- `index.html`: new sticky navbar (logo image, Home / All Tools / Features /
+  How It Works, global search, theme toggle, honest Log in / Sign Up modal),
+  rich footer, toast root, Google Fonts, pre-paint theme script, favicon now
+  the official logo mark (was an inline SVG "F").
+- `assets/css/style.css`: full rewrite — violet system + logo violet→blue→
+  cyan gradient (`#7057F5` / `#8B5CF6` / `#2563EB` / `#38BDF8`), light +
+  dark themes, pastel per-category card tints, hero/tool-page/FAQ/CTA/footer
+  components, dropzone + toast + modal styles, responsive breakpoints,
+  `prefers-reduced-motion` respected, `overflow-x: clip` guard.
+- `assets/js/app.js`: rewritten shell (registry/routing preserved) — hero
+  with inline-SVG illustration, Popular PDF Tools, All Tools directory with
+  live search + category chips + PDF sub-filters (Organize / Optimize /
+  Convert to / Convert from / Edit / Security), recently-used tools
+  (localStorage), How It Works, Why Choose, FAQ, final CTA, dedicated tool
+  pages (breadcrumb, per-tool SVG illustration, related tools, "Process
+  another file"), drag-and-drop zone wrapper around existing file inputs,
+  honest download toasts, clean-URL aliases (`merge-pdf`, `split-pdf`,
+  `compress-pdf` only).
+- `404.html` (new): GitHub Pages fallback redirecting clean tool URLs to
+  hash routes; unknown paths go home.
+- `sitemap.xml`: 59 URLs (home + 55 hash routes + 3 clean aliases).
+- `assets/js/tools/*.js`: **not modified** — all processing logic untouched.
+  One styling fix was made in CSS, not in tool code: dev.js / image.js render
+  plain `<button>` elements with no `.btn` class, which the old `.tool-page
+  button` rule styled; the redesign's workspace buttons are now styled by a
+  `.tool-workspace button` rule so none renders as a browser-default button.
+- Logo assets (`assets/img/`): `logo.png` (official, 1536×1024, source +
+  og:image), `logo-mark.png` 256×256, `logo-mark-512.png`, `apple-touch-icon.png`
+  180×180, `favicon-32.png`, `favicon-48.png`, `favicon.ico` (16/32/48).
+
+## How it was tested (2026-12-02, redesign re-test)
 
 - `node --check` passes on `app.js` and all 6 tool files.
 - Node registration harness: **55/55 tools register**, exact expected slugs,
@@ -28,6 +60,47 @@ Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
   `window.scrollTo` is unimplemented in jsdom (works in browsers); jsdom has
   no canvas, so image tools that need canvas could not be download-tested
   headlessly — they are code-verified and need one real-browser check.
+
+## Redesign re-test results (2026-12-02, jsdom + Node)
+
+- `node --check` passes on `app.js` and all 6 tool files.
+- Registration harness: **55/55 tools register**, counts 8 / 12 / 10 / 10 / 10 / 5,
+  no duplicates, all have `render`, no missing/extra slugs.
+- Homepage (served over HTTP, jsdom): hero heading "Everything You Need to
+  Work With PDFs.", hero SVG, 6 Popular PDF cards, **55 All-Tools cards**,
+  navbar (Home / All Tools / Features / How It Works), logo-mark image in
+  navbar + footer + CTA, favicon links (ico/32/48/apple-touch), no JS errors.
+- Theme toggle: light → dark, persisted in localStorage (`falpdf-theme`),
+  toggles back; init runs immediately when the DOM is already parsed (fixed
+  a delayed-init issue found in testing).
+- Search/filters: "qr code" → 2 cards; no-match → empty state shown;
+  Clear search → 55; PDF filter → 12 cards + sub-filters visible; Organize
+  sub-filter → 4; Security sub-filter → 0 cards + honest "not available"
+  empty state (no fake tools).
+- Aliases + 404: `#/merge-pdf` → PDF Merger page; `404.html` logic verified
+  in isolation: `/merge-pdf` → `/#/pdf-merger`, `/pdf-merger` →
+  `/#/pdf-merger`, `/pdf-to-word` → `/#/` (home — no such tool),
+  `/category/pdf` → `/#/category/pdf`.
+- Dedicated tool pages (one per category + more): breadcrumb, tool hero
+  with per-tool SVG illustration, related tools (4), "Process another file",
+  recently-used section appears after visiting tools. Dropzones: 1 per
+  file tool when `DataTransfer` exists (real browsers); jsdom has no
+  `DataTransfer`, so the enhancer deliberately leaves native inputs alone
+  there. Login modal opens with the honest "no account needed" message.
+- Functional spot checks (same values as before the redesign): word counter,
+  JSON formatter (`{"b":1}` pretty-printed), summarizer, percentage
+  (20% of 150 = 30), EMI ($8,791.59/mo), password generator (16 chars,
+  "Strong (67/100)"), Base64 (`Hello FalPDF` → `SGVsbG8gRmFsUERG`),
+  QR generator status "QR code generated.", image-compressor empty state
+  ("Please choose an image first."), category PDF route → 12 cards.
+  PDF merge algorithm re-verified in Node with pdf-lib: 2 one-page PDFs →
+  valid 2-page PDF (1,036 bytes).
+- One real bug found and fixed during testing: plain `<button>` elements
+  from dev.js/image.js were unstyled in the new layout (see redesign notes
+  above); verified fixed via computed style (violet→blue gradient).
+- The old debug script `debug2.js` crashes at the password step because it
+  selects `#tool-body .btn` and the password buttons have no `.btn` class —
+  pre-existing (same in the original code); verified by ID instead.
 
 ## Status key
 
@@ -131,3 +204,8 @@ Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
    fallbacks are implemented and labelled).
 4. QR scanner camera mode (needs HTTPS + camera).
 5. Full pass after GitHub Pages deploy at https://falpdf.com.
+6. Redesign checks needing a real browser (jsdom has no layout engine):
+   mobile-width (390px) horizontal overflow, hamburger menu tap, drag-and-
+   drop of a real file into a dropzone, theme toggle visual check in dark
+   mode, and the `404.html` clean-URL redirect live on GitHub Pages
+   (`https://falpdf.com/merge-pdf` → PDF Merger page).

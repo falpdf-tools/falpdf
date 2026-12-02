@@ -4,8 +4,36 @@ Free daily-use tools website. **50 core tools + 5 local AI features**, all runni
 entirely in the visitor's browser. No hosting cost, no API keys, no signup,
 no build step. Static files only — ready for GitHub Pages.
 
-- Live (after deploy): https://falpdf.com
+- Live: https://falpdf.com
 - Privacy: your files never leave your browser. Every tool says so on screen.
+
+## Design (premium redesign, 2026-12-02)
+
+Violet SaaS design system — backgrounds `#FAFAFC` / `#FFFFFF`, brand violet
+`#7057F5` blended with the official logo's violet→blue→cyan gradient
+(`#8B5CF6`, `#2563EB`, `#38BDF8`), text `#171725` / `#737386`, Inter +
+Plus Jakarta Sans. Light mode is primary, dark mode via a persisted theme
+toggle. Sticky navbar, hero, popular + full tool directory with live search
+and category/PDF-subcategory filters, How It Works, FAQ, footer, and a
+dedicated page per tool (breadcrumb, illustration, drag-and-drop upload zone,
+related tools, recently-used tools). Login / Sign Up buttons are honest —
+there is no account system, so they explain that no account is needed.
+
+**Logo:** Raja's official logo is `assets/img/logo.png` (1536×1024, 1.6 MB —
+kept as the source and as the `og:image`; it is NOT loaded on the page).
+Derivatives cropped from its centre square: `logo-mark.png` (256×256,
+navbar/footer/CTA/modal, 95 KB), `logo-mark-512.png` (512×512),
+`apple-touch-icon.png` (180×180), `favicon-32.png`, `favicon-48.png`,
+`favicon.ico` (16/32/48). The mark keeps its dark background as a rounded
+app-icon tile — the full landscape image is never stretched into a small slot.
+
+**Not added (on purpose):** Protect PDF, Unlock PDF, PDF to Word and
+Word to PDF do not exist in this project, so no fake cards or pages were
+created for them. The Security &amp; Protection filter shows an honest
+"not available in this version" empty state. Clean-URL aliases exist only
+for real tools: `/merge-pdf` → `#/pdf-merger`, `/split-pdf` →
+`#/pdf-splitter`, `/compress-pdf` → `#/pdf-compressor` (plus `404.html`,
+which redirects any clean tool URL to its hash route).
 
 ## What's inside
 
@@ -24,12 +52,15 @@ Full per-tool status (working / partial / lazy-model) is in
 ## Project structure
 
 ```
-index.html                  # SPA shell, loads all tool files
+index.html                  # SPA shell: navbar, footer, auth modal, toast root, fonts, theme init
+404.html                    # GitHub Pages fallback: clean URLs (/merge-pdf) → hash routes
 CNAME                       # contains exactly: falpdf.com
 .nojekyll                   # tells GitHub Pages not to run Jekyll
-robots.txt / sitemap.xml    # SEO (56 URLs: home + 55 tools)
-assets/css/style.css
-assets/js/app.js            # router, search, registry (window.FALPDF)
+robots.txt / sitemap.xml    # SEO (59 URLs: home + 55 hash routes + 3 clean aliases)
+assets/css/style.css        # full design system (light + dark, responsive)
+assets/img/logo.png         # official logo, source + og:image (1.6 MB, not page-loaded)
+assets/img/logo-mark.png    # cropped 256px navbar/footer/CTA mark (+512, favicons, apple-touch)
+assets/js/app.js            # router, registry, theme, search, filters, tool pages, dropzones (window.FALPDF)
 assets/js/tools/ai.js       # 8 AI & Productivity tools
 assets/js/tools/pdf.js      # 12 PDF & Document tools
 assets/js/tools/image.js    # 10 Image & Design tools
@@ -48,17 +79,16 @@ python3 -m http.server 8000
 
 ## Deploy — GitHub Pages (free) + falpdf.com
 
-Raja does **not** have a GitHub account yet — step 1 is creating one.
+Live since 2 Dec 2026 at https://falpdf.com (repo
+https://github.com/falpdf-tools/falpdf, account `falpdf-tools`). To redeploy
+after a redesign, upload the whole project folder (including hidden files
+`CNAME`, `.nojekyll` and `404.html`, plus `assets/img/`) to the repo's
+`main` branch — GitHub Pages rebuilds automatically.
 
-### 1. Create a free GitHub account
+### 1. GitHub account (already done)
 
-- Go to https://github.com/signup and create a free account.
-- Username is **`falpdf-tools`** — the name `falpdf` was already taken, so
-  `falpdf-tools` was chosen instead. (The custom domain is what visitors
-  will see, so the username does not affect the site address.)
-- The account is registered with email stickmanc534@gmail.com. GitHub sends
-  an 8-digit verification code to that email — enter it to finish signup
-  before pushing any code.
+- Username is **`falpdf-tools`** — the name `falpdf` was already taken.
+- The account is registered with email stickmanc534@gmail.com.
 
 ### 2. Create the repository
 

@@ -16,9 +16,9 @@
 
 ### PDF & Document
 
-- [PDF Merger](https://falpdf.com/pdf-merger): Merge multiple PDFs into one
-- [PDF Splitter](https://falpdf.com/pdf-splitter): Split a PDF into separate pages
-- [PDF Compressor](https://falpdf.com/pdf-compressor): Reduce PDF file size in the browser
+- [PDF Merger](https://falpdf.com/merge-pdf): Merge multiple PDFs into one
+- [PDF Splitter](https://falpdf.com/split-pdf): Split a PDF into separate pages
+- [PDF Compressor](https://falpdf.com/compress-pdf): Reduce PDF file size in the browser
 - [PDF to JPG](https://falpdf.com/pdf-to-jpg): Convert PDF pages to JPG images
 - [JPG to PDF](https://falpdf.com/jpg-to-pdf): Convert JPG/PNG images to PDF
 - [PDF Page Organizer](https://falpdf.com/pdf-page-organizer): Reorder, rotate or delete PDF pages
@@ -88,6 +88,8 @@
 - [AI Image Description](https://falpdf.com/ai-image-description): Describe an image with a local AI model
 
 ## Notes
+
+- Alternate URLs: /pdf-merger, /pdf-splitter and /pdf-compressor are alternate addresses for the canonical /merge-pdf, /split-pdf and /compress-pdf. Use the canonical short URLs.
 
 - Protect PDF, Unlock PDF and PDF to Word are not available on FalPDF.
 - The site is a static site hosted on GitHub Pages.

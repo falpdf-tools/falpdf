@@ -63,8 +63,44 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "Local AI Features",
+          "item": "https://falpdf.com/local-ai-tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "Image to Text (OCR)",
           "item": "https://falpdf.com/image-to-text"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/image-to-text#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which OCR languages are available?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "English (eng), Urdu (urd), Spanish (spa) and French (fra), chosen from the Language dropdown before clicking Run OCR."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the image uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The page states OCR runs in the browser with no upload; only the Tesseract.js engine and language data are downloaded from a CDN on first use."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if no text is found?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The output box shows No text was found in this image, and the status reports that OCR finished without finding text."
+          }
         }
       ]
     }
@@ -80,12 +116,52 @@
       <span class="logo-text">Fal<b>PDF</b></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#/" data-scroll="home" class="active">Home</a>
-      <a href="#/tools" data-scroll="tools">All Tools</a>
-      <a href="#/features" data-scroll="features">Features</a>
-      <a href="#/how" data-scroll="how">How It Works</a>
+      <a href="/merge-pdf" data-tool="pdf-merger">Merge PDF</a>
+      <a href="/split-pdf" data-tool="pdf-splitter">Split PDF</a>
+      <a href="/compress-pdf" data-tool="pdf-compressor">Compress PDF</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-to-jpg,jpg-to-pdf,pdf-to-text,document-converter,screenshot-to-pdf">Convert PDF <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/document-converter">Document Converter</a>
+          <a href="/screenshot-to-pdf">Screenshot to PDF</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-merger,pdf-splitter,pdf-compressor,pdf-to-jpg,jpg-to-pdf,pdf-page-organizer,pdf-to-text,pdf-page-numbering,pdf-watermark,word-counter,text-diff-checker,document-converter">All PDF Tools <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-merger">PDF Merger</a>
+          <a href="/pdf-splitter">PDF Splitter</a>
+          <a href="/pdf-compressor">PDF Compressor</a>
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-page-organizer">PDF Page Organizer</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/pdf-page-numbering">PDF Page Numbering</a>
+          <a href="/pdf-watermark">PDF Watermark</a>
+          <a href="/word-counter">Word Counter</a>
+          <a href="/text-diff-checker">Text Diff Checker</a>
+          <a href="/document-converter">Document Converter</a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
+      <div class="nav-dropdown">
+        <button class="icon-btn apps-btn" id="apps-btn" type="button" aria-label="All tools" title="All tools" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="nav-menu right" role="menu">
+          <div class="menu-head">All tools</div>
+          <a href="/pdf-tools">PDF Tools</a>
+          <a href="/image-tools">Image Tools</a>
+          <a href="/ai-tools">AI Tools</a>
+          <a href="/developer-tools">Developer Tools</a>
+          <a href="/productivity-tools">Everyday Tools</a>
+          <a href="/tools">All 55 tools</a>
+        </div>
+      </div>
       <button class="icon-btn" id="nav-search-btn" type="button" aria-label="Search tools" title="Search tools">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
@@ -98,7 +174,7 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>Local AI Features</span> &nbsp;/&nbsp; Image to Text (OCR)</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E5ECFD"/><path d="M28 6l10 10H28z" fill="#C2D3F9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C2D3F9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C2D3F9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#2563EB"/><rect x="28" y="27" width="20" height="16" rx="2" fill="#fff"/><circle cx="34" cy="32" r="2.2" fill="#2563EB"/><path d="M28 43l4.5-4.5 3 3 3.5-3.5L48 43z" fill="#2563EB"/><text x="31" y="55" font-size="11" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">T</text><rect x="38" y="48" width="15" height="3" rx="1.5" fill="#fff"/><rect x="38" y="53" width="10" height="3" rx="1.5" fill="#fff"/></svg></div><div><h1>Image to Text (OCR)</h1><p>Extract text from images (OCR). Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Local AI Features</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><h2 class="section-title">How to use the Image to Text (OCR)</h2><p>Extract text from images (OCR). The tool runs entirely in your browser, so your files never leave your device — there is no server processing them and nothing is stored online.</p><ol class="how-steps"><li><strong>Open the tool below</strong> — it loads instantly, with no account and no install.</li><li><strong>Add your input</strong> — choose a file on your device, or type or paste your text or values.</li><li><strong>Get your result</strong> — adjust the options if the tool has any, then download or copy the result.</li></ol><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/local-ai-chat"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FCE6E6"/><path d="M28 6l10 10H28z" fill="#F8C6C4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F8C6C4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F8C6C4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E5322D"/><rect x="27" y="27" width="25" height="16" rx="7" fill="#fff"/><path d="M33 43l-2.5 8 8.5-8z" fill="#fff"/><path d="M41 29.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#E5322D"/></svg></span><h3>Local AI Chat</h3><p>Chat with a small AI model in your browser</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/audio-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="37" y="26" width="8" height="13" rx="4" fill="#fff"/><path d="M33 34a8 8 0 0 0 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="39" y="42" width="4" height="5" fill="#fff"/><rect x="28" y="49" width="3" height="5" rx="1.5" fill="#fff"/><rect x="33" y="47" width="3" height="7" rx="1.5" fill="#fff"/><rect x="38" y="50" width="3" height="4" rx="1.5" fill="#fff"/><rect x="43" y="47" width="3" height="7" rx="1.5" fill="#fff"/><rect x="48" y="49" width="3" height="5" rx="1.5" fill="#fff"/><rect x="53" y="50" width="3" height="4" rx="1.5" fill="#fff"/></svg></span><h3>Audio to Text</h3><p>Transcribe uploaded audio in your browser</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/speech-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2F2F1"/><path d="M28 6l10 10H28z" fill="#BBE1DE"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BBE1DE"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BBE1DE"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0D9488"/><rect x="30" y="27" width="8" height="13" rx="4" fill="#fff"/><path d="M26 35a8 8 0 0 0 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="32" y="43" width="4" height="5" fill="#fff"/><path d="M46 33a6.5 6.5 0 0 1 0 8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50.5 29.5a11 11 0 0 1 0 15" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Speech to Text</h3><p>Voice typing with your microphone</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/ai-image-description"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FBE5EF"/><path d="M28 6l10 10H28z" fill="#F5C3D9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F5C3D9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F5C3D9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#DB2777"/><rect x="28" y="27" width="20" height="16" rx="2" fill="#fff"/><circle cx="34" cy="32" r="2.2" fill="#DB2777"/><path d="M28 43l4.5-4.5 3 3 3.5-3.5L48 43z" fill="#DB2777"/><path d="M27 49c4.5-5 9-7.5 14-7.5S50.5 44 55 49c-4.5 5-9 7.5-14 7.5S31.5 54 27 49z" fill="#fff"/><circle cx="41" cy="49" r="3.2" fill="#DB2777"/></svg></span><h3>AI Image Description</h3><p>Describe an image with a local AI model</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/local-ai-tools">Local AI Features</a> &nbsp;/&nbsp; Image to Text (OCR)</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E5ECFD"/><path d="M28 6l10 10H28z" fill="#C2D3F9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C2D3F9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C2D3F9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#2563EB"/><rect x="28" y="27" width="20" height="16" rx="2" fill="#fff"/><circle cx="34" cy="32" r="2.2" fill="#2563EB"/><path d="M28 43l4.5-4.5 3 3 3.5-3.5L48 43z" fill="#2563EB"/><text x="31" y="55" font-size="11" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">T</text><rect x="38" y="48" width="15" height="3" rx="1.5" fill="#fff"/><rect x="38" y="53" width="10" height="3" rx="1.5" fill="#fff"/></svg></div><div><h1>Image to Text (OCR)</h1><p>Extract text from images (OCR). Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Local AI Features</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><p class="lead" style="font-size:17px">Image to Text extracts the words from a picture using Tesseract.js OCR, running in your browser with no signup and no upload. Pick an image, choose English, Urdu, Spanish or French, and click Run OCR; the OCR engine and its language data download from a CDN the first time you run it, and the status line shows recognition progress as a percentage. The extracted text appears in a read-only box with a preview of your image above it.</p><h2 class="section-title">How to use the Image to Text (OCR)</h2><ol class="how-steps"><li>Choose an image with the file picker, which accepts image files; a preview appears on the page.</li><li>Choose an OCR Language: English, Urdu, Spanish or French.</li><li>Click Run OCR and wait while the Tesseract.js engine loads and recognition progress is shown.</li><li>Read the extracted text in the read-only box, or the note No text was found in this image if nothing was recognised.</li><li>Click Copy to copy the text, or Download .txt to save it as ocr-text.txt.</li></ol><h2 class="section-title">Formats and limits</h2><p><strong>Formats:</strong> Input is an uploaded image file (image/*) with a language choice of English, Urdu, Spanish or French; output is plain extracted text, copyable or downloadable as a .txt file.</p><p><strong>Limits:</strong> OCR needs an internet connection on first use to load the engine and language data from a CDN, and accuracy depends on the image&#39;s clarity and language choice.</p><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Frequently asked questions</h2><details class="faq-item"><summary>Which OCR languages are available?</summary><p>English (eng), Urdu (urd), Spanish (spa) and French (fra), chosen from the Language dropdown before clicking Run OCR.</p></details><details class="faq-item"><summary>Is the image uploaded anywhere?</summary><p>No. The page states OCR runs in the browser with no upload; only the Tesseract.js engine and language data are downloaded from a CDN on first use.</p></details><details class="faq-item"><summary>What happens if no text is found?</summary><p>The output box shows No text was found in this image, and the status reports that OCR finished without finding text.</p></details><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/ai-image-description"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FBE5EF"/><path d="M28 6l10 10H28z" fill="#F5C3D9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F5C3D9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F5C3D9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#DB2777"/><rect x="28" y="27" width="20" height="16" rx="2" fill="#fff"/><circle cx="34" cy="32" r="2.2" fill="#DB2777"/><path d="M28 43l4.5-4.5 3 3 3.5-3.5L48 43z" fill="#DB2777"/><path d="M27 49c4.5-5 9-7.5 14-7.5S50.5 44 55 49c-4.5 5-9 7.5-14 7.5S31.5 54 27 49z" fill="#fff"/><circle cx="41" cy="49" r="3.2" fill="#DB2777"/></svg></span><h3>AI Image Description</h3><p>Describe an image with a local AI model</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/audio-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="37" y="26" width="8" height="13" rx="4" fill="#fff"/><path d="M33 34a8 8 0 0 0 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="39" y="42" width="4" height="5" fill="#fff"/><rect x="28" y="49" width="3" height="5" rx="1.5" fill="#fff"/><rect x="33" y="47" width="3" height="7" rx="1.5" fill="#fff"/><rect x="38" y="50" width="3" height="4" rx="1.5" fill="#fff"/><rect x="43" y="47" width="3" height="7" rx="1.5" fill="#fff"/><rect x="48" y="49" width="3" height="5" rx="1.5" fill="#fff"/><rect x="53" y="50" width="3" height="4" rx="1.5" fill="#fff"/></svg></span><h3>Audio to Text</h3><p>Transcribe uploaded audio in your browser</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/speech-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2F2F1"/><path d="M28 6l10 10H28z" fill="#BBE1DE"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BBE1DE"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BBE1DE"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0D9488"/><rect x="30" y="27" width="8" height="13" rx="4" fill="#fff"/><path d="M26 35a8 8 0 0 0 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="32" y="43" width="4" height="5" fill="#fff"/><path d="M46 33a6.5 6.5 0 0 1 0 8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50.5 29.5a11 11 0 0 1 0 15" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Speech to Text</h3><p>Voice typing with your microphone</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/local-ai-chat"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FCE6E6"/><path d="M28 6l10 10H28z" fill="#F8C6C4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F8C6C4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F8C6C4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E5322D"/><rect x="27" y="27" width="25" height="16" rx="7" fill="#fff"/><path d="M33 43l-2.5 8 8.5-8z" fill="#fff"/><path d="M41 29.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#E5322D"/></svg></span><h3>Local AI Chat</h3><p>Chat with a small AI model in your browser</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/jpg-to-pdf"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="27" y="27" width="11" height="20" rx="2" fill="#fff"/><circle cx="31" cy="33" r="2.4" fill="#7C3AED"/><path d="M27 47l3.5-5 2.5 3 2.5-3.5L38 47z" fill="#7C3AED"/><rect x="44" y="27" width="11" height="20" rx="2" fill="#fff"/><path d="M38 37h5M41 34.5l3 2.5-3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>JPG to PDF</h3><p>Convert JPG/PNG images to PDF</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -107,7 +183,7 @@
         <p style="margin:14px 0 0;max-width:320px">Free daily-use tools that run entirely in your browser. Merge, compress, convert and organise PDFs — plus image, AI, developer and everyday tools. No signup, no API key.</p>
       </div>
       <div>
-        <h4>PDF Tools</h4>
+        <h4><a href="/pdf-tools">PDF Tools</a></h4>
         <ul>
           <li><a href="#/pdf-merger">PDF Merger</a></li>
           <li><a href="#/pdf-splitter">PDF Splitter</a></li>
@@ -124,7 +200,7 @@
         </ul>
       </div>
       <div>
-        <h4>Image Tools</h4>
+        <h4><a href="/image-tools">Image Tools</a></h4>
         <ul>
           <li><a href="#/image-compressor">Image Compressor</a></li>
           <li><a href="#/image-resizer">Image Resizer</a></li>
@@ -154,7 +230,7 @@
         </ul>
       </div>
       <div>
-        <h4>Everyday Tools</h4>
+        <h4><a href="/productivity-tools">Everyday Tools</a></h4>
         <ul>
           <li><a href="#/age-calculator">Age Calculator</a></li>
           <li><a href="#/percentage-calculator">Percentage Calculator</a></li>
@@ -182,6 +258,7 @@
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
       <span>Your files never leave your browser.</span>
     </div>
+    <div class="footer-cats">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All Tools</a></div>
   </div>
 </footer>
 <div id="toast-root" aria-live="polite"></div>

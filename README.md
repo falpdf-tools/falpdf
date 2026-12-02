@@ -5,6 +5,7 @@ entirely in the visitor's browser. No hosting cost, no API keys, no signup,
 no build step. Static files only — ready for GitHub Pages.
 
 - Live: https://falpdf.com
+- Founder Story: https://falpdf.com/founder — the story behind FalPDF and its founder, Raja Umar Ahmed. Footer: © 2026 RUAStudios. All rights reserved. FalPDF — A product by RUAStudios.
 - Privacy: your files never leave your browser. Every tool says so on screen.
 
 ## P0 SEO (2026-12-02) — prerendered homepage + alias canonical fix

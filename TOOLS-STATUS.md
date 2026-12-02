@@ -2,6 +2,7 @@
 
 55 tools total: 50 core + 5 local AI features. All registered, no duplicates.
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
+Founder Story page: `/founder` (The Story Behind FalPDF | Raja Umar Ahmed). Footer on all pages: © 2026 RUAStudios. All rights reserved. FalPDF — A product by RUAStudios.
 
 ## P0 SEO (2026-12-02) — prerendered homepage (C1) + alias canonical fix (C2)
 

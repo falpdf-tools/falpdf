@@ -63,8 +63,52 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "PDF & Document",
+          "item": "https://falpdf.com/pdf-tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "PDF Compressor",
           "item": "https://falpdf.com/compress-pdf"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/compress-pdf#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does “Smaller file” barely save more than “Recommended”?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both settings perform the same re-save; “Smaller file” has no separate image recompression step in the browser, so any extra saving over “Recommended” is usually tiny. The tool's own description of that option says exactly this."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my compressed PDF get bigger instead of smaller?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If the original PDF was already compact, re-saving it can add a little overhead instead of removing any. The status message will say it “grew by” a percentage and explain that the PDF was already compact, and in that case keeping the original is the better choice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I choose “Maximum quality”?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choose it if a compressed file has any display problem, or if you want the most compatible result. It keeps the original file structure instead of using object streams, so it produces the largest output of the three settings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will compression change how my PDF looks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, it re-saves the same pages and content rather than changing the text or images. If anything looks wrong after compressing, try the “Maximum quality” setting, which preserves the original structure."
+          }
         }
       ]
     }
@@ -80,12 +124,52 @@
       <span class="logo-text">Fal<b>PDF</b></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#/" data-scroll="home" class="active">Home</a>
-      <a href="#/tools" data-scroll="tools">All Tools</a>
-      <a href="#/features" data-scroll="features">Features</a>
-      <a href="#/how" data-scroll="how">How It Works</a>
+      <a href="/merge-pdf" data-tool="pdf-merger">Merge PDF</a>
+      <a href="/split-pdf" data-tool="pdf-splitter">Split PDF</a>
+      <a href="/compress-pdf" data-tool="pdf-compressor">Compress PDF</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-to-jpg,jpg-to-pdf,pdf-to-text,document-converter,screenshot-to-pdf">Convert PDF <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/document-converter">Document Converter</a>
+          <a href="/screenshot-to-pdf">Screenshot to PDF</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-merger,pdf-splitter,pdf-compressor,pdf-to-jpg,jpg-to-pdf,pdf-page-organizer,pdf-to-text,pdf-page-numbering,pdf-watermark,word-counter,text-diff-checker,document-converter">All PDF Tools <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-merger">PDF Merger</a>
+          <a href="/pdf-splitter">PDF Splitter</a>
+          <a href="/pdf-compressor">PDF Compressor</a>
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-page-organizer">PDF Page Organizer</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/pdf-page-numbering">PDF Page Numbering</a>
+          <a href="/pdf-watermark">PDF Watermark</a>
+          <a href="/word-counter">Word Counter</a>
+          <a href="/text-diff-checker">Text Diff Checker</a>
+          <a href="/document-converter">Document Converter</a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
+      <div class="nav-dropdown">
+        <button class="icon-btn apps-btn" id="apps-btn" type="button" aria-label="All tools" title="All tools" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="nav-menu right" role="menu">
+          <div class="menu-head">All tools</div>
+          <a href="/pdf-tools">PDF Tools</a>
+          <a href="/image-tools">Image Tools</a>
+          <a href="/ai-tools">AI Tools</a>
+          <a href="/developer-tools">Developer Tools</a>
+          <a href="/productivity-tools">Everyday Tools</a>
+          <a href="/tools">All 55 tools</a>
+        </div>
+      </div>
       <button class="icon-btn" id="nav-search-btn" type="button" aria-label="Search tools" title="Search tools">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
@@ -98,7 +182,7 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>PDF &amp; Document</span> &nbsp;/&nbsp; PDF Compressor</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E3F4E9"/><path d="M28 6l10 10H28z" fill="#BEE5CC"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BEE5CC"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BEE5CC"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#16A34A"/><rect x="28" y="26" width="12" height="16" rx="2" fill="#fff"/><rect x="45" y="42" width="9" height="12" rx="2" fill="#fff"/><path d="M53 27l-4.5 4.5M29 53l4.5-4.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 34l5.3-1.7-3.6-3.6z" fill="#fff"/><path d="M36 46l-1.7 5.3-3.6-3.6z" fill="#fff"/></svg></div><div><h1>PDF Compressor</h1><p>Reduce PDF file size in the browser. Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">PDF &amp; Document</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><h2 class="section-title">How to use the PDF Compressor</h2><p>Reduce PDF file size in the browser. The tool runs entirely in your browser, so your files never leave your device — there is no server processing them and nothing is stored online.</p><ol class="how-steps"><li><strong>Open the tool below</strong> — it loads instantly, with no account and no install.</li><li><strong>Add your input</strong> — choose a file on your device, or type or paste your text or values.</li><li><strong>Get your result</strong> — adjust the options if the tool has any, then download or copy the result.</li></ol><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/pdf-merger"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FCE6E6"/><path d="M28 6l10 10H28z" fill="#F8C6C4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F8C6C4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F8C6C4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E5322D"/><rect x="28" y="27" width="9" height="22" rx="2" fill="#fff"/><rect x="45" y="27" width="9" height="22" rx="2" fill="#fff"/><path d="M37 32h4M39 29.5l3 2.5-3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 46h-4M45 43.5l-3 2.5 3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>PDF Merger</h3><p>Merge multiple PDFs into one</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/pdf-splitter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FEEEE3"/><path d="M28 6l10 10H28z" fill="#FDD8BE"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#FDD8BE"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#FDD8BE"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#F97316"/><rect x="36" y="25" width="10" height="10" rx="2" fill="#fff"/><rect x="28" y="46" width="9" height="10" rx="2" fill="#fff"/><rect x="45" y="46" width="9" height="10" rx="2" fill="#fff"/><path d="M38 37l-6 6M44 37l6 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 44l6-1.5-2 5.5z" fill="#fff"/><path d="M51 44l-6-1.5 2 5.5z" fill="#fff"/></svg></span><h3>PDF Splitter</h3><p>Split a PDF into separate pages</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/pdf-to-jpg"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E5ECFD"/><path d="M28 6l10 10H28z" fill="#C2D3F9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C2D3F9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C2D3F9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#2563EB"/><rect x="27" y="27" width="11" height="20" rx="2" fill="#fff"/><rect x="44" y="27" width="11" height="20" rx="2" fill="#fff"/><circle cx="50" cy="33" r="2.4" fill="#2563EB"/><path d="M44 47l3.5-5 2.5 3 2.5-3.5L55 47z" fill="#2563EB"/><path d="M38 37h5M41 34.5l3 2.5-3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>PDF to JPG</h3><p>Convert PDF pages to JPG images</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/jpg-to-pdf"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="27" y="27" width="11" height="20" rx="2" fill="#fff"/><circle cx="31" cy="33" r="2.4" fill="#7C3AED"/><path d="M27 47l3.5-5 2.5 3 2.5-3.5L38 47z" fill="#7C3AED"/><rect x="44" y="27" width="11" height="20" rx="2" fill="#fff"/><path d="M38 37h5M41 34.5l3 2.5-3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>JPG to PDF</h3><p>Convert JPG/PNG images to PDF</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/pdf-tools">PDF &amp; Document</a> &nbsp;/&nbsp; PDF Compressor</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E3F4E9"/><path d="M28 6l10 10H28z" fill="#BEE5CC"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BEE5CC"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BEE5CC"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#16A34A"/><rect x="28" y="26" width="12" height="16" rx="2" fill="#fff"/><rect x="45" y="42" width="9" height="12" rx="2" fill="#fff"/><path d="M53 27l-4.5 4.5M29 53l4.5-4.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 34l5.3-1.7-3.6-3.6z" fill="#fff"/><path d="M36 46l-1.7 5.3-3.6-3.6z" fill="#fff"/></svg></div><div><h1>PDF Compressor</h1><p>Reduce PDF file size in the browser. Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">PDF &amp; Document</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><p class="lead" style="font-size:17px">PDF Compressor shrinks a PDF by re-saving it in your browser with pdf-lib, which strips out some overhead from the file. It offers three quality settings, and after each run it reports the before-and-after sizes and the percentage saved, so you can see exactly what the re-save achieved. It is best for PDFs with redundant structure or uncompressed content, and the tool itself warns you honestly that savings can be small.</p><h2 class="section-title">How to use the PDF Compressor</h2><ol class="how-steps"><li>Click the file picker labelled “Choose a PDF:” and select one PDF; the tool shows its name and original size.</li><li>Pick a compression quality: “Recommended” for the best balance, “Smaller file” if every kilobyte counts, or “Maximum quality” for the most compatible output.</li><li>Click “Compress PDF” and wait while the status shows the compression in progress.</li><li>Save the downloaded file, always named compressed.pdf, and read the status line, which shows the original size, the new size and the percentage saved, or tells you if the file grew instead.</li></ol><h2 class="section-title">Formats and limits</h2><p><strong>Formats:</strong> Input: a single PDF file (.pdf, application/pdf); output: a single PDF file named compressed.pdf.</p><p><strong>Limits:</strong> Compression only re-saves the PDF and does not recompress embedded images, so savings are often small or zero, especially for PDFs made mostly of scanned images, and the output can occasionally end up slightly larger than the original.</p><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Frequently asked questions</h2><details class="faq-item"><summary>Why does “Smaller file” barely save more than “Recommended”?</summary><p>Both settings perform the same re-save; “Smaller file” has no separate image recompression step in the browser, so any extra saving over “Recommended” is usually tiny. The tool&#39;s own description of that option says exactly this.</p></details><details class="faq-item"><summary>Why did my compressed PDF get bigger instead of smaller?</summary><p>If the original PDF was already compact, re-saving it can add a little overhead instead of removing any. The status message will say it “grew by” a percentage and explain that the PDF was already compact, and in that case keeping the original is the better choice.</p></details><details class="faq-item"><summary>When should I choose “Maximum quality”?</summary><p>Choose it if a compressed file has any display problem, or if you want the most compatible result. It keeps the original file structure instead of using object streams, so it produces the largest output of the three settings.</p></details><details class="faq-item"><summary>Will compression change how my PDF looks?</summary><p>No, it re-saves the same pages and content rather than changing the text or images. If anything looks wrong after compressing, try the “Maximum quality” setting, which preserves the original structure.</p></details><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/merge-pdf"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FCE6E6"/><path d="M28 6l10 10H28z" fill="#F8C6C4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F8C6C4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F8C6C4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E5322D"/><rect x="28" y="27" width="9" height="22" rx="2" fill="#fff"/><rect x="45" y="27" width="9" height="22" rx="2" fill="#fff"/><path d="M37 32h4M39 29.5l3 2.5-3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 46h-4M45 43.5l-3 2.5 3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>PDF Merger</h3><p>Merge multiple PDFs into one</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/split-pdf"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FEEEE3"/><path d="M28 6l10 10H28z" fill="#FDD8BE"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#FDD8BE"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#FDD8BE"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#F97316"/><rect x="36" y="25" width="10" height="10" rx="2" fill="#fff"/><rect x="28" y="46" width="9" height="10" rx="2" fill="#fff"/><rect x="45" y="46" width="9" height="10" rx="2" fill="#fff"/><path d="M38 37l-6 6M44 37l6 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 44l6-1.5-2 5.5z" fill="#fff"/><path d="M51 44l-6-1.5 2 5.5z" fill="#fff"/></svg></span><h3>PDF Splitter</h3><p>Split a PDF into separate pages</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/pdf-page-organizer"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2F2F1"/><path d="M28 6l10 10H28z" fill="#BBE1DE"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BBE1DE"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BBE1DE"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0D9488"/><rect x="28" y="27" width="16" height="21" rx="2" fill="#fff" opacity=".45"/><rect x="30" y="30" width="16" height="21" rx="2" fill="#fff" opacity=".7"/><rect x="32" y="33" width="16" height="21" rx="2" fill="#fff"/><path d="M53 33v-5M50.5 30.5L53 28l2.5 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M53 47v5M50.5 49.5L53 52l2.5-2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>PDF Page Organizer</h3><p>Reorder, rotate or delete PDF pages</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/pdf-to-jpg"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E5ECFD"/><path d="M28 6l10 10H28z" fill="#C2D3F9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C2D3F9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C2D3F9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#2563EB"/><rect x="27" y="27" width="11" height="20" rx="2" fill="#fff"/><rect x="44" y="27" width="11" height="20" rx="2" fill="#fff"/><circle cx="50" cy="33" r="2.4" fill="#2563EB"/><path d="M44 47l3.5-5 2.5 3 2.5-3.5L55 47z" fill="#2563EB"/><path d="M38 37h5M41 34.5l3 2.5-3 2.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>PDF to JPG</h3><p>Convert PDF pages to JPG images</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/image-compressor"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E3F4E9"/><path d="M28 6l10 10H28z" fill="#BEE5CC"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BEE5CC"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BEE5CC"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#16A34A"/><rect x="29" y="29" width="18" height="16" rx="2" fill="#fff"/><circle cx="35" cy="34" r="2.2" fill="#16A34A"/><path d="M29 45l4.5-4.5 3 3 3.5-3.5L47 45z" fill="#16A34A"/><path d="M53 26l-4.5 4.5M29 54l4.5-4.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 32l5.3-1.7-3.6-3.6z" fill="#fff"/><path d="M35 48l-1.7 5.3-3.6-3.6z" fill="#fff"/></svg></span><h3>Image Compressor</h3><p>Compress images without uploading</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -107,7 +191,7 @@
         <p style="margin:14px 0 0;max-width:320px">Free daily-use tools that run entirely in your browser. Merge, compress, convert and organise PDFs — plus image, AI, developer and everyday tools. No signup, no API key.</p>
       </div>
       <div>
-        <h4>PDF Tools</h4>
+        <h4><a href="/pdf-tools">PDF Tools</a></h4>
         <ul>
           <li><a href="#/pdf-merger">PDF Merger</a></li>
           <li><a href="#/pdf-splitter">PDF Splitter</a></li>
@@ -124,7 +208,7 @@
         </ul>
       </div>
       <div>
-        <h4>Image Tools</h4>
+        <h4><a href="/image-tools">Image Tools</a></h4>
         <ul>
           <li><a href="#/image-compressor">Image Compressor</a></li>
           <li><a href="#/image-resizer">Image Resizer</a></li>
@@ -154,7 +238,7 @@
         </ul>
       </div>
       <div>
-        <h4>Everyday Tools</h4>
+        <h4><a href="/productivity-tools">Everyday Tools</a></h4>
         <ul>
           <li><a href="#/age-calculator">Age Calculator</a></li>
           <li><a href="#/percentage-calculator">Percentage Calculator</a></li>
@@ -182,6 +266,7 @@
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
       <span>Your files never leave your browser.</span>
     </div>
+    <div class="footer-cats">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All Tools</a></div>
   </div>
 </footer>
 <div id="toast-root" aria-live="polite"></div>

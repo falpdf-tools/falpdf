@@ -55,6 +55,11 @@ window.FALPDF = window.FALPDF || {};
     setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 4200);
   }
   window.FALPDF.toast = showToast;
+  /* Exposed for the build-time prerender generator (/tmp/gen-homepage.js):
+     it calls the real homeHTML() so the static homepage can never drift
+     from what the app renders. homeHTML is a hoisted function declaration,
+     so this assignment is safe here. */
+  window.FALPDF.homeHTML = homeHTML;
 
   /* ---------- Theme ---------- */
   function applyTheme(theme){
@@ -109,12 +114,18 @@ window.FALPDF = window.FALPDF || {};
       + '<span class="open-hint">Open tool &rarr;</span></a>';
   }
   /* ---------- Homepage ---------- */
+  /* Recently-used section, shared by homeHTML() and bindHome(): on a
+     prerendered (static) homepage the section is refreshed after hydration
+     so returning visitors still see their recent tools. */
+  function recentSectionHTML(){
+    var recent = getRecent().map(bySlug).filter(Boolean);
+    return '<section class="section" id="recent"><h2 class="section-title">Recently used</h2>' + (recent.length ? '<div class="grid">'+recent.map(card).join('')+'</div>' : '<p class="section-sub">No tools used yet &mdash; try PDF Merger.</p>') + '</section>';
+  }
   function homeHTML(){
     var popular = POPULAR_PDF.map(bySlug).filter(Boolean).map(card).join('');
     var ordered = CAT_ORDER.reduce(function(acc,c){ return acc.concat(tools.filter(function(t){return t.category===c;})); }, []);
     var all = ordered.map(card).join('');
-    var recent = getRecent().map(bySlug).filter(Boolean);
-    var recentHTML = '<section class="section" id="recent"><h2 class="section-title">Recently used</h2>' + (recent.length ? '<div class="grid">'+recent.map(card).join('')+'</div>' : '<p class="section-sub">No tools used yet &mdash; try PDF Merger.</p>') + '</section>';
+    var recentHTML = recentSectionHTML();
     var chips = '<button class="chip active" data-cat="all">All</button>' + CAT_ORDER.map(function(c){ return '<button class="chip" data-cat="'+c+'">'+esc(CATS[c])+'</button>'; }).join('');
     var features = [
       ['#FDECEA','#E5322D','100% in your browser','Files are processed on your device. Nothing is uploaded to a server — ever.'],
@@ -214,6 +225,14 @@ window.FALPDF = window.FALPDF || {};
       });
     });
     subChips();
+    // Prerendered homepage: refresh the Recently used section from
+    // localStorage, so returning visitors see their tools (the static
+    // file always ships the first-visit empty state).
+    var recentEl=document.getElementById('recent');
+    if(recentEl && recentEl.parentNode){
+      var tmp=document.createElement('div'); tmp.innerHTML=recentSectionHTML();
+      if(tmp.firstChild) recentEl.parentNode.replaceChild(tmp.firstChild, recentEl);
+    }
     // Reveal-on-scroll (guarded for headless environments)
     if('IntersectionObserver' in window){
       var io=new IntersectionObserver(function(entries){ entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.08});
@@ -410,7 +429,14 @@ window.FALPDF = window.FALPDF || {};
           if(pt){ toolPage(pt); setActiveNav(''); return; }
         }
       }
-      document.title='FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI & More'; el.innerHTML=homeHTML(); bindHome(); if(h==='tools') setTimeout(function(){ scrollToSection('tools'); }, 60); setActiveNav(h==='tools'?'tools':'home'); return; }
+      document.title='FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI & More';
+      /* Prerendered homepage: if #app already holds the static hero + grid,
+         hydrate it (bind events) instead of replacing it — but only once per
+         page load, so later navigation back home still resets the view. */
+      var staticHome = el.querySelector('.hero') && document.getElementById('all-grid');
+      if(staticHome && !window.FALPDF._homeHydrated){ window.FALPDF._homeHydrated=true; bindHome(); }
+      else { el.innerHTML=homeHTML(); bindHome(); }
+      if(h==='tools') setTimeout(function(){ scrollToSection('tools'); }, 60); setActiveNav(h==='tools'?'tools':'home'); return; }
     if(h.indexOf('category/')===0){ categoryPage(h.slice(9)); setActiveNav(''); return; }
     var slug=ALIASES[h]||h;
     var t=bySlug(slug);

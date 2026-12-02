@@ -63,8 +63,44 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "Developer & Internet",
+          "item": "https://falpdf.com/developer-tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "UUID Generator",
           "item": "https://falpdf.com/uuid-generator"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/uuid-generator#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What version of UUID does this make?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Version 4, the fully random kind: the code uses crypto.randomUUID where the browser supports it, with a crypto-backed fallback that sets the version and variant bits by hand."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I generate more than 10 at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not in one click — the dropdown tops out at 10, but you can press 'Generate UUIDs' again and copy the new batch alongside the old one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are these UUIDs really unique?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each one is drawn from 122 random bits, so collisions are for practical purposes impossible; they are not, however, a substitute for a database's own uniqueness check."
+          }
         }
       ]
     }
@@ -80,12 +116,52 @@
       <span class="logo-text">Fal<b>PDF</b></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#/" data-scroll="home" class="active">Home</a>
-      <a href="#/tools" data-scroll="tools">All Tools</a>
-      <a href="#/features" data-scroll="features">Features</a>
-      <a href="#/how" data-scroll="how">How It Works</a>
+      <a href="/merge-pdf" data-tool="pdf-merger">Merge PDF</a>
+      <a href="/split-pdf" data-tool="pdf-splitter">Split PDF</a>
+      <a href="/compress-pdf" data-tool="pdf-compressor">Compress PDF</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-to-jpg,jpg-to-pdf,pdf-to-text,document-converter,screenshot-to-pdf">Convert PDF <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/document-converter">Document Converter</a>
+          <a href="/screenshot-to-pdf">Screenshot to PDF</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-merger,pdf-splitter,pdf-compressor,pdf-to-jpg,jpg-to-pdf,pdf-page-organizer,pdf-to-text,pdf-page-numbering,pdf-watermark,word-counter,text-diff-checker,document-converter">All PDF Tools <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-merger">PDF Merger</a>
+          <a href="/pdf-splitter">PDF Splitter</a>
+          <a href="/pdf-compressor">PDF Compressor</a>
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-page-organizer">PDF Page Organizer</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/pdf-page-numbering">PDF Page Numbering</a>
+          <a href="/pdf-watermark">PDF Watermark</a>
+          <a href="/word-counter">Word Counter</a>
+          <a href="/text-diff-checker">Text Diff Checker</a>
+          <a href="/document-converter">Document Converter</a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
+      <div class="nav-dropdown">
+        <button class="icon-btn apps-btn" id="apps-btn" type="button" aria-label="All tools" title="All tools" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="nav-menu right" role="menu">
+          <div class="menu-head">All tools</div>
+          <a href="/pdf-tools">PDF Tools</a>
+          <a href="/image-tools">Image Tools</a>
+          <a href="/ai-tools">AI Tools</a>
+          <a href="/developer-tools">Developer Tools</a>
+          <a href="/productivity-tools">Everyday Tools</a>
+          <a href="/tools">All 55 tools</a>
+        </div>
+      </div>
       <button class="icon-btn" id="nav-search-btn" type="button" aria-label="Search tools" title="Search tools">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
@@ -98,7 +174,7 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>Developer &amp; Internet</span> &nbsp;/&nbsp; UUID Generator</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E8E7F9"/><path d="M28 6l10 10H28z" fill="#CAC7F0"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#CAC7F0"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#CAC7F0"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#4338CA"/><rect x="27" y="30" width="26" height="18" rx="3" fill="#fff"/><text x="32" y="43" font-size="11" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#4338CA">ID</text><rect x="42" y="36" width="8" height="3" rx="1.5" fill="#4338CA"/><rect x="42" y="42" width="5" height="3" rx="1.5" fill="#4338CA"/></svg></div><div><h1>UUID Generator</h1><p>Generate UUIDs (v4). Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Developer &amp; Internet</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><h2 class="section-title">How to use the UUID Generator</h2><p>Generate UUIDs (v4). The tool runs entirely in your browser, so your files never leave your device — there is no server processing them and nothing is stored online.</p><ol class="how-steps"><li><strong>Open the tool below</strong> — it loads instantly, with no account and no install.</li><li><strong>Add your input</strong> — choose a file on your device, or type or paste your text or values.</li><li><strong>Get your result</strong> — adjust the options if the tool has any, then download or copy the result.</li></ol><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/json-formatter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2E3E5"/><path d="M28 6l10 10H28z" fill="#BCBEC3"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCBEC3"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCBEC3"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#111827"/><text x="41" y="48" font-size="21" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">{ }</text></svg></span><h3>JSON Formatter</h3><p>Format and beautify JSON</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/json-validator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E3F0E8"/><path d="M28 6l10 10H28z" fill="#BDDBC9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BDDBC9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BDDBC9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#15803D"/><text x="39" y="41" font-size="16" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">{ }</text><circle cx="51" cy="49" r="7.5" fill="#fff"/><path d="M47.5 49l2.5 2.5 4.5-5" stroke="#15803D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>JSON Validator</h3><p>Check if JSON is valid</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/base64-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="26" y="33" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 32.5 37.5)"/><rect x="42" y="38" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 48.5 42.5)"/></svg></span><h3>Base64 Encoder / Decoder</h3><p>Encode and decode Base64</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/url-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1F2F6"/><path d="M28 6l10 10H28z" fill="#BAE0E9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BAE0E9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BAE0E9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0891B2"/><text x="36" y="49" font-size="19" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">%</text><rect x="42" y="27" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 47.5 30.75)"/><rect x="47" y="34" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 52.5 37.75)"/></svg></span><h3>URL Encoder / Decoder</h3><p>Encode and decode URLs</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/developer-tools">Developer &amp; Internet</a> &nbsp;/&nbsp; UUID Generator</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E8E7F9"/><path d="M28 6l10 10H28z" fill="#CAC7F0"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#CAC7F0"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#CAC7F0"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#4338CA"/><rect x="27" y="30" width="26" height="18" rx="3" fill="#fff"/><text x="32" y="43" font-size="11" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#4338CA">ID</text><rect x="42" y="36" width="8" height="3" rx="1.5" fill="#4338CA"/><rect x="42" y="42" width="5" height="3" rx="1.5" fill="#4338CA"/></svg></div><div><h1>UUID Generator</h1><p>Generate UUIDs (v4). Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Developer &amp; Internet</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><p class="lead" style="font-size:17px">The UUID Generator creates version 4 universally unique identifiers in your browser — the random kind used as database keys, request IDs and filenames. You can generate 1, 5 or 10 at a time, then copy them all or download them as a .txt file.</p><h2 class="section-title">How to use the UUID Generator</h2><ol class="how-steps"><li>Choose how many UUIDs you want from the &#39;How many?&#39; dropdown: 1, 5 (the default) or 10.</li><li>Press &#39;Generate UUIDs&#39; to fill the output box with one UUID per line.</li><li>Check the output: each UUID is a version 4 value in the standard 8-4-4-4-12 hyphenated format.</li><li>Press &#39;Copy all&#39; to copy every UUID, or &#39;Download .txt&#39; to save them as uuids.txt.</li></ol><h2 class="section-title">Formats and limits</h2><p><strong>Formats:</strong> Accepts a count choice only — no file input — and outputs UUID text (v4), downloadable as a .txt file.</p><p><strong>Limits:</strong> Only version 4 (random) UUIDs are generated — there is no option for time-based v1 or name-based v5 UUIDs — and the count is limited to 1, 5 or 10 per click.</p><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Frequently asked questions</h2><details class="faq-item"><summary>What version of UUID does this make?</summary><p>Version 4, the fully random kind: the code uses crypto.randomUUID where the browser supports it, with a crypto-backed fallback that sets the version and variant bits by hand.</p></details><details class="faq-item"><summary>Can I generate more than 10 at once?</summary><p>Not in one click — the dropdown tops out at 10, but you can press &#39;Generate UUIDs&#39; again and copy the new batch alongside the old one.</p></details><details class="faq-item"><summary>Are these UUIDs really unique?</summary><p>Each one is drawn from 122 random bits, so collisions are for practical purposes impossible; they are not, however, a substitute for a database&#39;s own uniqueness check.</p></details><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/password-generator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#F7E4E4"/><path d="M28 6l10 10H28z" fill="#EBBFBF"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#EBBFBF"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#EBBFBF"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#B91C1C"/><circle cx="34" cy="40" r="7.5" fill="#fff"/><circle cx="34" cy="40" r="3" fill="#B91C1C"/><rect x="40" y="37.75" width="14" height="4.5" rx="2.25" fill="#fff"/><rect x="47" y="42" width="3" height="5" fill="#fff"/><rect x="51" y="42" width="3" height="4" fill="#fff"/></svg></span><h3>Password Generator</h3><p>Generate strong random passwords</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/base64-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="26" y="33" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 32.5 37.5)"/><rect x="42" y="38" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 48.5 42.5)"/></svg></span><h3>Base64 Encoder / Decoder</h3><p>Encode and decode Base64</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/json-formatter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2E3E5"/><path d="M28 6l10 10H28z" fill="#BCBEC3"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCBEC3"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCBEC3"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#111827"/><text x="41" y="48" font-size="21" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">{ }</text></svg></span><h3>JSON Formatter</h3><p>Format and beautify JSON</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/url-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1F2F6"/><path d="M28 6l10 10H28z" fill="#BAE0E9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BAE0E9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BAE0E9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0891B2"/><text x="36" y="49" font-size="19" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">%</text><rect x="42" y="27" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 47.5 30.75)"/><rect x="47" y="34" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 52.5 37.75)"/></svg></span><h3>URL Encoder / Decoder</h3><p>Encode and decode URLs</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/qr-code-generator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2E3E5"/><path d="M28 6l10 10H28z" fill="#BCBEC3"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCBEC3"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCBEC3"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#111827"/><rect x="28" y="27" width="9" height="9" rx="1.5" fill="#fff"/><rect x="31" y="30" width="3" height="3" fill="#111827"/><rect x="45" y="27" width="9" height="9" rx="1.5" fill="#fff"/><rect x="48" y="30" width="3" height="3" fill="#111827"/><rect x="28" y="45" width="9" height="9" rx="1.5" fill="#fff"/><rect x="31" y="48" width="3" height="3" fill="#111827"/><rect x="41" y="28" width="3.5" height="3.5" fill="#fff"/><rect x="41" y="34" width="3.5" height="3.5" fill="#fff"/><rect x="47" y="41" width="3.5" height="3.5" fill="#fff"/><rect x="41" y="47" width="3.5" height="3.5" fill="#fff"/><rect x="50" y="50" width="3.5" height="3.5" fill="#fff"/></svg></span><h3>QR Code Generator</h3><p>Create QR codes for text or links</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -107,7 +183,7 @@
         <p style="margin:14px 0 0;max-width:320px">Free daily-use tools that run entirely in your browser. Merge, compress, convert and organise PDFs — plus image, AI, developer and everyday tools. No signup, no API key.</p>
       </div>
       <div>
-        <h4>PDF Tools</h4>
+        <h4><a href="/pdf-tools">PDF Tools</a></h4>
         <ul>
           <li><a href="#/pdf-merger">PDF Merger</a></li>
           <li><a href="#/pdf-splitter">PDF Splitter</a></li>
@@ -124,7 +200,7 @@
         </ul>
       </div>
       <div>
-        <h4>Image Tools</h4>
+        <h4><a href="/image-tools">Image Tools</a></h4>
         <ul>
           <li><a href="#/image-compressor">Image Compressor</a></li>
           <li><a href="#/image-resizer">Image Resizer</a></li>
@@ -154,7 +230,7 @@
         </ul>
       </div>
       <div>
-        <h4>Everyday Tools</h4>
+        <h4><a href="/productivity-tools">Everyday Tools</a></h4>
         <ul>
           <li><a href="#/age-calculator">Age Calculator</a></li>
           <li><a href="#/percentage-calculator">Percentage Calculator</a></li>
@@ -182,6 +258,7 @@
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
       <span>Your files never leave your browser.</span>
     </div>
+    <div class="footer-cats">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All Tools</a></div>
   </div>
 </footer>
 <div id="toast-root" aria-live="polite"></div>

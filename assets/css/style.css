@@ -1,0 +1,51 @@
+:root{--teal:#0f766e;--teal-dark:#0b4f4a;--gold:#f59e0b;--ink:#111827;--muted:#6b7280;--bg:#f8fafc;--card:#fff;--border:#e5e7eb;--radius:12px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.site-header{background:var(--teal-dark);color:#fff;position:sticky;top:0;z-index:10}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:22px}
+.logo-mark{display:inline-flex;width:36px;height:36px;border-radius:9px;background:var(--teal);color:var(--gold);align-items:center;justify-content:center;font-size:22px}
+.logo-text span{color:var(--gold)}
+.top-nav{display:flex;gap:4px;flex-wrap:wrap}
+.top-nav a{color:#d1fae5;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:14px}
+.top-nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.hero{padding:36px 0 8px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px;line-height:1.15}
+.hero p{color:var(--muted);margin:0 auto 16px;max-width:640px}
+.search{width:100%;max-width:560px;padding:13px 16px;border:2px solid var(--border);border-radius:999px;font-size:16px;outline:none;background:#fff}
+.search:focus{border-color:var(--teal)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.chip.active,.chip:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.privacy{display:inline-block;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:999px;padding:6px 12px;font-size:13px;margin:8px 0 0}
+.section-title{font-size:20px;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-decoration:none;color:inherit;display:block}
+.card:hover{border-color:var(--teal);box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.card .badge{display:inline-block;background:#ccfbf1;color:#0f766e;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:3px 7px;margin-bottom:8px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.tool-page{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:20px 0}
+.tool-page h1{margin:0 0 6px;font-size:26px}
+.back{color:var(--teal);text-decoration:none;font-size:14px}
+.tool-desc{color:var(--muted);margin:4px 0 14px}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px}
+input[type=text],input[type=number],input[type=date],input[type=file],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
+textarea{min-height:140px;resize:vertical}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:15px;cursor:pointer;margin:8px 8px 0 0;text-decoration:none}
+.btn:hover{background:var(--teal-dark)}
+.btn.secondary{background:#e5e7eb;color:#111827}
+.btn.secondary:hover{background:#d1d5db}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.output{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:14px;white-space:pre-wrap;word-break:break-word;font-size:14px;min-height:48px}
+.status{font-size:13px;color:var(--muted);margin-top:10px}
+.status.error{color:#b91c1c}.status.ok{color:#047857}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
+canvas{max-width:100%;border:1px solid var(--border);border-radius:8px}
+.site-footer{background:#111827;color:#9ca3af;padding:28px 0;margin-top:36px;font-size:14px}
+.site-footer a{color:#d1d5db}
+.site-footer strong{color:#fff}
+@media(max-width:640px){.tool-page{padding:14px}.top-nav a{padding:6px 7px;font-size:13px}}
+.tool-page button{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer;margin:8px 8px 0 0}
+.tool-page button:hover{background:var(--teal-dark)}
+.tool-page button:disabled{opacity:.55;cursor:not-allowed}

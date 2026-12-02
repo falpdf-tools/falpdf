@@ -82,13 +82,16 @@ window.FALPDF = window.FALPDF || {};
     }catch(e){}
   }
 
-  /* ---------- Icons: one unique flat pictogram per tool (assets/js/icons.js) ---------- */
+  /* ---------- Icons v3: full 64x64 filled pictograms (assets/js/icons.js) ----------
+     Each svg is a complete pictogram: pale doc behind + saturated tile in
+     front + bold white symbol. The tile is drawn in the SVG itself, so no
+     stroke wrapper and no CSS background tile are used here. */
   function iconDef(t){ return (window.FALPDF_ICONS && window.FALPDF_ICONS[t.slug]) || null; }
   function iconBg(t){ var d=iconDef(t); return d ? d.bg : '#E5322D'; }
   function iconFor(t){
     var d=iconDef(t);
-    var inner = d ? d.svg : '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>';
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>';
+    var inner = d ? d.svg : '<rect x="8" y="6" width="34" height="46" rx="6" fill="#FDECEA"/><rect x="24" y="20" width="34" height="34" rx="9" fill="#E5322D"/><path d="M32 30h18M32 38h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+inner+'</svg>';
   }
   function docIcon(){
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>';
@@ -103,24 +106,8 @@ window.FALPDF = window.FALPDF || {};
       + '<span class="tool-ico" style="--icon-bg:'+iconBg(t)+'">'+iconFor(t)+'</span>'
       + '<h3>'+esc(t.name)+'</h3>'
       + '<p>'+esc(t.desc||'')+'</p>'
-      + '<span class="cat-label">'+esc(CATS[t.category]||t.category)+'</span>'
       + '<span class="open-hint">Open tool &rarr;</span></a>';
   }
-  function heroArt(){
-    return '<svg viewBox="0 0 860 300" role="img" aria-label="PDF documents being merged, compressed and organised" fill="none">'
-    + '<rect x="80" y="60" width="170" height="210" rx="12" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5" transform="rotate(-7 165 165)"/>'
-    + '<rect x="345" y="40" width="190" height="230" rx="12" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5"/>'
-    + '<rect x="610" y="70" width="170" height="200" rx="12" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5" transform="rotate(7 695 170)"/>'
-    + '<path d="M375 80h130M375 108h130M375 136h90" stroke="#E5322D" stroke-width="7" stroke-linecap="round" opacity=".85"/>'
-    + '<path d="M375 176h130" stroke="#E5E5EA" stroke-width="7" stroke-linecap="round"/>'
-    + '<rect x="375" y="205" width="104" height="32" rx="16" fill="#FDECEA"/><text x="427" y="227" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#E5322D">PDF</text>'
-    + '<g class="float-slow"><rect x="105" y="36" width="150" height="44" rx="12" fill="#E5322D"/><text x="180" y="65" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">merged.pdf</text></g>'
-    + '<g class="float-slow2"><rect x="600" y="28" width="175" height="44" rx="12" fill="#171725"/><text x="688" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">2.4 MB \u2192 800 KB</text></g>'
-    + '<g><circle cx="440" cy="278" r="24" fill="#E5F8EF"/><path d="M431 278l7 7 12-13" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
-    + '<circle cx="130" cy="292" r="9" fill="#FDECEA"/><circle cx="750" cy="282" r="7" fill="#E7F3FF"/>'
-    + '</svg>';
-  }
-
   /* ---------- Homepage ---------- */
   function homeHTML(){
     var popular = POPULAR_PDF.map(bySlug).filter(Boolean).map(card).join('');
@@ -140,28 +127,25 @@ window.FALPDF = window.FALPDF || {};
       return '<div class="feature reveal in"><div class="f-ico" style="background:'+f[0]+';color:'+f[1]+'">'+docIcon()+'</div><h3>'+f[2]+'</h3><p>'+f[3]+'</p></div>';
     }).join('');
     var faqs = [
-      ['Are my files uploaded anywhere?','No. Every tool runs in your browser. Your files never leave your device — there is no server processing them.'],
-      ['Do I need an account?','No. There is no login system and no signup. Every tool is free without an account.'],
+      ['Are my files uploaded anywhere?','No. Every tool runs in your browser. Your files never leave your device — there is no server processing them, and nothing is stored online.'],
+      ['Do I need an account?','No. There is no login system and no signup. Every tool is free without an account, email or API key.'],
       ['Is FalPDF really free?','Yes. All 55 tools are free. The site is hosted free on GitHub Pages and has no paid tier.'],
+      ['What is the file size limit?','There is no fixed site limit. Files are processed in your browser, so the real limit is your device\'s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices. Very large images are downscaled in steps so the browser can handle them.'],
       ['Which PDF tools are available?','PDF Merger, Splitter, Compressor, PDF to JPG, JPG to PDF, Page Organizer, PDF to Text, Page Numbering, Watermark, Word Counter, Text Diff Checker and Document Converter. Protect PDF, Unlock PDF and PDF to Word are not available in this version.'],
-      ['Why do some AI tools download a model?','Local AI features run a small model in your browser on first use. That download can be large, so each of those tools also offers a labelled offline fallback.'],
-      ['Does it work on mobile?','Yes. The site is responsive — the hero stacks to one column, cards stack, and upload areas go full-width on small screens.']
+      ['Why do some AI tools download a model?','Local AI features run a small model in your browser on first use. That download can be large (about 100–500 MB depending on the model), so each of those tools also offers a labelled offline fallback.'],
+      ['Does it work on mobile?','Yes. The site is responsive — on a phone the grid becomes one column, the menu collapses behind a button, filter pills scroll sideways, and upload buttons go full-width. On desktop the site uses the full screen width.']
     ].map(function(f){
       return '<details class="faq-item"><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>';
     }).join('');
     return ''
     + '<section class="hero" id="home"><span class="hero-eyebrow"><span class="dot"></span> 55 free tools &middot; No signup &middot; 100% in your browser</span>'
-    + '<h1>Everything You Need to <span class="grad">Work With PDFs.</span></h1>'
-    + '<p class="lead">Convert, edit, compress, merge, and organize your PDFs with powerful tools designed to make your work easier.</p>'
-    + '<p class="lead2">Plus 43 more free tools for images, AI, developers and everyday tasks &mdash; all in the same place.</p>'
+    + '<h1>Everything You Need to Work With PDFs.</h1>'
+    + '<p class="lead">Every tool you need to work with PDFs in one place — merge, split, compress, convert and organise, plus 43 more free tools for images, AI, developers and everyday tasks. All are 100% free and easy to use, with no signup.</p>'
     + '<div class="hero-search"><input id="q" class="search" type="text" placeholder="Search 55 tools — try &quot;merge pdf&quot; or &quot;qr&quot;..." aria-label="Search tools"></div>'
-    + '<div class="hero-stats"><span><b>55</b> tools</span><span><b>12</b> PDF tools</span><span><b>0</b> uploads to a server</span><span><b>$0</b> forever</span></div>'
-    + '<div class="hero-art">'+heroArt()+'</div>'
-    + '<div><span class="privacy">Your files never leave your browser — processing happens on your device.</span></div></section>'
+    + '<div class="filters" id="filters">'+chips+'</div>'
+    + '<div class="subfilters" id="subfilters" hidden></div></section>'
     + '<section class="section" id="popular"><div class="section-head"><div><p class="kicker">Most loved</p><h2 class="section-title">Popular PDF Tools</h2><p class="section-sub">The PDF tools people reach for first — merge, split, compress and convert.</p></div></div><div class="grid">'+popular+'</div></section>'
     + '<section class="section" id="tools"><div class="section-head"><div><p class="kicker">Directory</p><h2 class="section-title">All Tools (<span id="count">'+tools.length+'</span>)</h2><p class="section-sub">Search or filter the complete directory. PDF tools are grouped by what they do.</p></div></div>'
-    + '<div class="filters" id="filters">'+chips+'</div>'
-    + '<div class="subfilters" id="subfilters" hidden></div>'
     + '<div class="grid" id="all-grid">'+all+'</div>'
     + '<div class="empty-state" id="empty-state" hidden><div class="big"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#E5322D" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><h3>No tools match that search</h3><p>Try a different word, or clear the search and browse a category instead.</p><button class="btn secondary small" id="clear-search" type="button">Clear search</button></div>'
     + '<p class="status" style="margin-top:14px">If a tool needs a library (for example pdf-lib), it loads it from a CDN when you open that tool. If you are offline, that tool will show an honest error instead of pretending to work.</p></section>'
@@ -262,8 +246,10 @@ window.FALPDF = window.FALPDF || {};
       var files=document.createElement('div'); files.className='dz-files';
       input.parentNode.insertBefore(dz, input); dz.appendChild(label); dz.appendChild(pick); dz.appendChild(input); dz.appendChild(files);
       var snapshot=[];
+      var warn=document.createElement('div'); warn.className='dz-warn'; warn.hidden=true;
       function renderChips(){
         files.innerHTML='';
+        var big=null;
         snapshot.forEach(function(f, idx){
           var chip=document.createElement('div'); chip.className='dz-chip';
           var nm=document.createElement('span'); nm.className='dz-name'; nm.textContent=f.name;
@@ -275,7 +261,15 @@ window.FALPDF = window.FALPDF || {};
             chip.appendChild(rm);
           }
           files.appendChild(chip);
+          if(f.size && f.size > 200*1024*1024 && !big) big=f;
         });
+        // Large-file warning (honest, before processing starts): no fixed site
+        // limit, but a >200 MB file may be slow or fail on low-memory devices.
+        if(big){
+          warn.hidden=false;
+          warn.textContent='This file is very large ('+fmtSize(big.size)+') — processing happens in your browser, so it may be slow or fail on a low-memory device. It is still safe to try; nothing is uploaded.';
+        } else { warn.hidden=true; }
+        if(!files.contains(warn)) files.appendChild(warn);
       }
       function markFile(has){
         if(workspace){ workspace.classList.toggle('has-file', !!has); workspace.classList.toggle('needs-file', !has); }
@@ -349,6 +343,23 @@ window.FALPDF = window.FALPDF || {};
     try { t.render(document.getElementById('tool-body'), ctx2); }
     catch(e){ var st=document.getElementById('tool-status'); if(st){ st.textContent='This tool failed to load: '+e.message; st.className='status error'; } }
     enhanceDropzones(document.getElementById('tool-body'));
+    // Processing state: show the (indeterminate) progress bar while a tool
+    // works, hide it on download (ctx2.downloadBlob) or when the status line
+    // reports Done / a failure. The bar is honest UI feedback, not a timer.
+    var toolStatus=document.getElementById('tool-status');
+    if(ws && prog){
+      ws.addEventListener('click', function(e){
+        var b=e.target && e.target.closest ? e.target.closest('button') : null;
+        if(b && !b.closest('.dropzone') && b.id!=='startover-btn'){ prog.hidden=false; prog.classList.add('busy'); }
+      });
+      if(toolStatus && window.MutationObserver){
+        var mo=new MutationObserver(function(){
+          var txt=(toolStatus.textContent||'');
+          if(/^(Done|Merge failed|.*failed)/i.test(txt) || txt.indexOf('downloaded')>=0){ prog.hidden=true; prog.classList.remove('busy'); }
+        });
+        mo.observe(toolStatus, {childList:true, characterData:true, subtree:true});
+      }
+    }
     var so=document.getElementById('startover-btn');
     if(so) so.addEventListener('click', function(){ route(); showToast('Ready for a new file.'); });
     if(window.scrollTo) { try{ window.scrollTo(0,0); }catch(e){} }

@@ -519,3 +519,27 @@ Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
   the 6-column footer on desktop + mobile after the GitHub Pages deploy;
   then submit the updated sitemap in Search Console (it will be re-read)
   and request indexing for the 4 new URLs.
+
+## P1 (2026-12-02) — per-tool SEO content + category pages (deploy-ready)
+- **Per-tool content:** all 55 tool pages rewritten with unique intro,
+  4–6 tool-specific how-to steps, formats/limits, 2–4 per-tool FAQs
+  (180 unique FAQs, 0 duplicates), related tools by canonical URL.
+  JSON-LD: SoftwareApplication + BreadcrumbList (3 levels) + FAQPage.
+- **Category pages:** /pdf-tools, /image-tools, /ai-tools,
+  /developer-tools, /productivity-tools, /local-ai-tools, /tools — all
+  prerendered with own title/meta/canonical/H1/JSON-LD; wired via homepage
+  category row, footer, and tool breadcrumbs. app.js CATEGORY_PAGES guard.
+- **P0 leftovers fixed:** related links -> primaries; homepage ItemList
+  -> primaries; gen-tool-pages.js rewritten as v2 (old one would have
+  restored self-canonicals on secondaries).
+- **Sitemap 60 -> 67 URLs**; llms.txt category section added.
+- **Tests:** curl/raw-HTML 1407 checks 0 fail (all 67 URLs 200; intro/
+  steps/FAQs present without JS; aliases byte-identical to primaries);
+  jsdom 30 pass 0 fail (hydration, search/filter/dark/hamburger,
+  category guards, tool pages, hash routes, word counter 6,
+  percentage 20% of 150 = 30). Generator idempotent (identical md5 on
+  re-run). Verification file untouched (md5 f267e4ddf89fa9477adde22162e4afb9).
+- **Still needs a real browser:** visual check of category pages +
+  footer on desktop/mobile after deploy; Search Console re-test of
+  homepage + a category page; submit updated sitemap; request indexing
+  for the 7 new pages (daily quota).

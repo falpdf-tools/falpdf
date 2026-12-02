@@ -3,6 +3,75 @@
 55 tools total: 50 core + 5 local AI features. All registered, no duplicates.
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
 
+## v2 redesign (2026-12-02) — iLovePDF concept, red brand
+
+- **Brand:** one colour, red `#E5322D` (new red F logo, `#FF0000` background).
+  Purple/violet gradient removed from buttons, hero, CTA and all CSS
+  (`#7057F5` appears nowhere in the site code now). Dark mode re-toned.
+- **Numbers:** "55 tools" everywhere — title, meta, hero, footer, README.
+  No "50 tools" text remains in the site code.
+- **Navbar:** Log in / Sign Up REMOVED entirely (they contradicted "No
+  signup"). No auth modal. Navbar search input removed; one search icon
+  scrolls to the single search box below the hero.
+- **Icons:** new `assets/js/icons.js` — 55 unique flat pictograms, one per
+  tool, white line art on a solid job-colour tile. Verified: 55/55 unique
+  SVG bodies, no two tools share an icon. Previously repeated icons fixed:
+  Image Format Converter / Image to WebP / WebP to PNG / Screenshot to PDF
+  all differ; JSON Formatter vs Validator differ; Prompt Generator vs
+  Formatter differ; PDF to JPG vs JPG to PDF differ.
+- **Directory:** PDF & Document FIRST, then Image, AI & Productivity,
+  Developer, Personal, Local AI. Filter pills (All + 6 categories) + PDF
+  sub-filters (Organize / Optimize / Convert to / Convert from / Edit /
+  Security, with an honest empty state for Security).
+- **Tool pages:** native file control hidden; large red "Select PDF files"
+  pill (label adapts: "Select image files" / "Select files") + whole-card
+  drag-and-drop (dashed border, solid red on drag-over). File chips show
+  name + size (capture-phase snapshot, so Merger's own file-clearing does
+  not lose them); single-file chips have Remove. Settings/process controls
+  are gated (dimmed, not clickable) until a file is chosen. "Process
+  another file" removed from the pre-upload state; after a real download a
+  success box appears with "Start over". Red process buttons, progress bar
+  element, related tools (4), small red logo mark next to the tool title.
+- **Compressor:** three quality levels — Recommended (object streams),
+  Smaller file (same re-save; UI says the extra saving is usually tiny),
+  Maximum quality (no object streams, largest/most compatible). Wired to
+  `doc.save({useObjectStreams})` in pdf.js; honest note kept in the UI.
+- **Recently Used:** empty state "No tools used yet — try PDF Merger".
+- **Footer:** full 55-tool list by category + "Your files never leave your
+  browser."
+- **Logo:** red derivatives regenerated from `logo-red.png` (1080x1080):
+  `logo-mark.png` 256, `logo-mark-512.png`, `favicon.ico` (16/32/48),
+  `favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png` 180.
+  `logo.png` is also the red logo now. No purple logo file is referenced.
+
+### v2 test results (2026-12-02, jsdom + Node, all 44 checks PASS)
+- `node --check` passes on icons.js, app.js and all 6 tool files.
+- Registration: 55/55, 8/12/10/10/10/5, no duplicates.
+- Homepage: 55 cards, all with a unique icon; PDF first in directory and
+  in filter chips; hero "Everything You Need to Work With PDFs." + "43 more
+  free tools"; single search box; search "qr code" → 2, no-match → empty
+  state, clear → 55; PDF filter → 12, Organize → 4; dark mode toggles and
+  persists; recently-used empty state; no "50 tools" text; no Log in/Sign Up.
+- Tool pages: pdf-merger (red Select button, hidden native input, file
+  chips a.pdf+b.pdf from a simulated browse, gated settings until a file,
+  process button enables, related 4, side red logo), pdf-compressor
+  (3 quality levels, selectable, honest note), image-compressor (red Select
+  image files), json-formatter, age-calculator, local-ai-chat all render.
+- Functional spot checks (correct values): word counter 6 words,
+  percentage 20% of 150 = 30, EMI $8,791.59/mo, JSON `{"b":1}` →
+  pretty-printed, Base64 `Hello FalPDF` → `SGVsbG8gRmFsUERG`, QR "QR code
+  generated.", PDF merge in Node (pdf-lib): 2 one-page PDFs → valid
+  2-page PDF (594 bytes).
+- Known jsdom limits (NOT site bugs): `window.scrollTo` unimplemented in
+  jsdom; pdf-lib throws inside jsdom itself (works in Node/real browsers);
+  jsdom has no canvas, so image downloads could not be tested headlessly.
+
+### Still needs a real-browser check
+- Mobile 390px horizontal overflow, hamburger tap, dragging a real file
+  into a dropzone, dark-mode visual check, clean-URL redirect live
+  (`https://falpdf.com/merge-pdf`), image-download end-to-end, PDF merge
+  in a real browser, first-run AI model downloads, QR camera mode.
+
 ## Premium redesign (2026-12-02) — what changed
 
 - `index.html`: new sticky navbar (logo image, Home / All Tools / Features /

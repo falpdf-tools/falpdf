@@ -1,31 +1,44 @@
 # FalPDF — falpdf.com
 
-Free daily-use tools website. **50 core tools + 5 local AI features**, all running
+Free daily-use tools website. **55 tools (50 core + 5 local AI features)**, all running
 entirely in the visitor's browser. No hosting cost, no API keys, no signup,
 no build step. Static files only — ready for GitHub Pages.
 
 - Live: https://falpdf.com
 - Privacy: your files never leave your browser. Every tool says so on screen.
 
-## Design (premium redesign, 2026-12-02)
+## Design — v2 iLovePDF-concept redesign (2026-12-02)
 
-Violet SaaS design system — backgrounds `#FAFAFC` / `#FFFFFF`, brand violet
-`#7057F5` blended with the official logo's violet→blue→cyan gradient
-(`#8B5CF6`, `#2563EB`, `#38BDF8`), text `#171725` / `#737386`, Inter +
-Plus Jakarta Sans. Light mode is primary, dark mode via a persisted theme
-toggle. Sticky navbar, hero, popular + full tool directory with live search
-and category/PDF-subcategory filters, How It Works, FAQ, footer, and a
-dedicated page per tool (breadcrumb, illustration, drag-and-drop upload zone,
-related tools, recently-used tools). Login / Sign Up buttons are honest —
-there is no account system, so they explain that no account is needed.
+One brand colour: red `#E5322D` (from the new red F logo). Background pale
+lavender-grey `#F8F8FA`, white cards, text `#171725` / `#737386`, Inter +
+Plus Jakarta Sans. Light mode primary, dark mode re-toned for red contrast.
+Sticky white navbar (logo, Home / All Tools / Features / How It Works, theme
+toggle, search icon — no Log in / Sign Up buttons anywhere; there is no
+account system). Centred hero "Everything You Need to Work With PDFs." with
+one search box below it — the tool cards are the action. Filter pills
+(All / PDF / Image / AI / Developer / Personal / Local AI, then PDF
+sub-filters Organize / Optimize / Convert to / Convert from / Edit /
+Security). Tool grid is 5 columns on desktop, white cards, thin grey border,
+one unique large flat pictogram per tool (55 unique icons in
+`assets/js/icons.js`, white line art on a solid job-colour tile). Hover is
+restrained: lift + darker border + soft shadow. Tool pages share one template:
+breadcrumb, title, illustration, large red "Select PDF files" pill +
+whole-card drag-and-drop, file chips, settings only after a file is chosen,
+red process button, progress, success + "Start over", related tools.
+PDF Compressor has three quality levels (Recommended / Smaller file /
+Maximum quality) wired to pdf-lib save options, with an honest note that
+in-browser compression mainly removes overhead. Recently Used has an empty
+state ("No tools used yet — try PDF Merger"). Footer lists all 55 tools by
+category. All 55 tools, 55 everywhere — title, hero, footer and meta all say
+55, never 50.
 
-**Logo:** Raja's official logo is `assets/img/logo.png` (1536×1024, 1.6 MB —
-kept as the source and as the `og:image`; it is NOT loaded on the page).
-Derivatives cropped from its centre square: `logo-mark.png` (256×256,
-navbar/footer/CTA/modal, 95 KB), `logo-mark-512.png` (512×512),
-`apple-touch-icon.png` (180×180), `favicon-32.png`, `favicon-48.png`,
-`favicon.ico` (16/32/48). The mark keeps its dark background as a rounded
-app-icon tile — the full landscape image is never stretched into a small slot.
+**Logo (new, red):** `assets/img/logo.png` and `logo-red.png` are the official
+red F logo (1080x1080, red `#FF0000` background, white bold F). Derivatives
+made from it: `logo-mark.png` (256x256), `logo-mark-512.png`,
+`apple-touch-icon.png` (180x180), `favicon-32.png`, `favicon-48.png`,
+`favicon.ico` (16/32/48) — used in navbar, footer, CTA, tool pages (small
+side mark) and favicon. The old purple logo files are gone from the site;
+no purple gradient remains in buttons or hero.
 
 **Not added (on purpose):** Protect PDF, Unlock PDF, PDF to Word and
 Word to PDF do not exist in this project, so no fake cards or pages were
@@ -101,7 +114,7 @@ after a redesign, upload the whole project folder (including hidden files
 cd falpdf
 git init
 git add .
-git commit -m "FalPDF: 50 tools + 5 local AI features"
+git commit -m "FalPDF: 55 tools"
 git branch -M main
 git remote add origin https://github.com/falpdf-tools/falpdf.git
 git push -u origin main

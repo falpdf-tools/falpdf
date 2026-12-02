@@ -4,18 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI &amp; More</title>
-<meta name="description" content="FalPDF: 55 free daily-use tools that run entirely in your browser — PDF merger, compressor, image tools, converters, calculators and local AI features. No signup, no API key, your files never leave your device.">
-<meta name="keywords" content="free pdf tools, merge pdf, compress pdf, image compressor, qr code generator, json formatter, free online tools">
-<meta property="og:title" content="FalPDF — Free Daily-Use Tools in Your Browser">
-<meta property="og:description" content="55 free tools. No signup. Your files never leave your browser.">
+<meta name="description" content="55 free tools that run entirely in your browser — merge, compress and convert PDFs, edit images, generate QR codes and more. No signup, no uploads.">
+<link rel="canonical" href="https://falpdf.com/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#E5322D">
+<meta property="og:title" content="FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI &amp; More">
+<meta property="og:description" content="55 free tools that run entirely in your browser — merge, compress and convert PDFs, edit images, generate QR codes and more. No signup, no uploads.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://falpdf.com/">
+<meta property="og:site_name" content="FalPDF">
 <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
-<meta property="og:image" content="https://falpdf.com/assets/img/logo.png">
+<meta property="og:image" content="https://falpdf.com/assets/img/logo-mark-512.png">
+<meta property="og:image:alt" content="FalPDF logo — a red square with a white F">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://falpdf.com/assets/img/logo.png">
+<meta name="twitter:title" content="FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI &amp; More">
+<meta name="twitter:description" content="55 free tools that run entirely in your browser — merge, compress and convert PDFs, edit images, generate QR codes and more. No signup, no uploads.">
+<meta name="twitter:image" content="https://falpdf.com/assets/img/logo-mark-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -23,6 +30,491 @@
 <script>
 /* Set the theme before first paint (no flash). Persisted choice wins, else OS preference. */
 (function(){try{var t=localStorage.getItem('falpdf-theme');if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://falpdf.com/#website",
+      "url": "https://falpdf.com/",
+      "name": "FalPDF",
+      "description": "55 free daily-use tools that run entirely in your browser — PDF, image, AI, developer and everyday tools. No signup, no uploads.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://falpdf.com/#app",
+      "url": "https://falpdf.com/",
+      "name": "FalPDF",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. All processing happens in the browser; files never leave the device.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my files uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Every tool runs in your browser. Your files never leave your device — there is no server processing them, and nothing is stored online."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. There is no login system and no signup. Every tool is free without an account, email or API key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is FalPDF really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. All 55 tools are free. The site is hosted free on GitHub Pages and has no paid tier."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the file size limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no fixed site limit. Files are processed in your browser, so the real limit is your device's memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices. Very large images are downscaled in steps so the browser can handle them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which PDF tools are available?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PDF Merger, Splitter, Compressor, PDF to JPG, JPG to PDF, Page Organizer, PDF to Text, Page Numbering, Watermark, Word Counter, Text Diff Checker and Document Converter. Protect PDF, Unlock PDF and PDF to Word are not available in this version."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do some AI tools download a model?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Local AI features run a small model in your browser on first use. That download can be large (about 100–500 MB depending on the model), so each of those tools also offers a labelled offline fallback."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on mobile?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The site is responsive — on a phone the grid becomes one column, the menu collapses behind a button, filter pills scroll sideways, and upload buttons go full-width. On desktop the site uses the full screen width."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://falpdf.com/#tools",
+      "name": "FalPDF tools",
+      "numberOfItems": 55,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AI Prompt Generator",
+          "description": "Generate ready-made AI prompts",
+          "url": "https://falpdf.com/ai-prompt-generator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Prompt Organizer",
+          "description": "Save and organise your prompts in this browser",
+          "url": "https://falpdf.com/prompt-organizer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Prompt Formatter",
+          "description": "Structure messy prompts into a clean format",
+          "url": "https://falpdf.com/prompt-formatter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Markdown Editor",
+          "description": "Write Markdown with live preview",
+          "url": "https://falpdf.com/markdown-editor"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Text Summarizer",
+          "description": "Summarise text locally, no API",
+          "url": "https://falpdf.com/text-summarizer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Text Rewriter",
+          "description": "Rewrite text with local paraphrase helpers",
+          "url": "https://falpdf.com/text-rewriter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Text Translator",
+          "description": "Translate text (free API fallback, no key)",
+          "url": "https://falpdf.com/text-translator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "AI Response Formatter",
+          "description": "Clean up messy AI output",
+          "url": "https://falpdf.com/ai-response-formatter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "PDF Merger",
+          "description": "Merge multiple PDFs into one",
+          "url": "https://falpdf.com/pdf-merger"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "PDF Splitter",
+          "description": "Split a PDF into separate pages",
+          "url": "https://falpdf.com/pdf-splitter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "PDF Compressor",
+          "description": "Reduce PDF file size in the browser",
+          "url": "https://falpdf.com/pdf-compressor"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "PDF to JPG",
+          "description": "Convert PDF pages to JPG images",
+          "url": "https://falpdf.com/pdf-to-jpg"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "name": "JPG to PDF",
+          "description": "Convert JPG/PNG images to PDF",
+          "url": "https://falpdf.com/jpg-to-pdf"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "name": "PDF Page Organizer",
+          "description": "Reorder, rotate or delete PDF pages",
+          "url": "https://falpdf.com/pdf-page-organizer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "name": "PDF to Text",
+          "description": "Extract text from a PDF",
+          "url": "https://falpdf.com/pdf-to-text"
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "name": "PDF Page Numbering",
+          "description": "Add page numbers to a PDF",
+          "url": "https://falpdf.com/pdf-page-numbering"
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "name": "PDF Watermark",
+          "description": "Add a watermark to every PDF page",
+          "url": "https://falpdf.com/pdf-watermark"
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "name": "Word Counter",
+          "description": "Count words, characters and sentences",
+          "url": "https://falpdf.com/word-counter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "name": "Text Diff Checker",
+          "description": "Compare two texts line by line",
+          "url": "https://falpdf.com/text-diff-checker"
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "name": "Document Converter",
+          "description": "Convert TXT / Markdown / HTML to PDF",
+          "url": "https://falpdf.com/document-converter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "name": "Image Compressor",
+          "description": "Compress images without uploading",
+          "url": "https://falpdf.com/image-compressor"
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "name": "Image Resizer",
+          "description": "Resize images by width/height or %",
+          "url": "https://falpdf.com/image-resizer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "name": "Image Cropper",
+          "description": "Crop an image by dragging a rectangle",
+          "url": "https://falpdf.com/image-cropper"
+        },
+        {
+          "@type": "ListItem",
+          "position": 24,
+          "name": "Background Remover",
+          "description": "Remove image background locally",
+          "url": "https://falpdf.com/background-remover"
+        },
+        {
+          "@type": "ListItem",
+          "position": 25,
+          "name": "Image Format Converter",
+          "description": "Convert between PNG, JPG, WebP, BMP",
+          "url": "https://falpdf.com/image-format-converter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 26,
+          "name": "Image to WebP",
+          "description": "Convert images to WebP",
+          "url": "https://falpdf.com/image-to-webp"
+        },
+        {
+          "@type": "ListItem",
+          "position": 27,
+          "name": "WebP to PNG",
+          "description": "Convert WebP images to PNG",
+          "url": "https://falpdf.com/webp-to-png"
+        },
+        {
+          "@type": "ListItem",
+          "position": 28,
+          "name": "Screenshot to PDF",
+          "description": "Turn screenshots/images into a PDF",
+          "url": "https://falpdf.com/screenshot-to-pdf"
+        },
+        {
+          "@type": "ListItem",
+          "position": 29,
+          "name": "Image Color Picker",
+          "description": "Pick colours from any image",
+          "url": "https://falpdf.com/image-color-picker"
+        },
+        {
+          "@type": "ListItem",
+          "position": 30,
+          "name": "Social Media Image Resizer",
+          "description": "Resize images for Instagram, Facebook, X, YouTube",
+          "url": "https://falpdf.com/social-media-image-resizer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 31,
+          "name": "JSON Formatter",
+          "description": "Format and beautify JSON",
+          "url": "https://falpdf.com/json-formatter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 32,
+          "name": "JSON Validator",
+          "description": "Check if JSON is valid",
+          "url": "https://falpdf.com/json-validator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 33,
+          "name": "Base64 Encoder / Decoder",
+          "description": "Encode and decode Base64",
+          "url": "https://falpdf.com/base64-encoder-decoder"
+        },
+        {
+          "@type": "ListItem",
+          "position": 34,
+          "name": "URL Encoder / Decoder",
+          "description": "Encode and decode URLs",
+          "url": "https://falpdf.com/url-encoder-decoder"
+        },
+        {
+          "@type": "ListItem",
+          "position": 35,
+          "name": "QR Code Generator",
+          "description": "Create QR codes for text or links",
+          "url": "https://falpdf.com/qr-code-generator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 36,
+          "name": "QR Code Scanner",
+          "description": "Scan QR codes from camera or image",
+          "url": "https://falpdf.com/qr-code-scanner"
+        },
+        {
+          "@type": "ListItem",
+          "position": 37,
+          "name": "Password Generator",
+          "description": "Generate strong random passwords",
+          "url": "https://falpdf.com/password-generator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 38,
+          "name": "UUID Generator",
+          "description": "Generate UUIDs (v4)",
+          "url": "https://falpdf.com/uuid-generator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 39,
+          "name": "HTML Previewer",
+          "description": "Preview HTML code live",
+          "url": "https://falpdf.com/html-previewer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 40,
+          "name": "Colour Picker & HEX Converter",
+          "description": "Pick colours and convert HEX/RGB/HSL",
+          "url": "https://falpdf.com/color-picker-hex-converter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 41,
+          "name": "Age Calculator",
+          "description": "Calculate your exact age",
+          "url": "https://falpdf.com/age-calculator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 42,
+          "name": "Percentage Calculator",
+          "description": "Calculate percentages easily",
+          "url": "https://falpdf.com/percentage-calculator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 43,
+          "name": "Discount Calculator",
+          "description": "Calculate discounts and final price",
+          "url": "https://falpdf.com/discount-calculator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 44,
+          "name": "EMI Calculator",
+          "description": "Calculate loan EMI",
+          "url": "https://falpdf.com/emi-calculator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 45,
+          "name": "Unit Converter",
+          "description": "Convert length, weight, temperature and more",
+          "url": "https://falpdf.com/unit-converter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 46,
+          "name": "Date Difference Calculator",
+          "description": "Find days between two dates",
+          "url": "https://falpdf.com/date-difference-calculator"
+        },
+        {
+          "@type": "ListItem",
+          "position": 47,
+          "name": "Time Zone Converter",
+          "description": "Convert time between time zones",
+          "url": "https://falpdf.com/time-zone-converter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 48,
+          "name": "Pomodoro Timer",
+          "description": "Focus timer: 25 min work, 5 min break",
+          "url": "https://falpdf.com/pomodoro-timer"
+        },
+        {
+          "@type": "ListItem",
+          "position": 49,
+          "name": "Text Case Converter",
+          "description": "Convert text case instantly",
+          "url": "https://falpdf.com/text-case-converter"
+        },
+        {
+          "@type": "ListItem",
+          "position": 50,
+          "name": "Typing Speed Tester",
+          "description": "Test your typing speed (WPM)",
+          "url": "https://falpdf.com/typing-speed-tester"
+        },
+        {
+          "@type": "ListItem",
+          "position": 51,
+          "name": "Local AI Chat",
+          "description": "Chat with a small AI model in your browser",
+          "url": "https://falpdf.com/local-ai-chat"
+        },
+        {
+          "@type": "ListItem",
+          "position": 52,
+          "name": "Audio to Text",
+          "description": "Transcribe uploaded audio in your browser",
+          "url": "https://falpdf.com/audio-to-text"
+        },
+        {
+          "@type": "ListItem",
+          "position": 53,
+          "name": "Speech to Text",
+          "description": "Voice typing with your microphone",
+          "url": "https://falpdf.com/speech-to-text"
+        },
+        {
+          "@type": "ListItem",
+          "position": 54,
+          "name": "Image to Text (OCR)",
+          "description": "Extract text from images (OCR)",
+          "url": "https://falpdf.com/image-to-text"
+        },
+        {
+          "@type": "ListItem",
+          "position": 55,
+          "name": "AI Image Description",
+          "description": "Describe an image with a local AI model",
+          "url": "https://falpdf.com/ai-image-description"
+        }
+      ]
+    }
+  ]
+}
 </script>
 </head>
 <body>

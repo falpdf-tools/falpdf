@@ -1,0 +1,93 @@
+# FalPDF
+
+> FalPDF is a free website with 55 daily-use tools that run entirely in the visitor's web browser. PDF, image, AI, developer and everyday tools. No signup, no API key, no account. Files never leave the visitor's device — there is no server-side processing.
+
+- Website: https://falpdf.com/
+- All tools are free. No paid tier.
+- Language: English.
+
+## How it works
+
+- Pick a tool, choose a file on your device (or type/paste text), and download the result. Processing happens in the browser.
+- Some tools load a library (for example pdf-lib) from a CDN when the tool is opened. Some local AI tools download a small model (about 100-500 MB) on first use and offer a labelled offline fallback.
+- There is no fixed site file-size limit; files over 200 MB show a warning because they may be slow or fail on low-memory devices.
+
+## Tools
+
+### PDF & Document
+
+- [PDF Merger](https://falpdf.com/pdf-merger): Merge multiple PDFs into one
+- [PDF Splitter](https://falpdf.com/pdf-splitter): Split a PDF into separate pages
+- [PDF Compressor](https://falpdf.com/pdf-compressor): Reduce PDF file size in the browser
+- [PDF to JPG](https://falpdf.com/pdf-to-jpg): Convert PDF pages to JPG images
+- [JPG to PDF](https://falpdf.com/jpg-to-pdf): Convert JPG/PNG images to PDF
+- [PDF Page Organizer](https://falpdf.com/pdf-page-organizer): Reorder, rotate or delete PDF pages
+- [PDF to Text](https://falpdf.com/pdf-to-text): Extract text from a PDF
+- [PDF Page Numbering](https://falpdf.com/pdf-page-numbering): Add page numbers to a PDF
+- [PDF Watermark](https://falpdf.com/pdf-watermark): Add a watermark to every PDF page
+- [Word Counter](https://falpdf.com/word-counter): Count words, characters and sentences
+- [Text Diff Checker](https://falpdf.com/text-diff-checker): Compare two texts line by line
+- [Document Converter](https://falpdf.com/document-converter): Convert TXT / Markdown / HTML to PDF
+
+### Image & Design
+
+- [Image Compressor](https://falpdf.com/image-compressor): Compress images without uploading
+- [Image Resizer](https://falpdf.com/image-resizer): Resize images by width/height or %
+- [Image Cropper](https://falpdf.com/image-cropper): Crop an image by dragging a rectangle
+- [Background Remover](https://falpdf.com/background-remover): Remove image background locally
+- [Image Format Converter](https://falpdf.com/image-format-converter): Convert between PNG, JPG, WebP, BMP
+- [Image to WebP](https://falpdf.com/image-to-webp): Convert images to WebP
+- [WebP to PNG](https://falpdf.com/webp-to-png): Convert WebP images to PNG
+- [Screenshot to PDF](https://falpdf.com/screenshot-to-pdf): Turn screenshots/images into a PDF
+- [Image Color Picker](https://falpdf.com/image-color-picker): Pick colours from any image
+- [Social Media Image Resizer](https://falpdf.com/social-media-image-resizer): Resize images for Instagram, Facebook, X, YouTube
+
+### AI & Productivity
+
+- [AI Prompt Generator](https://falpdf.com/ai-prompt-generator): Generate ready-made AI prompts
+- [Prompt Organizer](https://falpdf.com/prompt-organizer): Save and organise your prompts in this browser
+- [Prompt Formatter](https://falpdf.com/prompt-formatter): Structure messy prompts into a clean format
+- [Markdown Editor](https://falpdf.com/markdown-editor): Write Markdown with live preview
+- [Text Summarizer](https://falpdf.com/text-summarizer): Summarise text locally, no API
+- [Text Rewriter](https://falpdf.com/text-rewriter): Rewrite text with local paraphrase helpers
+- [Text Translator](https://falpdf.com/text-translator): Translate text (free API fallback, no key)
+- [AI Response Formatter](https://falpdf.com/ai-response-formatter): Clean up messy AI output
+
+### Developer & Internet
+
+- [JSON Formatter](https://falpdf.com/json-formatter): Format and beautify JSON
+- [JSON Validator](https://falpdf.com/json-validator): Check if JSON is valid
+- [Base64 Encoder / Decoder](https://falpdf.com/base64-encoder-decoder): Encode and decode Base64
+- [URL Encoder / Decoder](https://falpdf.com/url-encoder-decoder): Encode and decode URLs
+- [QR Code Generator](https://falpdf.com/qr-code-generator): Create QR codes for text or links
+- [QR Code Scanner](https://falpdf.com/qr-code-scanner): Scan QR codes from camera or image
+- [Password Generator](https://falpdf.com/password-generator): Generate strong random passwords
+- [UUID Generator](https://falpdf.com/uuid-generator): Generate UUIDs (v4)
+- [HTML Previewer](https://falpdf.com/html-previewer): Preview HTML code live
+- [Colour Picker & HEX Converter](https://falpdf.com/color-picker-hex-converter): Pick colours and convert HEX/RGB/HSL
+
+### Personal Utilities
+
+- [Age Calculator](https://falpdf.com/age-calculator): Calculate your exact age
+- [Percentage Calculator](https://falpdf.com/percentage-calculator): Calculate percentages easily
+- [Discount Calculator](https://falpdf.com/discount-calculator): Calculate discounts and final price
+- [EMI Calculator](https://falpdf.com/emi-calculator): Calculate loan EMI
+- [Unit Converter](https://falpdf.com/unit-converter): Convert length, weight, temperature and more
+- [Date Difference Calculator](https://falpdf.com/date-difference-calculator): Find days between two dates
+- [Time Zone Converter](https://falpdf.com/time-zone-converter): Convert time between time zones
+- [Pomodoro Timer](https://falpdf.com/pomodoro-timer): Focus timer: 25 min work, 5 min break
+- [Text Case Converter](https://falpdf.com/text-case-converter): Convert text case instantly
+- [Typing Speed Tester](https://falpdf.com/typing-speed-tester): Test your typing speed (WPM)
+
+### Local AI Features
+
+- [Local AI Chat](https://falpdf.com/local-ai-chat): Chat with a small AI model in your browser
+- [Audio to Text](https://falpdf.com/audio-to-text): Transcribe uploaded audio in your browser
+- [Speech to Text](https://falpdf.com/speech-to-text): Voice typing with your microphone
+- [Image to Text (OCR)](https://falpdf.com/image-to-text): Extract text from images (OCR)
+- [AI Image Description](https://falpdf.com/ai-image-description): Describe an image with a local AI model
+
+## Notes
+
+- Protect PDF, Unlock PDF and PDF to Word are not available on FalPDF.
+- The site is a static site hosted on GitHub Pages.

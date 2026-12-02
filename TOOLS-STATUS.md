@@ -3,6 +3,111 @@
 55 tools total: 50 core + 5 local AI features. All registered, no duplicates.
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
 
+## v3 redesign (2026-12-02) — icons redrawn, iLovePDF homepage, responsive, SEO/AEO, large files
+
+- **Icons v3 (the main fix):** all 55 icons redrawn as full 64x64 FILLED
+  pictograms in `assets/js/icons.js` — a pale tinted document behind, a
+  saturated solid rounded-square tile in front, and a bold white symbol that
+  says the verb (Merger = two pages joining, Splitter = one page dividing,
+  Compressor = page shrinking with inward arrows, PDF to JPG = page turning
+  into a photo, Watermark = diagonal stamp, QR = finder-square grid,
+  Password = key, and so on). One consistent grid/fill rule across the set;
+  the old thin 24x24 line-art icons are gone. Icons render at 68px on cards
+  and 76px on tool pages (also readable at 32px). The tile is drawn inside
+  the SVG now, so `.tool-ico` is transparent — `app.js` renders
+  `<svg viewBox="0 0 64 64">` with no stroke wrapper. Visual check: every
+  icon rendered with rsvg-convert and eyeballed on contact sheets at 64px
+  and 32px (white + dark). Five icons were rebuilt after looking:
+  pdf-splitter (first version read as a robot face), pdf-compressor +
+  image-compressor (corner ticks read as check-marks → true inward arrows),
+  image-resizer (ticks read as quotation marks → diagonal expand arrows),
+  screenshot-to-pdf (monitor + page merged into one blob → re-laid out),
+  pomodoro-timer (leaf was a speck → two clear leaves + stem). Parent
+  re-rendered and re-checked the fixed six after the icon worker finished.
+- **Homepage (iLovePDF-like):** centred hero — eyebrow, H1, one supporting
+  line, one search box; NO competing CTA buttons and NO generic hero
+  illustration (removed). Filter pills directly under the hero (All, PDF
+  first, then Image / AI / Developer / Personal / Local AI + PDF
+  sub-filters). Cards: white, rounded, thin grey border, equal height, one
+  big icon + bold title + 1–2 line description, NO category pill on the
+  card. Popular PDF Tools (6) first, then the full directory. FAQ expanded
+  to 7 questions (added an honest file-size-limit answer).
+- **Responsive:** container widened to 1440px (full desktop size), grid
+  5 cols ≥1280px / 4 at ~1024 / 3 at ~900 / 2 at ~640 / 1 at ~390.
+  Mobile: working hamburger (tap-tested in jsdom), filter pills scroll
+  horizontally, primary buttons full-width on tool pages, file chips stack,
+  44px touch targets, no horizontal overflow by design (audit: no 100vw,
+  no fixed widths that overflow at 390px). `prefers-reduced-motion` kept.
+- **SEO + AEO:** canonical, ~150-char meta description, OG + Twitter cards
+  (logo-mark-512.png), theme-color #E5322D, robots meta index,follow,
+  JSON-LD (WebSite + WebApplication + FAQPage + ItemList of 55 tools,
+  generated from the real registry and the visible FAQ — the generator is
+  /tmp/gen-jsonld.js; JSON-LD FAQ verified to match the visible FAQ
+  exactly in the jsdom harness). `sitemap.xml` regenerated: 59 REAL clean
+  URLs (home + 55 `/slug` + 3 aliases; hash fragments removed — 404.html
+  already redirects every clean `/slug` to its hash route). `robots.txt`
+  points to the sitemap. New `llms.txt` lists all 55 tools with one-line
+  descriptions and clean URLs. No ranking guarantee and no fake claims
+  anywhere ("best"/"#1"/fake reviews: none).
+- **Large files:** audit found NO artificial size cap in pdf.js / image.js /
+  ai-features.js. PDF tools already read with `file.arrayBuffer()` and show
+  a processing status ("Merging …"). Added: (1) shared dropzone warning
+  for any file over 200 MB, shown BEFORE processing ("may be slow or fail
+  on a low-memory device; nothing is uploaded"); (2) Image Compressor
+  step-downscales images above ~50 megapixels and says so in the result;
+  (3) indeterminate progress bar on tool pages while a tool works, hidden
+  on download / Done / failure; (4) file size on every file chip and
+  before→after size on success (already there, kept). Real limits
+  documented below. No server uploads added.
+- **Large-file limits (honest, documented):** no fixed site limit — the
+  limit is the device's browser memory. PDFs: pdf-lib loads the whole file
+  into memory, so a 500 MB PDF can fail on a 4 GB phone but usually works
+  on desktop; merger loads all files at once. Images: canvas memory caps
+  apply; >50 MP images are downscaled in steps. Audio-to-text: Whisper-tiny
+  model download ~150 MB on first use; Local AI Chat model ~100–500 MB.
+  QR camera needs HTTPS + camera permission. These were NOT live-tested
+  with real 200+ MB files in this environment (see "still needs a
+  real-browser check").
+
+### v3 test results (2026-12-02, jsdom + Node)
+- `node --check` passes on icons.js, app.js and all 6 tool files.
+- jsdom harness `/tmp/v3test.js`: 74 pass / 0 fail on the final re-run
+  (after the v3 icons landed). Covered: 55/55 register, 55 unique icons,
+  PDF first, "55 tools" everywhere, no "50 tools", no Log in/Sign Up, no
+  violet #7057F5, hero (no CTA, filters under hero), search "qr code" → 2,
+  no-match empty state, PDF filter → 12, Organize → 4, dark mode toggle,
+  hamburger open/close, merger page (red Select button, hidden native
+  input, file chips a.pdf + b.pdf, has-file gating), >200 MB file shows
+  the large-file warning, compressor 3 quality levels selectable,
+  image-compressor red Select button, json-formatter / age-calculator /
+  local-ai-chat render, JSON-LD parses + FAQ matches visible FAQ exactly,
+  ItemList 55, sitemap 59 real URLs no hashes, robots → sitemap, llms.txt
+  55 links, CSS breakpoints 5/4/3/2/1, scrollable pills, 44px touch
+  targets, reduced-motion. (First run was 72/74: the filled-pictogram
+  check failed against the old v2 icons, and the 420px check was a harness
+  regex typo — both fixed, re-run 74/74.)
+- Functional spot checks (corrected harness `/tmp/v3func.js`, over HTTP):
+  JSON `{"b":1}` → pretty-printed, Base64 `Hello FalPDF` →
+  `SGVsbG8gRmFsUERG`, word counter 6 words, percentage 20% of 150 = 30,
+  EMI $8,791.59/mo, QR "QR code generated.", PDF merge in Node (pdf-lib):
+  2 one-page PDFs → valid 2-page PDF (594 bytes). (The older v2 harness
+  reported JSON/Base64 as FAIL because it read a `.output` div; the tools
+  write to output textareas — re-checked against the real textareas, both
+  correct.)
+- Known jsdom limits (NOT site bugs): `window.scrollTo` unimplemented in
+  jsdom; pdf-lib throws inside jsdom itself (works in Node/real browsers);
+  jsdom has no canvas, so image downloads could not be tested headlessly.
+  No Chromium/Firefox binary exists on this machine, so no headless
+  screenshots at 390px / 1440px were possible here.
+
+### Still needs a real-browser check
+- Mobile 390px on a real phone (horizontal overflow, hamburger tap,
+  pills scrolling), desktop 1440px visual check, dragging a real file
+  into a dropzone, dragging a real LARGE file (200+ MB PDF) end-to-end,
+  dark-mode visual check, clean-URL redirect live
+  (`https://falpdf.com/merge-pdf`), image-download end-to-end, PDF merge
+  in a real browser, first-run AI model downloads, QR camera mode.
+
 ## v2 redesign (2026-12-02) — iLovePDF concept, red brand
 
 - **Brand:** one colour, red `#E5322D` (new red F logo, `#FF0000` background).

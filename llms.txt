@@ -91,3 +91,10 @@
 
 - Protect PDF, Unlock PDF and PDF to Word are not available on FalPDF.
 - The site is a static site hosted on GitHub Pages.
+
+## Legal & info
+
+- [About Us](https://falpdf.com/about-us): About FalPDF — a free website with 55 daily-use tools that run in your browser.
+- [Contact Us](https://falpdf.com/contact-us): Contact FalPDF by email at stickmanc534@gmail.com, or report a problem on GitHub.
+- [Privacy Policy](https://falpdf.com/privacy-policy): No personal data is collected; files never leave your device; no analytics or ads yet.
+- [Terms of Service](https://falpdf.com/terms-of-service): Tools are free and provided as-is; users are responsible for their own files.

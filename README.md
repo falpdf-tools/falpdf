@@ -213,3 +213,30 @@ Pages settings page shows different ones, use the ones it shows.
   modern device; every such tool has a working non-model fallback.
 - See [TOOLS-STATUS.md](TOOLS-STATUS.md) for exactly what is full, partial,
   or fallback.
+
+## Legal / AdSense-ready pages (2026-12-02)
+
+Four real prerendered pages, built from the same tool-page template (same
+shell, red brand, navbar/footer, root-absolute assets), so each clean URL
+returns HTTP 200 on GitHub Pages:
+
+- `/privacy-policy/` — Privacy Policy: no personal data collected, files
+  never leave the visitor's browser, localStorage keys named exactly
+  (`falpdf-theme`, `falpdf-recent`, `falpdf_prompts`), CDN libraries and
+  first-use AI model downloads disclosed, no Google Analytics and no AdSense
+  yet (policy says it will be updated if that changes).
+- `/about-us/` — About Us: 55 free tools, everything in-browser, an
+  independent project run by its owner (no invented company/team/address).
+- `/contact-us/` — Contact Us: email `stickmanc534@gmail.com` (mailto) and
+  the GitHub repo link. No contact form (no backend), no phone/address.
+- `/terms-of-service/` — Terms of Service: free, as-is, users responsible
+  for their own files, no unlawful use, no availability guarantee.
+
+Wiring: a "Company" footer column (About / Contact / Privacy / Terms) was
+added to all 59 existing pages (homepage + 58 tool pages) and the
+`.footer-grid` was widened to 6 columns. Sitemap is now 63 URLs (59 + 4),
+llms.txt has a Legal & info section. `app.js` gained a `LEGAL_PAGES` guard
+so the router keeps the prerendered legal content instead of replacing
+`#app` with the homepage. No AdSense code and no Google Analytics were
+added (no IDs exist — do not invent them). `google19427044bf261ac5.html`
+was not touched. Generator: `/tmp/add-legal-pages.js` (build-time only).

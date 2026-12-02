@@ -460,3 +460,29 @@ Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
    drop of a real file into a dropzone, theme toggle visual check in dark
    mode, and the `404.html` clean-URL redirect live on GitHub Pages
    (`https://falpdf.com/merge-pdf` → PDF Merger page).
+
+## Legal / AdSense-ready pages (2026-12-02)
+
+- **Built:** 4 prerendered pages — `/privacy-policy/`, `/about-us/`,
+  `/contact-us/`, `/terms-of-service/` — from the merge-pdf template, each
+  with its own title/meta description/canonical/H1/plain-language content
+  and JSON-LD (WebPage + BreadcrumbList). Footer "Company" column added to
+  all 59 existing pages; `.footer-grid` widened to 6 columns.
+- **Content rules followed:** honest only. Privacy states the true facts
+  (in-browser processing, no personal data, localStorage keys named,
+  no Analytics/AdSense yet). Contact uses only the real email
+  `stickmanc534@gmail.com` and the real GitHub repo link — no fake form,
+  phone, address or support team. No fake claims anywhere.
+- **Routing:** `app.js` `LEGAL_PAGES` guard keeps the static legal content
+  on direct loads; hash navigation still works. Tool pages verified
+  unaffected (merge-pdf still renders its tool UI after init).
+- **Wiring:** sitemap 59 -> 63 URLs (lastmod 2026-12-02), llms.txt Legal &
+  info section added. No AdSense/Analytics code added.
+- **Tests:** curl 200 for all 4 new URLs (+ /, /merge-pdf, sitemap,
+  llms.txt, robots.txt, verification file); JSON-LD parses on all 4;
+  jsdom 29 pass / 1 non-fail (homepage shows 61 `.card` elements = 6
+  Popular + 55 in "All Tools (55)", 55 unique tools — pre-existing).
+- **Still needs a real browser:** visual check of the 4 legal pages and
+  the 6-column footer on desktop + mobile after the GitHub Pages deploy;
+  then submit the updated sitemap in Search Console (it will be re-read)
+  and request indexing for the 4 new URLs.

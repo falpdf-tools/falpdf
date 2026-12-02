@@ -23,6 +23,9 @@ window.FALPDF = window.FALPDF || {};
   var POPULAR = ['pdf-merger','pdf-compressor','image-compressor','qr-code-generator','password-generator','jpg-to-pdf','word-counter','json-formatter'];
   // Clean-URL aliases for the brief's names (only where a real tool exists)
   var ALIASES = { 'merge-pdf':'pdf-merger', 'split-pdf':'pdf-splitter', 'compress-pdf':'pdf-compressor' };
+  // Prerendered category pages (P1): registry category key -> clean URL slug
+  var CAT_PAGE = { 'pdf':'pdf-tools', 'image':'image-tools', 'ai':'ai-tools', 'dev':'developer-tools', 'personal':'productivity-tools', 'ai-features':'local-ai-tools' };
+  var CATEGORY_PAGES = ['pdf-tools','image-tools','ai-tools','developer-tools','productivity-tools','local-ai-tools','tools'];
   window.FALPDF.CATS = CATS; window.FALPDF.ALIASES = ALIASES;
   window.FALPDF.register = function(t){ if(t && t.slug && typeof t.render === 'function') tools.push(t); };
   window.FALPDF.tools = tools;
@@ -156,7 +159,7 @@ window.FALPDF = window.FALPDF || {};
     + '<div class="filters" id="filters">'+chips+'</div>'
     + '<div class="subfilters" id="subfilters" hidden></div></section>'
     + '<section class="section" id="popular"><div class="section-head"><div><p class="kicker">Most loved</p><h2 class="section-title">Popular PDF Tools</h2><p class="section-sub">The PDF tools people reach for first — merge, split, compress and convert.</p></div></div><div class="grid">'+popular+'</div></section>'
-    + '<section class="section" id="tools"><div class="section-head"><div><p class="kicker">Directory</p><h2 class="section-title">All Tools (<span id="count">'+tools.length+'</span>)</h2><p class="section-sub">Search or filter the complete directory. PDF tools are grouped by what they do.</p></div></div>'
+    + '<section class="section" id="tools"><div class="section-head"><div><p class="kicker">Directory</p><h2 class="section-title">All Tools (<span id="count">'+tools.length+'</span>)</h2><p class="section-sub">Search or filter the complete directory. PDF tools are grouped by what they do.</p><p class="cat-links">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All 55 tools</a></p></div></div>'
     + '<div class="grid" id="all-grid">'+all+'</div>'
     + '<div class="empty-state" id="empty-state" hidden><div class="big"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#E5322D" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><h3>No tools match that search</h3><p>Try a different word, or clear the search and browse a category instead.</p><button class="btn secondary small" id="clear-search" type="button">Clear search</button></div>'
     + '<p class="status" style="margin-top:14px">If a tool needs a library (for example pdf-lib), it loads it from a CDN when you open that tool. If you are offline, that tool will show an honest error instead of pretending to work.</p></section>'
@@ -338,7 +341,7 @@ window.FALPDF = window.FALPDF || {};
     var el=document.getElementById('app');
     var related=tools.filter(function(x){ return x.category===t.category && x.slug!==t.slug; }).slice(0,4);
     var relHTML = related.length ? '<div class="related"><h2 class="section-title">Related tools</h2><div class="grid">'+related.map(card).join('')+'</div></div>' : '';
-    el.innerHTML='<nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> &nbsp;/&nbsp; <a href="#/category/'+esc(t.category)+'">'+esc(CATS[t.category]||t.category)+'</a> &nbsp;/&nbsp; '+esc(t.name)+'</nav>'
+    el.innerHTML='<nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> &nbsp;/&nbsp; <a href="/'+esc(CAT_PAGE[t.category]||'tools')+'">'+esc(CATS[t.category]||t.category)+'</a> &nbsp;/&nbsp; '+esc(t.name)+'</nav>'
       + '<div class="tool-hero" style="--icon-bg:'+iconBg(t)+'">'+toolIllustration(t)
       + '<div><h1>'+esc(t.name)+'</h1><p>'+esc(t.desc||'')+'</p>'
       + '<div class="meta-chips"><span class="meta-chip">'+esc(CATS[t.category]||t.category)+'</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div>'
@@ -415,11 +418,16 @@ window.FALPDF = window.FALPDF || {};
      with the homepage when the clean path names one of them and there is
      no hash. A real hash (#/...) still means SPA navigation. */
   var LEGAL_PAGES=['privacy-policy','about-us','contact-us','terms-of-service'];
+  /* Category pages (e.g. /pdf-tools/, /tools/): prerendered static pages.
+     Same guard as the legal pages — keep their static content, do not
+     replace #app with the homepage when the clean path names one of them
+     and there is no hash. A real hash (#/...) still means SPA navigation. */
   function route(){
     var raw=(location.hash||'').replace(/^#\/?/,'');
     var h=raw.split('?')[0];
     var el=document.getElementById('app');
     if(!location.hash && LEGAL_PAGES.indexOf(pathSlug())!==-1){ setActiveNav(''); return; }
+    if(!location.hash && CATEGORY_PAGES.indexOf(pathSlug())!==-1){ setActiveNav(''); return; }
     if(!h || h==='tools'){
       // No hash (or #/tools): home, unless a clean path names a tool.
       if(!h){

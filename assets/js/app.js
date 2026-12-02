@@ -1,4 +1,4 @@
-// FalPDF v2 — iLovePDF-concept shell (2026-12-02)
+// FalPDF v4 — iLovePDF-style redesign (2026-12-02), on the v2 shell
 // One brand colour: red #E5322D. PDF first. No auth. Icons in assets/js/icons.js.
 // Registry + routing preserved. Tool logic lives in assets/js/tools/*.js —
 // this file only wraps it in the new UI. No backend, no auth, no build step.
@@ -10,15 +10,11 @@ window.FALPDF = window.FALPDF || {};
     'dev': 'Developer & Internet', 'personal': 'Personal Utilities', 'ai-features': 'Local AI Features'
   };
   var CAT_ORDER = ['pdf','image','ai','dev','personal','ai-features'];
-  // PDF sub-categories used in the All Tools directory (real tools only)
-  var PDF_SUBS = {
-    'organize': { label: 'Organize PDF', slugs: ['pdf-merger','pdf-splitter','pdf-page-organizer','pdf-page-numbering'] },
-    'optimize': { label: 'Optimize PDF', slugs: ['pdf-compressor'] },
-    'to-pdf':   { label: 'Convert to PDF', slugs: ['jpg-to-pdf','document-converter','screenshot-to-pdf'] },
-    'from-pdf': { label: 'Convert from PDF', slugs: ['pdf-to-jpg','pdf-to-text'] },
-    'edit':     { label: 'Edit PDF', slugs: ['pdf-watermark','word-counter','text-diff-checker'] },
-    'security': { label: 'Security & Protection', slugs: [] }
-  };
+  // Pill labels for the homepage filter row (spec: real categories only —
+  // no PDF-only pills like Security/Intelligence, which have no tools).
+  // Local AI tools have no pill; they show under All and on /local-ai-tools.
+  var PILL_ORDER = ['pdf','image','ai','dev','personal'];
+  var PILL_LABELS = {'pdf':'PDF Tools','image':'Image Tools','ai':'AI Tools','dev':'Developer Tools','personal':'Everyday Tools'};
   var POPULAR_PDF = ['pdf-merger','pdf-splitter','pdf-compressor','pdf-to-jpg','jpg-to-pdf','pdf-page-organizer'];
   var POPULAR = ['pdf-merger','pdf-compressor','image-compressor','qr-code-generator','password-generator','jpg-to-pdf','word-counter','json-formatter'];
   // Clean-URL aliases for the brief's names (only where a real tool exists)
@@ -129,7 +125,7 @@ window.FALPDF = window.FALPDF || {};
     var ordered = CAT_ORDER.reduce(function(acc,c){ return acc.concat(tools.filter(function(t){return t.category===c;})); }, []);
     var all = ordered.map(card).join('');
     var recentHTML = recentSectionHTML();
-    var chips = '<button class="chip active" data-cat="all">All</button>' + CAT_ORDER.map(function(c){ return '<button class="chip" data-cat="'+c+'">'+esc(CATS[c])+'</button>'; }).join('');
+    var chips = '<button class="chip active" data-cat="all">All</button>' + PILL_ORDER.map(function(c){ return '<button class="chip" data-cat="'+c+'">'+esc(PILL_LABELS[c])+'</button>'; }).join('');
     var features = [
       ['#FDECEA','#E5322D','100% in your browser','Files are processed on your device. Nothing is uploaded to a server — ever.'],
       ['#FDECEA','#E5322D','No signup, no cost','Every tool is free to use. No account, no email, no API key required.'],
@@ -147,17 +143,17 @@ window.FALPDF = window.FALPDF || {};
       ['What is the file size limit?','There is no fixed site limit. Files are processed in your browser, so the real limit is your device\'s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices. Very large images are downscaled in steps so the browser can handle them.'],
       ['Which PDF tools are available?','PDF Merger, Splitter, Compressor, PDF to JPG, JPG to PDF, Page Organizer, PDF to Text, Page Numbering, Watermark, Word Counter, Text Diff Checker and Document Converter. Protect PDF, Unlock PDF and PDF to Word are not available in this version.'],
       ['Why do some AI tools download a model?','Local AI features run a small model in your browser on first use. That download can be large (about 100–500 MB depending on the model), so each of those tools also offers a labelled offline fallback.'],
-      ['Does it work on mobile?','Yes. The site is responsive — on a phone the grid becomes one column, the menu collapses behind a button, filter pills scroll sideways, and upload buttons go full-width. On desktop the site uses the full screen width.']
+      ['Does it work on mobile?','Yes. The site is responsive — on a phone the grid becomes two columns, the menu collapses behind a button, filter pills scroll sideways, and upload buttons go full-width. On desktop the site uses the full screen width.']
     ].map(function(f){
       return '<details class="faq-item"><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>';
     }).join('');
     return ''
     + '<section class="hero" id="home"><span class="hero-eyebrow"><span class="dot"></span> 55 free tools &middot; No signup &middot; 100% in your browser</span>'
-    + '<h1>Everything You Need to Work With PDFs.</h1>'
-    + '<p class="lead">Every tool you need to work with PDFs in one place — merge, split, compress, convert and organise, plus 43 more free tools for images, AI, developers and everyday tasks. All are 100% free and easy to use, with no signup.</p>'
+    + '<h1>Every PDF Tool You Need in One Place</h1>'
+    + '<p class="lead">Free, fast and easy-to-use PDF tools. Merge, split, compress, convert, edit and manage your PDF files online.</p>'
     + '<div class="hero-search"><input id="q" class="search" type="text" placeholder="Search 55 tools — try &quot;merge pdf&quot; or &quot;qr&quot;..." aria-label="Search tools"></div>'
     + '<div class="filters" id="filters">'+chips+'</div>'
-    + '<div class="subfilters" id="subfilters" hidden></div></section>'
+    + '</section>'
     + '<section class="section" id="popular"><div class="section-head"><div><p class="kicker">Most loved</p><h2 class="section-title">Popular PDF Tools</h2><p class="section-sub">The PDF tools people reach for first — merge, split, compress and convert.</p></div></div><div class="grid">'+popular+'</div></section>'
     + '<section class="section" id="tools"><div class="section-head"><div><p class="kicker">Directory</p><h2 class="section-title">All Tools (<span id="count">'+tools.length+'</span>)</h2><p class="section-sub">Search or filter the complete directory. PDF tools are grouped by what they do.</p><p class="cat-links">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All 55 tools</a></p></div></div>'
     + '<div class="grid" id="all-grid">'+all+'</div>'
@@ -175,39 +171,14 @@ window.FALPDF = window.FALPDF || {};
   }
   function bindHome(){
     var q=document.getElementById('q'), grid=document.getElementById('all-grid'), count=document.getElementById('count'),
-        empty=document.getElementById('empty-state'), subs=document.getElementById('subfilters');
-    var curCat='all', curSub='all';
-    function subChips(){
-      if(curCat!=='pdf'){ subs.hidden=true; subs.innerHTML=''; return; }
-      subs.hidden=false;
-      subs.innerHTML='<button class="chip active" data-sub="all">All PDF tools</button>' + Object.keys(PDF_SUBS).map(function(k){
-        return '<button class="chip" data-sub="'+k+'">'+esc(PDF_SUBS[k].label)+'</button>';
-      }).join('');
-      Array.prototype.forEach.call(subs.querySelectorAll('.chip'), function(b){
-        b.addEventListener('click', function(){
-          Array.prototype.forEach.call(subs.querySelectorAll('.chip'), function(x){x.classList.remove('active');});
-          b.classList.add('active'); curSub=b.getAttribute('data-sub'); apply();
-        });
-      });
-    }
+        empty=document.getElementById('empty-state');
+    var curCat='all';
     function apply(){
       var term=(q.value||'').toLowerCase().trim();
       var list=tools.filter(function(t){
         if(curCat!=='all' && t.category!==curCat) return false;
-        if(curCat==='pdf' && curSub!=='all'){
-          if(curSub==='security') return false; // no security tools exist — handled by empty state
-          if(PDF_SUBS[curSub].slugs.indexOf(t.slug)<0) return false;
-        }
         return !term || (t.name+' '+t.desc+' '+t.slug+' '+(CATS[t.category]||'')).toLowerCase().indexOf(term)>=0;
       });
-      if(curCat==='pdf' && curSub==='security'){
-        grid.innerHTML='';
-        empty.hidden=false;
-        empty.querySelector('h3').textContent='No security tools yet';
-        empty.querySelector('p').textContent='Protect PDF and Unlock PDF are not available in this version — they were not part of the original project, so no fake card is shown here.';
-        count.textContent='0';
-        return;
-      }
       empty.hidden=list.length>0;
       if(list.length===0){
         empty.querySelector('h3').textContent='No tools match that search';
@@ -218,16 +189,15 @@ window.FALPDF = window.FALPDF || {};
     }
     if(q) q.addEventListener('input', apply);
     var clearBtn=document.getElementById('clear-search');
-    if(clearBtn) clearBtn.addEventListener('click', function(){ if(q){ q.value=''; } curCat='all'; curSub='all';
+    if(clearBtn) clearBtn.addEventListener('click', function(){ if(q){ q.value=''; } curCat='all';
       Array.prototype.forEach.call(document.querySelectorAll('#filters .chip'), function(x){ x.classList.toggle('active', x.getAttribute('data-cat')==='all'); });
-      subChips(); apply(); });
+      apply(); });
     Array.prototype.forEach.call(document.querySelectorAll('#filters .chip'), function(b){
       b.addEventListener('click', function(){
         Array.prototype.forEach.call(document.querySelectorAll('#filters .chip'), function(x){x.classList.remove('active');});
-        b.classList.add('active'); curCat=b.getAttribute('data-cat'); curSub='all'; subChips(); apply();
+        b.classList.add('active'); curCat=b.getAttribute('data-cat'); apply();
       });
     });
-    subChips();
     // Prerendered homepage: refresh the Recently used section from
     // localStorage, so returning visitors see their tools (the static
     // file always ships the first-visit empty state).
@@ -249,10 +219,10 @@ window.FALPDF = window.FALPDF || {};
   function fmtSize(n){ if(n==null||isNaN(n)) return ''; if(n<1024) return n+' B'; if(n<1024*1024) return (n/1024).toFixed(1)+' KB'; return (n/(1024*1024)).toFixed(2)+' MB'; }
   function selectLabel(input){
     var a=(input.accept||'').toLowerCase();
-    if(a.indexOf('pdf')>=0 && a.indexOf('image')<0) return 'Select PDF files';
-    if(a.indexOf('image')>=0) return 'Select image files';
-    if(a.indexOf('audio')>=0) return 'Select audio files';
-    return 'Select files';
+    if(a.indexOf('pdf')>=0 && a.indexOf('image')<0) return 'Select PDF File';
+    if(a.indexOf('image')>=0) return 'Select Image';
+    if(a.indexOf('audio')>=0) return 'Select Audio File';
+    return 'Select File';
   }
   function enhanceDropzones(body){
     // Always build the dropzone UI (hidden native input + red Select pill).
@@ -263,10 +233,10 @@ window.FALPDF = window.FALPDF || {};
       if(input.closest('.dropzone')) return;
       var dz=document.createElement('div'); dz.className='dropzone'; dz.setAttribute('tabindex','0'); dz.setAttribute('role','button');
       var label=document.createElement('span'); label.className='dz-label';
-      label.innerHTML='<b>Drag &amp; drop your file here</b><br>or choose it from your device — it stays on your device.';
-      var pick=document.createElement('button'); pick.type='button'; pick.className='btn'; pick.textContent=selectLabel(input);
+      label.textContent='or drop files here \u2014 your files never leave your browser';
+      var pick=document.createElement('button'); pick.type='button'; pick.className='btn dz-btn'; pick.textContent=selectLabel(input);
       var files=document.createElement('div'); files.className='dz-files';
-      input.parentNode.insertBefore(dz, input); dz.appendChild(label); dz.appendChild(pick); dz.appendChild(input); dz.appendChild(files);
+      input.parentNode.insertBefore(dz, input); dz.appendChild(pick); dz.appendChild(label); dz.appendChild(input); dz.appendChild(files);
       var snapshot=[];
       var warn=document.createElement('div'); warn.className='dz-warn'; warn.hidden=true;
       function renderChips(){
@@ -399,9 +369,14 @@ window.FALPDF = window.FALPDF || {};
     var target=document.getElementById(id);
     if(target){ if(target.scrollIntoView) target.scrollIntoView({behavior:'smooth', block:'start'}); }
   }
-  function setActiveNav(section){
-    Array.prototype.forEach.call(document.querySelectorAll('.top-nav a[data-scroll]'), function(a){
-      a.classList.toggle('active', a.getAttribute('data-scroll')===section);
+  /* Active state for the new navbar: the MERGE/SPLIT/COMPRESS links light
+     up on their tool page, and a dropdown button lights up when the open
+     tool is one of its items. Home/category pages have no active nav item. */
+  function setActiveNav(slug){
+    Array.prototype.forEach.call(document.querySelectorAll('.top-nav a[data-tool], .top-nav .nav-drop-btn'), function(a){
+      var tools=(a.getAttribute('data-tools')||'').split(',').filter(Boolean);
+      var active = a.getAttribute('data-tool')===slug || tools.indexOf(slug)>=0;
+      a.classList.toggle('active', !!slug && active);
     });
   }
   /* Path-based routing (prerendered per-tool pages, e.g. /merge-pdf/):
@@ -434,7 +409,7 @@ window.FALPDF = window.FALPDF || {};
         var ps=pathSlug();
         if(ps){
           var pt=bySlug(ps);
-          if(pt){ toolPage(pt); setActiveNav(''); return; }
+          if(pt){ toolPage(pt); setActiveNav(pt.slug); return; }
         }
       }
       document.title='FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI & More';
@@ -448,11 +423,19 @@ window.FALPDF = window.FALPDF || {};
     if(h.indexOf('category/')===0){ categoryPage(h.slice(9)); setActiveNav(''); return; }
     var slug=ALIASES[h]||h;
     var t=bySlug(slug);
-    if(t){ toolPage(t); setActiveNav(''); return; }
+    if(t){ toolPage(t); setActiveNav(slug); return; }
     document.title='FalPDF — 55 Free Daily-Use Tools'; el.innerHTML=homeHTML(); bindHome();
   }
 
   /* ---------- Global nav ---------- */
+  // Closes every open navbar dropdown and resets aria-expanded.
+  function closeAllDropdowns(){
+    var header=document.querySelector('.site-header'); if(!header) return;
+    Array.prototype.forEach.call(header.querySelectorAll('.nav-dropdown.open'), function(d){
+      d.classList.remove('open');
+      var b=d.querySelector(':scope > button'); if(b) b.setAttribute('aria-expanded','false');
+    });
+  }
   function bindChrome(){
     var burger=document.getElementById('hamburger');
     if(burger) burger.addEventListener('click', function(){
@@ -462,7 +445,7 @@ window.FALPDF = window.FALPDF || {};
     var themeBtn=document.getElementById('theme-toggle');
     if(themeBtn) themeBtn.addEventListener('click', toggleTheme);
     document.addEventListener('keydown', function(e){
-      if(e.key==='Escape'){ var hd=document.querySelector('.site-header'); if(hd) hd.classList.remove('nav-open'); }
+      if(e.key==='Escape'){ var hd=document.querySelector('.site-header'); if(hd) hd.classList.remove('nav-open'); closeAllDropdowns(); }
       if(e.key==='/' && !/input|textarea|select/i.test((document.activeElement||{}).tagName||'')){
         var q=document.getElementById('q'); if(q){ e.preventDefault(); q.focus(); }
       }
@@ -474,18 +457,20 @@ window.FALPDF = window.FALPDF || {};
       if(document.getElementById('q')){ go(); }
       else { location.hash='#/'; setTimeout(go, 150); }
     });
-    // Section links in the nav
-    Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'), function(a){
-      a.addEventListener('click', function(e){
-        e.preventDefault();
-        var section=a.getAttribute('data-scroll');
-        var header=document.querySelector('.site-header'); if(header) header.classList.remove('nav-open');
-        if(section==='home'){ location.hash='#/'; window.scrollTo(0,0); setActiveNav('home'); return; }
-        var go=function(){ scrollToSection(section); setActiveNav(section); };
-        if(document.getElementById(section)){ go(); }
-        else { location.hash='#/'; setTimeout(go, 120); }
+    // Navbar dropdowns (CONVERT PDF, ALL PDF TOOLS, apps grid): click toggles,
+    // hover also opens on desktop via CSS. Clicking elsewhere or Esc closes.
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-dropdown > button'), function(btn){
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var dd=btn.parentNode, was=dd.classList.contains('open');
+        closeAllDropdowns();
+        if(!was){ dd.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
       });
     });
+    document.addEventListener('click', function(e){
+      if(!e.target.closest || !e.target.closest('.nav-dropdown')) closeAllDropdowns();
+    });
+
   }
   window.FALPDF.init=function(){
     initTheme();

@@ -116,7 +116,12 @@
         if (!img || !file) { ctx.toast(statusEl, 'Please choose an image first.', false); return; }
         var format = document.getElementById('image-compressor-format').value;
         var quality = parseFloat(q.value);
-        var canvas = drawIntoCanvas(img, img.naturalWidth, img.naturalHeight);
+        // Very large images: downscale in steps so the browser can handle
+        // them. Browsers cap canvas memory; above ~50 megapixels we halve
+        // the dimensions until under the cap and say so in the info line.
+        var w = img.naturalWidth, h = img.naturalHeight, stepped = false;
+        while (w * h > 50000000 && w > 1 && h > 1) { w = Math.floor(w / 2); h = Math.floor(h / 2); stepped = true; }
+        var canvas = drawIntoCanvas(img, w, h);
         if (format === 'image/jpeg') {
           var c2 = document.createElement('canvas');
           c2.width = canvas.width; c2.height = canvas.height;
@@ -132,7 +137,8 @@
           var saved = file.size > 0 ? Math.round((1 - blob.size / file.size) * 100) : 0;
           document.getElementById('image-compressor-info').textContent =
             'Original: ' + fmtBytes(file.size) + '  →  Compressed: ' + fmtBytes(blob.size)
-            + (saved >= 0 ? '  (' + saved + '% smaller)' : '  (' + Math.abs(saved) + '% larger — try a lower quality or WebP)');
+            + (saved >= 0 ? '  (' + saved + '% smaller)' : '  (' + Math.abs(saved) + '% larger — try a lower quality or WebP)')
+            + (stepped ? '  Note: the image was very large, so it was downscaled in steps to ' + w + ' x ' + h + ' px to fit in the browser.' : '');
           document.getElementById('image-compressor-preview').src = URL.createObjectURL(blob);
           document.getElementById('image-compressor-dl').disabled = false;
           ctx.toast(statusEl, 'Compressed. Download the result below.', true);

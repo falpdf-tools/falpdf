@@ -543,3 +543,48 @@ Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
   footer on desktop/mobile after deploy; Search Console re-test of
   homepage + a category page; submit updated sitemap; request indexing
   for the 7 new pages (daily quota).
+
+## Redesign v4 (2026-12-02) — iLovePDF master-prompt redesign (deploy-ready, not yet live)
+
+- **Approved by Raja** ("theek hai") with NO Login/Sign up. Earlier order to
+  remove 12 tools rescinded same day — all 55 tools stay, no removals.
+- **Navbar (all 70 HTML pages):** MERGE PDF / SPLIT PDF / COMPRESS PDF links;
+  CONVERT PDF dropdown (5 real convert tools); ALL PDF TOOLS dropdown
+  (12 PDF tools); apps-grid icon (5 real categories + All Tools /tools).
+  No Login/Sign up, no account modal. Hamburger + dropdowns work (click,
+  hover, Esc, keyboard).
+- **Homepage:** H1 "Every PDF Tool You Need in One Place"; subtitle "Free,
+  fast and easy-to-use PDF tools. Merge, split, compress, convert, edit and
+  manage your PDF files online."; 6 pills (All, PDF Tools, Image Tools,
+  AI Tools, Developer Tools, Everyday Tools) filter the grid; 6-col desktop
+  grid (1440px container), 3 tablet, 2 mobile; 55 tools + 6 Popular = 61
+  cards; 7 FAQs + Why Choose/How It Works kept. index.html 98,514 bytes.
+  JSON-LD ItemList still 55; only the mobile FAQ answer changed.
+- **Tool pages:** minimal centred layout — big bold title, short grey
+  description, one big red upload button ("Select PDF File" for PDF tools,
+  matching wording per file type), "or drop files here" below; existing
+  working interface unchanged after file selection; P1 SEO sections below.
+- **Category pages (7)** restyled; **legal pages (4)** navbar only;
+  **footer** 6-column structure kept, restyled minimal.
+- **Sitemap stays 67 URLs**; llms.txt unchanged; verification file untouched
+  (md5 f267e4ddf89fa9477adde22162e4afb9). No Drive/Dropbox buttons; no links
+  to non-existent tools. No AdSense/Analytics added. No fake tools/stats.
+- **Bug fixed during testing:** removing the account modal had also removed
+  the `closeAllDropdowns()` helper the dropdown code calls — dropdown clicks
+  threw ReferenceError. Re-added as a standalone function in app.js.
+- **Tests (2026-12-02, local server):** curl/raw-HTML 208 pass 0 fail
+  (all 67 sitemap URLs 200; hero + 55 cards + pills in raw HTML; no
+  Login/Sign up in any nav; 0 fake-tool links; alias canonicals ->
+  primaries); jsdom 58 pass 0 fail (pills All=55/PDF=12/Image=10/AI=8/
+  Developer=10/Everyday=10; search "qr code" -> 2; dropdowns, hamburger,
+  dark mode, dropzone button + hint, hash route, category counts, legal
+  guard, word counter 6, percentage 20% of 150 = 30, JSON, Base64
+  "Hello FalPDF" -> SGVsbG8gRmFsUERG); PDF merge in Node: 2 one-page PDFs
+  -> valid 2-page PDF (589 bytes).
+- **Deploy list (72 files):** all 70 HTML files + assets/css/style.css +
+  assets/js/app.js. No deletions. 404.html + verification file untouched.
+  AUDIT-REPORT.md is a working doc — do NOT deploy it.
+- **Still needs a real browser after deploy:** visual check (390px mobile,
+  1440px desktop, dark mode, dropdowns on touch), real file drag-and-drop,
+  Search Console re-test of homepage + a category page, submit the 67-URL
+  sitemap, request indexing for the 7 category pages (daily quota).

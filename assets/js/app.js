@@ -391,10 +391,16 @@ window.FALPDF = window.FALPDF || {};
     if(!p || p==='index.html') return '';
     return ALIASES[p]||p;
   }
+  /* Legal/info pages (e.g. /privacy-policy/): prerendered static pages.
+     They are not tools, so keep their static content — do not replace #app
+     with the homepage when the clean path names one of them and there is
+     no hash. A real hash (#/...) still means SPA navigation. */
+  var LEGAL_PAGES=['privacy-policy','about-us','contact-us','terms-of-service'];
   function route(){
     var raw=(location.hash||'').replace(/^#\/?/,'');
     var h=raw.split('?')[0];
     var el=document.getElementById('app');
+    if(!location.hash && LEGAL_PAGES.indexOf(pathSlug())!==-1){ setActiveNav(''); return; }
     if(!h || h==='tools'){
       // No hash (or #/tools): home, unless a clean path names a tool.
       if(!h){

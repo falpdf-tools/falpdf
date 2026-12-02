@@ -157,7 +157,7 @@ window.FALPDF = window.FALPDF || {};
     + '<div class="step reveal in"><div class="step-num">3</div><h3>Download your file</h3><p>Processing finishes in your browser and the result downloads straight to you.</p><div class="step-art"><svg viewBox="0 0 200 60" fill="none"><rect x="60" y="6" width="80" height="48" rx="10" fill="#E5F8EF"/><path d="M100 18v18M92 30l8 8 8-8" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>'
     + '</div></section>'
     + '<section class="section" id="faq"><p class="kicker">Questions</p><h2 class="section-title">Frequently Asked Questions</h2>'+faqs+'</section>'
-    + '<section class="section"><div class="cta-band"><img class="cta-logo" src="assets/img/logo-mark.png" alt="FalPDF logo" width="64" height="64"><h2>Start working with your PDFs — free, right now.</h2><p>No account, no upload, no waiting. Pick a tool and get your file back in seconds.</p><a class="btn" href="#/pdf-merger">Try PDF Merger &rarr;</a></div></section>';
+    + '<section class="section"><div class="cta-band"><img class="cta-logo" src="/assets/img/logo-mark.png" alt="FalPDF logo" width="64" height="64"><h2>Start working with your PDFs — free, right now.</h2><p>No account, no upload, no waiting. Pick a tool and get your file back in seconds.</p><a class="btn" href="#/pdf-merger">Try PDF Merger &rarr;</a></div></section>';
   }
   function bindHome(){
     var q=document.getElementById('q'), grid=document.getElementById('all-grid'), count=document.getElementById('count'),
@@ -323,7 +323,7 @@ window.FALPDF = window.FALPDF || {};
       + '<div class="tool-hero" style="--icon-bg:'+iconBg(t)+'">'+toolIllustration(t)
       + '<div><h1>'+esc(t.name)+'</h1><p>'+esc(t.desc||'')+'</p>'
       + '<div class="meta-chips"><span class="meta-chip">'+esc(CATS[t.category]||t.category)+'</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div>'
-      + '<img class="side-mark" src="assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div>'
+      + '<img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div>'
       + '<div class="tool-workspace"><div id="tool-body"></div><div class="progress-bar" id="tool-progress" hidden><i></i></div><div class="status" id="tool-status" role="status"></div>'
       + '<div class="success-box" id="success-box"><h3>Done — your file is ready</h3><p id="success-text">Your file was downloaded.</p><button class="btn" id="startover-btn" type="button">Start over</button></div>'
       + '<div class="tool-actions"><a class="btn ghost" href="#/tools">Browse all tools</a></div></div>'
@@ -382,14 +382,32 @@ window.FALPDF = window.FALPDF || {};
       a.classList.toggle('active', a.getAttribute('data-scroll')===section);
     });
   }
+  /* Path-based routing (prerendered per-tool pages, e.g. /merge-pdf/):
+     a direct load of a clean URL has no hash, so resolve the tool from
+     location.pathname. Hash routing (#/slug) still wins when a hash is
+     present, so in-app navigation keeps working. */
+  function pathSlug(){
+    var p=(location.pathname||'/').replace(/^\/+|\/+$/g,'');
+    if(!p || p==='index.html') return '';
+    return ALIASES[p]||p;
+  }
   function route(){
-    var raw=(location.hash||'#/').replace(/^#\/?/,'');
-    var parts=raw.split('?'); var h=parts[0];
+    var raw=(location.hash||'').replace(/^#\/?/,'');
+    var h=raw.split('?')[0];
     var el=document.getElementById('app');
-    if(!h || h==='tools'){ document.title='FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI & More'; el.innerHTML=homeHTML(); bindHome(); if(h==='tools') setTimeout(function(){ scrollToSection('tools'); }, 60); setActiveNav(h==='tools'?'tools':'home'); return; }
+    if(!h || h==='tools'){
+      // No hash (or #/tools): home, unless a clean path names a tool.
+      if(!h){
+        var ps=pathSlug();
+        if(ps){
+          var pt=bySlug(ps);
+          if(pt){ toolPage(pt); setActiveNav(''); return; }
+        }
+      }
+      document.title='FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI & More'; el.innerHTML=homeHTML(); bindHome(); if(h==='tools') setTimeout(function(){ scrollToSection('tools'); }, 60); setActiveNav(h==='tools'?'tools':'home'); return; }
     if(h.indexOf('category/')===0){ categoryPage(h.slice(9)); setActiveNav(''); return; }
     var slug=ALIASES[h]||h;
-    var t=tools.find(function(x){return x.slug===slug;});
+    var t=bySlug(slug);
     if(t){ toolPage(t); setActiveNav(''); return; }
     document.title='FalPDF — 55 Free Daily-Use Tools'; el.innerHTML=homeHTML(); bindHome();
   }

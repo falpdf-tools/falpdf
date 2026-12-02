@@ -12,6 +12,16 @@
 - Some tools load a library (for example pdf-lib) from a CDN when the tool is opened. Some local AI tools download a small model (about 100-500 MB) on first use and offer a labelled offline fallback.
 - There is no fixed site file-size limit; files over 200 MB show a warning because they may be slow or fail on low-memory devices.
 
+## Browse by category
+
+- [PDF Tools](https://falpdf.com/pdf-tools): 12 free PDF tools — merge, split, compress, convert and organise PDFs.
+- [Image Tools](https://falpdf.com/image-tools): 10 free image tools — compress, resize, crop, convert, remove backgrounds.
+- [AI Tools](https://falpdf.com/ai-tools): 8 free AI and productivity tools — prompts, Markdown, summarise, rewrite, translate.
+- [Developer Tools](https://falpdf.com/developer-tools): 10 free developer tools — JSON, Base64, URLs, QR codes, passwords, UUIDs.
+- [Everyday Tools](https://falpdf.com/productivity-tools): 10 free everyday tools — calculators, converters, Pomodoro timer, typing test.
+- [Local AI Tools](https://falpdf.com/local-ai-tools): 5 local AI features — chat, audio to text, speech to text, OCR, image description.
+- [All Tools](https://falpdf.com/tools): All 55 free tools grouped by category.
+
 ## Tools
 
 ### PDF & Document

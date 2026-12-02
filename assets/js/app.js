@@ -1,13 +1,15 @@
-// FalPDF — premium SPA shell (redesign 2026-12-02)
+// FalPDF v2 — iLovePDF-concept shell (2026-12-02)
+// One brand colour: red #E5322D. PDF first. No auth. Icons in assets/js/icons.js.
 // Registry + routing preserved. Tool logic lives in assets/js/tools/*.js —
 // this file only wraps it in the new UI. No backend, no auth, no build step.
 window.FALPDF = window.FALPDF || {};
 (function(){
   var tools = [];
   var CATS = {
-    'ai': 'AI & Productivity', 'pdf': 'PDF & Document', 'image': 'Image & Design',
+    'pdf': 'PDF & Document', 'image': 'Image & Design', 'ai': 'AI & Productivity',
     'dev': 'Developer & Internet', 'personal': 'Personal Utilities', 'ai-features': 'Local AI Features'
   };
+  var CAT_ORDER = ['pdf','image','ai','dev','personal','ai-features'];
   // PDF sub-categories used in the All Tools directory (real tools only)
   var PDF_SUBS = {
     'organize': { label: 'Organize PDF', slugs: ['pdf-merger','pdf-splitter','pdf-page-organizer','pdf-page-numbering'] },
@@ -80,116 +82,66 @@ window.FALPDF = window.FALPDF || {};
     }catch(e){}
   }
 
-  /* ---------- Icons (inline SVG, no emoji, no stock images) ---------- */
-  var TINTS = {
-    'pdf':        ['#EEEAFE','#7057F5'],
-    'ai':         ['#E7F3FF','#1D4ED8'],
-    'image':      ['#E5F8EF','#0F766E'],
-    'dev':        ['#FFF0EC','#C2410C'],
-    'personal':   ['#FFF7DC','#92400E'],
-    'ai-features':['#EEEAFE','#7057F5']
-  };
-  function tintStyle(cat){ var t=TINTS[cat]||TINTS.pdf; return 'style="--tint:'+t[0]+';--tint-ink:'+t[1]+'"'; }
+  /* ---------- Icons: one unique flat pictogram per tool (assets/js/icons.js) ---------- */
+  function iconDef(t){ return (window.FALPDF_ICONS && window.FALPDF_ICONS[t.slug]) || null; }
+  function iconBg(t){ var d=iconDef(t); return d ? d.bg : '#E5322D'; }
+  function iconFor(t){
+    var d=iconDef(t);
+    var inner = d ? d.svg : '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>';
+  }
   function docIcon(){
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>';
   }
-  function iconFor(t){
-    var s=t.slug;
-    var wrap=function(inner){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>'; };
-    var doc='<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>';
-    if(s==='pdf-merger') return wrap('<rect x="2" y="7" width="9" height="12" rx="2"/><rect x="13" y="5" width="9" height="12" rx="2"/><path d="M11 13h2"/>');
-    if(s==='pdf-splitter') return wrap('<path d="M12 3v18"/><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6"/>');
-    if(s==='pdf-compressor') return wrap(doc+'<path d="M12 11v6M9 14l3 3 3-3"/>');
-    if(s==='pdf-to-jpg'||s==='image-to-webp'||s==='webp-to-png'||s==='image-format-converter') return wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/>');
-    if(s==='jpg-to-pdf'||s==='screenshot-to-pdf') return wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><path d="M12 12h.01"/>');
-    if(s==='pdf-page-organizer') return wrap('<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H8"/>');
-    if(s==='pdf-to-text'||s==='word-counter') return wrap(doc+'<path d="M9 13h6M9 17h4"/>');
-    if(s==='pdf-page-numbering') return wrap(doc+'<path d="M9 13h6"/><circle cx="15" cy="17" r="2.4"/><path d="M14.4 17h1.2"/>');
-    if(s==='pdf-watermark') return wrap(doc+'<path d="M12 21s-4.5-4.6-4.5-8a4.5 4.5 0 0 1 9 0c0 3.4-4.5 8-4.5 8z"/>');
-    if(s==='text-diff-checker') return wrap('<path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 8v8M8 12h8"/>');
-    if(s==='document-converter') return wrap(doc+'<path d="M4 12h16M12 4v16"/>');
-    if(s==='image-compressor') return wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 12h8M8 16h5"/>');
-    if(s==='image-resizer'||s==='social-media-image-resizer') return wrap('<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 8h4v4M21 8l-7 7"/>');
-    if(s==='image-cropper') return wrap('<path d="M6 2v16a2 2 0 0 0 2 2h14M2 6h16a2 2 0 0 1 2 2v14"/><rect x="7" y="7" width="10" height="10" rx="1"/>');
-    if(s==='background-remover') return wrap('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>');
-    if(s==='image-color-picker'||s==='color-picker-hex-converter') return wrap('<circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>');
-    if(s==='qr-code-generator'||s==='qr-code-scanner') return wrap('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v7h-7"/>');
-    if(s==='password-generator') return wrap('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/>');
-    if(s==='json-formatter'||s==='json-validator') return wrap('<path d="M8 4c-2 0-3 1.5-3 3v2c0 1 .5 2 1.5 2S5 12 5 13v2c0 1.5 1 3 3 3M16 4c2 0 3 1.5 3 3v2c0 1-.5 2-1.5 2S19 12 19 13v2c0 1.5-1 3-3 3"/>');
-    if(s==='base64-encoder-decoder'||s==='url-encoder-decoder') return wrap('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 19"/>');
-    if(s==='uuid-generator') return wrap('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h.01M11 14h.01M15 14h.01"/>');
-    if(s==='html-previewer') return wrap('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>');
-    if(s==='ai-prompt-generator'||s==='prompt-formatter'||s==='ai-response-formatter') return wrap('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>');
-    if(s==='prompt-organizer') return wrap('<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="16" r="2.4"/>');
-    if(s==='markdown-editor') return wrap(doc+'<path d="M9 13h6M9 17h6"/>');
-    if(s==='text-summarizer') return wrap('<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>');
-    if(s==='text-rewriter') return wrap('<path d="M17 3l4 4L8 20H4v-4z"/><path d="M14 6l4 4"/>');
-    if(s==='text-translator') return wrap('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>');
-    if(s==='local-ai-chat') return wrap('<path d="M21 12a9 9 0 1 1-4.5-7.8"/><path d="M8 12h8M8 15h5"/>');
-    if(s==='audio-to-text') return wrap('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>');
-    if(s==='speech-to-text') return wrap('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>');
-    if(s==='image-to-text') return wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/>');
-    if(s==='ai-image-description') return wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><path d="M17 7h.01"/>');
-    if(s==='age-calculator'||s==='date-difference-calculator') return wrap('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
-    if(s==='percentage-calculator'||s==='discount-calculator') return wrap('<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>');
-    if(s==='emi-calculator') return wrap('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>');
-    if(s==='unit-converter') return wrap('<path d="M4 9h13l-3-3M20 15H7l3 3"/>');
-    if(s==='time-zone-converter') return wrap('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
-    if(s==='pomodoro-timer') return wrap('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>');
-    if(s==='text-case-converter') return wrap('<path d="M5 18L9 6l4 12M6.5 14h5M14 18l2.5-6 2.5 6M15 16h3"/>');
-    if(s==='typing-speed-tester') return wrap('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>');
-    return wrap(doc);
-  }
   function toolIllustration(t){
-    // Larger version of the tool icon inside a soft document composition
-    return '<div class="tool-ico" '+tintStyle(t.category)+'>'+iconFor(t)+'</div>';
+    return '<div class="tool-ico" style="--icon-bg:'+iconBg(t)+'">'+iconFor(t)+'</div>';
   }
 
   /* ---------- Cards & grids ---------- */
   function card(t){
-    return '<a class="card reveal in" href="#/'+esc(t.slug)+'" '+tintStyle(t.category)+'>'
-      + '<span class="badge">'+esc(CATS[t.category]||t.category)+'</span>'
-      + '<span class="tool-ico">'+iconFor(t)+'</span>'
-      + '<h3>'+esc(t.name)+'<span class="arrow" aria-hidden="true">&rarr;</span></h3>'
-      + '<p>'+esc(t.desc||'')+'</p></a>';
+    return '<a class="card reveal in" href="#/'+esc(t.slug)+'">'
+      + '<span class="tool-ico" style="--icon-bg:'+iconBg(t)+'">'+iconFor(t)+'</span>'
+      + '<h3>'+esc(t.name)+'</h3>'
+      + '<p>'+esc(t.desc||'')+'</p>'
+      + '<span class="cat-label">'+esc(CATS[t.category]||t.category)+'</span>'
+      + '<span class="open-hint">Open tool &rarr;</span></a>';
   }
   function heroArt(){
-    return '<svg viewBox="0 0 860 320" role="img" aria-label="PDF documents being merged, compressed and organised" fill="none">'
-    + '<defs><linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7057F5"/><stop offset="1" stop-color="#2563EB"/></linearGradient>'
-    + '<linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>'
-    + '<rect x="60" y="70" width="180" height="220" rx="16" fill="#FFFFFF" stroke="#E7E7EF" stroke-width="1.5" transform="rotate(-8 150 180)"/>'
-    + '<rect x="330" y="50" width="200" height="240" rx="16" fill="#FFFFFF" stroke="#E7E7EF" stroke-width="1.5"/>'
-    + '<rect x="620" y="80" width="180" height="210" rx="16" fill="#FFFFFF" stroke="#E7E7EF" stroke-width="1.5" transform="rotate(8 710 185)"/>'
-    + '<path d="M360 90h140M360 120h140M360 150h100" stroke="#7057F5" stroke-width="7" stroke-linecap="round" opacity=".85"/>'
-    + '<path d="M360 190h140" stroke="#E7E7EF" stroke-width="7" stroke-linecap="round"/>'
-    + '<rect x="360" y="215" width="110" height="34" rx="17" fill="#EEEAFE"/><text x="415" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#7057F5">PDF</text>'
-    + '<g class="float-slow"><rect x="90" y="40" width="150" height="46" rx="12" fill="url(#hg1)"/><text x="165" y="69" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">merged.pdf ✓</text></g>'
-    + '<g class="float-slow2"><rect x="610" y="30" width="170" height="46" rx="12" fill="url(#hg2)"/><text x="695" y="59" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">2.4 MB → 800 KB</text></g>'
-    + '<g><circle cx="430" cy="285" r="26" fill="#E5F8EF"/><path d="M420 285l7 7 13-14" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
-    + '<circle cx="120" cy="300" r="10" fill="#FFF7DC"/><circle cx="760" cy="290" r="8" fill="#FFF0EC"/><circle cx="290" cy="24" r="7" fill="#E7F3FF"/>'
+    return '<svg viewBox="0 0 860 300" role="img" aria-label="PDF documents being merged, compressed and organised" fill="none">'
+    + '<rect x="80" y="60" width="170" height="210" rx="12" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5" transform="rotate(-7 165 165)"/>'
+    + '<rect x="345" y="40" width="190" height="230" rx="12" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5"/>'
+    + '<rect x="610" y="70" width="170" height="200" rx="12" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5" transform="rotate(7 695 170)"/>'
+    + '<path d="M375 80h130M375 108h130M375 136h90" stroke="#E5322D" stroke-width="7" stroke-linecap="round" opacity=".85"/>'
+    + '<path d="M375 176h130" stroke="#E5E5EA" stroke-width="7" stroke-linecap="round"/>'
+    + '<rect x="375" y="205" width="104" height="32" rx="16" fill="#FDECEA"/><text x="427" y="227" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#E5322D">PDF</text>'
+    + '<g class="float-slow"><rect x="105" y="36" width="150" height="44" rx="12" fill="#E5322D"/><text x="180" y="65" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">merged.pdf</text></g>'
+    + '<g class="float-slow2"><rect x="600" y="28" width="175" height="44" rx="12" fill="#171725"/><text x="688" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">2.4 MB \u2192 800 KB</text></g>'
+    + '<g><circle cx="440" cy="278" r="24" fill="#E5F8EF"/><path d="M431 278l7 7 12-13" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    + '<circle cx="130" cy="292" r="9" fill="#FDECEA"/><circle cx="750" cy="282" r="7" fill="#E7F3FF"/>'
     + '</svg>';
   }
 
   /* ---------- Homepage ---------- */
   function homeHTML(){
     var popular = POPULAR_PDF.map(bySlug).filter(Boolean).map(card).join('');
-    var all = tools.map(card).join('');
+    var ordered = CAT_ORDER.reduce(function(acc,c){ return acc.concat(tools.filter(function(t){return t.category===c;})); }, []);
+    var all = ordered.map(card).join('');
     var recent = getRecent().map(bySlug).filter(Boolean);
-    var recentHTML = recent.length ? '<h2 class="section-title">Recently used</h2><div class="grid">'+recent.map(card).join('')+'</div>' : '';
-    var chips = '<button class="chip active" data-cat="all">All tools</button>' + Object.keys(CATS).map(function(c){ return '<button class="chip" data-cat="'+c+'">'+esc(CATS[c])+'</button>'; }).join('');
+    var recentHTML = '<section class="section" id="recent"><h2 class="section-title">Recently used</h2>' + (recent.length ? '<div class="grid">'+recent.map(card).join('')+'</div>' : '<p class="section-sub">No tools used yet &mdash; try PDF Merger.</p>') + '</section>';
+    var chips = '<button class="chip active" data-cat="all">All</button>' + CAT_ORDER.map(function(c){ return '<button class="chip" data-cat="'+c+'">'+esc(CATS[c])+'</button>'; }).join('');
     var features = [
-      ['#EEEAFE','#7057F5','100% in your browser','Files are processed on your device. Nothing is uploaded to a server — ever.'],
-      ['#E7F3FF','#1D4ED8','No signup, no cost','Every tool is free to use. No account, no email, no API key required.'],
-      ['#E5F8EF','#0F766E','55 tools in one place','PDF, image, AI, developer and everyday utilities — all in a single workspace.'],
-      ['#FFF0EC','#C2410C','Fast and lightweight','Static pages that load instantly, with libraries fetched only when a tool needs them.'],
-      ['#FFF7DC','#92400E','Light &amp; dark modes','A comfortable theme for day and night, with your choice remembered.'],
-      ['#EEEAFE','#7057F5','Honest about limits','Tools that need a download or a camera say so plainly instead of pretending to work.']
+      ['#FDECEA','#E5322D','100% in your browser','Files are processed on your device. Nothing is uploaded to a server — ever.'],
+      ['#FDECEA','#E5322D','No signup, no cost','Every tool is free to use. No account, no email, no API key required.'],
+      ['#FDECEA','#E5322D','55 tools in one place','PDF, image, AI, developer and everyday utilities — all in a single workspace.'],
+      ['#FDECEA','#E5322D','Fast and lightweight','Static pages that load instantly, with libraries fetched only when a tool needs them.'],
+      ['#FDECEA','#E5322D','Light &amp; dark modes','A comfortable theme for day and night, with your choice remembered.'],
+      ['#FDECEA','#E5322D','Honest about limits','Tools that need a download or a camera say so plainly instead of pretending to work.']
     ].map(function(f){
       return '<div class="feature reveal in"><div class="f-ico" style="background:'+f[0]+';color:'+f[1]+'">'+docIcon()+'</div><h3>'+f[2]+'</h3><p>'+f[3]+'</p></div>';
     }).join('');
     var faqs = [
       ['Are my files uploaded anywhere?','No. Every tool runs in your browser. Your files never leave your device — there is no server processing them.'],
-      ['Do I need an account?','No. There is no login system and no signup. The Login / Sign Up buttons simply explain that no account is needed.'],
+      ['Do I need an account?','No. There is no login system and no signup. Every tool is free without an account.'],
       ['Is FalPDF really free?','Yes. All 55 tools are free. The site is hosted free on GitHub Pages and has no paid tier.'],
       ['Which PDF tools are available?','PDF Merger, Splitter, Compressor, PDF to JPG, JPG to PDF, Page Organizer, PDF to Text, Page Numbering, Watermark, Word Counter, Text Diff Checker and Document Converter. Protect PDF, Unlock PDF and PDF to Word are not available in this version.'],
       ['Why do some AI tools download a model?','Local AI features run a small model in your browser on first use. That download can be large, so each of those tools also offers a labelled offline fallback.'],
@@ -201,23 +153,23 @@ window.FALPDF = window.FALPDF || {};
     + '<section class="hero" id="home"><span class="hero-eyebrow"><span class="dot"></span> 55 free tools &middot; No signup &middot; 100% in your browser</span>'
     + '<h1>Everything You Need to <span class="grad">Work With PDFs.</span></h1>'
     + '<p class="lead">Convert, edit, compress, merge, and organize your PDFs with powerful tools designed to make your work easier.</p>'
-    + '<div class="hero-ctas"><a class="btn" href="#/tools">Explore All Tools</a><a class="btn secondary" href="#/pdf-merger">Get Started</a></div>'
+    + '<p class="lead2">Plus 43 more free tools for images, AI, developers and everyday tasks &mdash; all in the same place.</p>'
+    + '<div class="hero-search"><input id="q" class="search" type="text" placeholder="Search 55 tools — try &quot;merge pdf&quot; or &quot;qr&quot;..." aria-label="Search tools"></div>'
     + '<div class="hero-stats"><span><b>55</b> tools</span><span><b>12</b> PDF tools</span><span><b>0</b> uploads to a server</span><span><b>$0</b> forever</span></div>'
     + '<div class="hero-art">'+heroArt()+'</div>'
-    + '<div style="margin-top:26px"><input id="q" class="search" type="text" placeholder="Search tools — try &quot;merge pdf&quot; or &quot;qr&quot;..." aria-label="Search tools"></div>'
     + '<div><span class="privacy">Your files never leave your browser — processing happens on your device.</span></div></section>'
     + '<section class="section" id="popular"><div class="section-head"><div><p class="kicker">Most loved</p><h2 class="section-title">Popular PDF Tools</h2><p class="section-sub">The PDF tools people reach for first — merge, split, compress and convert.</p></div></div><div class="grid">'+popular+'</div></section>'
     + '<section class="section" id="tools"><div class="section-head"><div><p class="kicker">Directory</p><h2 class="section-title">All Tools (<span id="count">'+tools.length+'</span>)</h2><p class="section-sub">Search or filter the complete directory. PDF tools are grouped by what they do.</p></div></div>'
     + '<div class="filters" id="filters">'+chips+'</div>'
     + '<div class="subfilters" id="subfilters" hidden></div>'
     + '<div class="grid" id="all-grid">'+all+'</div>'
-    + '<div class="empty-state" id="empty-state" hidden><div class="big"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#7057F5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><h3>No tools match that search</h3><p>Try a different word, or clear the search and browse a category instead.</p><button class="btn secondary small" id="clear-search" type="button">Clear search</button></div>'
+    + '<div class="empty-state" id="empty-state" hidden><div class="big"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#E5322D" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><h3>No tools match that search</h3><p>Try a different word, or clear the search and browse a category instead.</p><button class="btn secondary small" id="clear-search" type="button">Clear search</button></div>'
     + '<p class="status" style="margin-top:14px">If a tool needs a library (for example pdf-lib), it loads it from a CDN when you open that tool. If you are offline, that tool will show an honest error instead of pretending to work.</p></section>'
     + recentHTML
     + '<section class="section" id="features"><p class="kicker">Why FalPDF</p><h2 class="section-title">Why Choose Our PDF Tools?</h2><p class="section-sub">Built to be private, fast and genuinely free — not a trial with a paywall at the end.</p><div class="feature-grid">'+features+'</div></section>'
     + '<section class="section" id="how"><p class="kicker">How it works</p><h2 class="section-title">Three steps, no learning curve</h2><div class="steps">'
-    + '<div class="step reveal in"><div class="step-num">1</div><h3>Upload your PDF</h3><p>Drag and drop your file, or browse to choose it. It stays on your device.</p><div class="step-art"><svg viewBox="0 0 200 60" fill="none"><rect x="60" y="6" width="80" height="48" rx="10" fill="#EEEAFE"/><path d="M100 40V22M92 28l8-8 8 8" stroke="#7057F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>'
-    + '<div class="step reveal in"><div class="step-num">2</div><h3>Choose your operation</h3><p>Pick a tool and set its options — pages, quality, watermark text, and more.</p><div class="step-art"><svg viewBox="0 0 200 60" fill="none"><rect x="30" y="14" width="60" height="32" rx="9" fill="#E7F3FF"/><rect x="110" y="14" width="60" height="32" rx="9" fill="#E5F8EF"/><path d="M90 30h20" stroke="#7057F5" stroke-width="3" stroke-linecap="round"/></svg></div></div>'
+    + '<div class="step reveal in"><div class="step-num">1</div><h3>Upload your PDF</h3><p>Drag and drop your file, or browse to choose it. It stays on your device.</p><div class="step-art"><svg viewBox="0 0 200 60" fill="none"><rect x="60" y="6" width="80" height="48" rx="10" fill="#FDECEA"/><path d="M100 40V22M92 28l8-8 8 8" stroke="#E5322D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>'
+    + '<div class="step reveal in"><div class="step-num">2</div><h3>Choose your operation</h3><p>Pick a tool and set its options — pages, quality, watermark text, and more.</p><div class="step-art"><svg viewBox="0 0 200 60" fill="none"><rect x="30" y="14" width="60" height="32" rx="9" fill="#E7F3FF"/><rect x="110" y="14" width="60" height="32" rx="9" fill="#E5F8EF"/><path d="M90 30h20" stroke="#E5322D" stroke-width="3" stroke-linecap="round"/></svg></div></div>'
     + '<div class="step reveal in"><div class="step-num">3</div><h3>Download your file</h3><p>Processing finishes in your browser and the result downloads straight to you.</p><div class="step-art"><svg viewBox="0 0 200 60" fill="none"><rect x="60" y="6" width="80" height="48" rx="10" fill="#E5F8EF"/><path d="M100 18v18M92 30l8 8 8-8" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>'
     + '</div></section>'
     + '<section class="section" id="faq"><p class="kicker">Questions</p><h2 class="section-title">Frequently Asked Questions</h2>'+faqs+'</section>'
@@ -287,37 +239,86 @@ window.FALPDF = window.FALPDF || {};
     if(window.FALPDF._pendingQuery){ q.value=window.FALPDF._pendingQuery; window.FALPDF._pendingQuery=null; apply(); }
   }
 
-  /* ---------- Dropzone enhancement (wraps existing file inputs, logic untouched) ---------- */
+  /* ---------- Dropzone (v2): red Select pill, hidden native input, file chips ---------- */
+  function fmtSize(n){ if(n==null||isNaN(n)) return ''; if(n<1024) return n+' B'; if(n<1024*1024) return (n/1024).toFixed(1)+' KB'; return (n/(1024*1024)).toFixed(2)+' MB'; }
+  function selectLabel(input){
+    var a=(input.accept||'').toLowerCase();
+    if(a.indexOf('pdf')>=0 && a.indexOf('image')<0) return 'Select PDF files';
+    if(a.indexOf('image')>=0) return 'Select image files';
+    if(a.indexOf('audio')>=0) return 'Select audio files';
+    return 'Select files';
+  }
   function enhanceDropzones(body){
-    if(typeof DataTransfer==='undefined') return; // headless: leave native inputs alone
+    // Always build the dropzone UI (hidden native input + red Select pill).
+    // Only the drag-and-drop file *assignment* needs DataTransfer; click-to-
+    // browse works without it, including in headless test environments.
+    var workspace = body.closest ? body.closest('.tool-workspace') : null;
     Array.prototype.forEach.call(body.querySelectorAll('input[type=file]'), function(input){
       if(input.closest('.dropzone')) return;
-      var dz=document.createElement('div'); dz.className='dropzone';
+      var dz=document.createElement('div'); dz.className='dropzone'; dz.setAttribute('tabindex','0'); dz.setAttribute('role','button');
       var label=document.createElement('span'); label.className='dz-label';
-      label.innerHTML='Drag &amp; drop your file here, or <b>browse</b> to choose it';
+      label.innerHTML='<b>Drag &amp; drop your file here</b><br>or choose it from your device — it stays on your device.';
+      var pick=document.createElement('button'); pick.type='button'; pick.className='btn'; pick.textContent=selectLabel(input);
       var files=document.createElement('div'); files.className='dz-files';
-      input.parentNode.insertBefore(dz, input); dz.appendChild(label); dz.appendChild(input); dz.appendChild(files);
-      var showFiles=function(){
-        var names=[]; for(var i=0;i<(input.files||[]).length;i++) names.push(input.files[i].name);
-        files.textContent = names.length ? 'Selected: '+names.join(', ') : '';
-      };
-      input.addEventListener('change', showFiles);
+      input.parentNode.insertBefore(dz, input); dz.appendChild(label); dz.appendChild(pick); dz.appendChild(input); dz.appendChild(files);
+      var snapshot=[];
+      function renderChips(){
+        files.innerHTML='';
+        snapshot.forEach(function(f, idx){
+          var chip=document.createElement('div'); chip.className='dz-chip';
+          var nm=document.createElement('span'); nm.className='dz-name'; nm.textContent=f.name;
+          var sz=document.createElement('span'); sz.className='dz-size'; sz.textContent=fmtSize(f.size);
+          chip.appendChild(nm); chip.appendChild(sz);
+          if(!input.multiple){
+            var rm=document.createElement('button'); rm.type='button'; rm.textContent='Remove';
+            rm.addEventListener('click', function(e){ e.stopPropagation(); input.value=''; snapshot=[]; renderChips(); markFile(false); input.dispatchEvent(new Event('change',{bubbles:true})); });
+            chip.appendChild(rm);
+          }
+          files.appendChild(chip);
+        });
+      }
+      function markFile(has){
+        if(workspace){ workspace.classList.toggle('has-file', !!has); workspace.classList.toggle('needs-file', !has); }
+      }
+      function takeFiles(list){
+        if(!list || !list.length) return;
+        snapshot=[];
+        for(var i=0;i<list.length;i++) snapshot.push({name:list[i].name, size:list[i].size});
+        renderChips(); markFile(true);
+      }
+      pick.addEventListener('click', function(e){ e.stopPropagation(); input.click(); });
+      dz.addEventListener('click', function(e){ if(e.target===dz || e.target===label){ input.click(); } });
+      dz.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); input.click(); } });
+      // Capture-phase: runs BEFORE the tool's own change handler (some tools
+      // clear input.value after reading files, so reading here is the only
+      // reliable moment to snapshot the chosen files for the chips).
+      body.addEventListener('change', function(e){ if(e.target===input) takeFiles(input.files); }, true);
       ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('dragging'); }); });
       ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('dragging'); }); });
       dz.addEventListener('drop', function(e){
         var dt=e.dataTransfer; if(!dt || !dt.files || !dt.files.length) return;
+        if(typeof DataTransfer==='undefined'){ showToast('Drop is not supported in this browser — please use the red Select button instead.', 'error'); return; }
         try{
           var transfer=new DataTransfer();
           for(var i=0;i<dt.files.length;i++) transfer.items.add(dt.files[i]);
+          var dropped=[]; for(var j=0;j<transfer.files.length;j++) dropped.push({name:transfer.files[j].name, size:transfer.files[j].size});
           input.files=transfer.files;
+          snapshot=dropped; renderChips(); markFile(true);
           input.dispatchEvent(new Event('change',{bubbles:true}));
-          showFiles();
-        }catch(err){ showToast('Drop did not work in this browser — please use Browse instead.', 'error'); }
+        }catch(err){ showToast('Drop did not work in this browser — please use the red Select button instead.', 'error'); }
       });
     });
+    // Gate settings/process controls until a file is chosen (file tools only)
+    if(workspace && body.querySelector('input[type=file]')){
+      workspace.classList.add('needs-file');
+      Array.prototype.forEach.call(body.children, function(child){
+        if(child.classList && !child.classList.contains('dropzone') && child.tagName!=='P') child.classList.add('gated');
+      });
+      // Tools render all controls up front, so the one-time gating above is enough.
+    }
   }
 
-  /* ---------- Dedicated tool page ---------- */
+  /* ---------- Dedicated tool page (v2) ---------- */
   function toolPage(t){
     pushRecent(t.slug);
     document.title = t.name + ' — Free Online | FalPDF';
@@ -325,22 +326,34 @@ window.FALPDF = window.FALPDF || {};
     var related=tools.filter(function(x){ return x.category===t.category && x.slug!==t.slug; }).slice(0,4);
     var relHTML = related.length ? '<div class="related"><h2 class="section-title">Related tools</h2><div class="grid">'+related.map(card).join('')+'</div></div>' : '';
     el.innerHTML='<nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> &nbsp;/&nbsp; <a href="#/category/'+esc(t.category)+'">'+esc(CATS[t.category]||t.category)+'</a> &nbsp;/&nbsp; '+esc(t.name)+'</nav>'
-      + '<div class="tool-hero" '+tintStyle(t.category)+'>'+toolIllustration(t)
+      + '<div class="tool-hero" style="--icon-bg:'+iconBg(t)+'">'+toolIllustration(t)
       + '<div><h1>'+esc(t.name)+'</h1><p>'+esc(t.desc||'')+'</p>'
-      + '<div class="meta-chips"><span class="meta-chip">'+esc(CATS[t.category]||t.category)+'</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div></div>'
-      + '<div class="tool-workspace"><div id="tool-body"></div><div class="status" id="tool-status" role="status"></div>'
-      + '<div class="tool-actions"><button class="btn secondary" id="again-btn" type="button">Process another file</button><a class="btn ghost" href="#/tools">Browse all tools</a></div></div>'
+      + '<div class="meta-chips"><span class="meta-chip">'+esc(CATS[t.category]||t.category)+'</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div>'
+      + '<img class="side-mark" src="assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div>'
+      + '<div class="tool-workspace"><div id="tool-body"></div><div class="progress-bar" id="tool-progress" hidden><i></i></div><div class="status" id="tool-status" role="status"></div>'
+      + '<div class="success-box" id="success-box"><h3>Done — your file is ready</h3><p id="success-text">Your file was downloaded.</p><button class="btn" id="startover-btn" type="button">Start over</button></div>'
+      + '<div class="tool-actions"><a class="btn ghost" href="#/tools">Browse all tools</a></div></div>'
       + relHTML;
-    // Wrap ctx so a real download shows an honest success toast
+    var ws = el.querySelector('.tool-workspace');
+    var prog = document.getElementById('tool-progress');
+    var successBox = document.getElementById('success-box');
+    var successText = document.getElementById('success-text');
     var ctx2 = { loadScript: loadScript, esc: esc,
-      downloadBlob: downloadBlob, downloadText: downloadText, toast: toast };
+      downloadBlob: function(blob, name){
+        downloadBlob(blob, name);
+        if(prog){ prog.hidden=true; }
+        if(successBox){ successText.textContent = '“'+name+'” was downloaded to your device.'; successBox.classList.add('show'); }
+        var st=document.getElementById('tool-status'); if(st && prog){ /* keep the tool's own Done message */ }
+      },
+      downloadText: downloadText, toast: toast };
     try { t.render(document.getElementById('tool-body'), ctx2); }
     catch(e){ var st=document.getElementById('tool-status'); if(st){ st.textContent='This tool failed to load: '+e.message; st.className='status error'; } }
     enhanceDropzones(document.getElementById('tool-body'));
-    var again=document.getElementById('again-btn');
-    if(again) again.addEventListener('click', function(){ route(); showToast('Ready for a new file.'); });
+    var so=document.getElementById('startover-btn');
+    if(so) so.addEventListener('click', function(){ route(); showToast('Ready for a new file.'); });
     if(window.scrollTo) { try{ window.scrollTo(0,0); }catch(e){} }
   }
+
   function categoryPage(cat){
     document.title=(CATS[cat]||cat)+' Tools | FalPDF';
     var list=tools.filter(function(t){return t.category===cat;});
@@ -362,15 +375,15 @@ window.FALPDF = window.FALPDF || {};
     var raw=(location.hash||'#/').replace(/^#\/?/,'');
     var parts=raw.split('?'); var h=parts[0];
     var el=document.getElementById('app');
-    if(!h || h==='tools'){ document.title='FalPDF — 50 Free Daily-Use Tools | PDF, Image, AI & More'; el.innerHTML=homeHTML(); bindHome(); if(h==='tools') setTimeout(function(){ scrollToSection('tools'); }, 60); setActiveNav(h==='tools'?'tools':'home'); return; }
+    if(!h || h==='tools'){ document.title='FalPDF — 55 Free Daily-Use Tools | PDF, Image, AI & More'; el.innerHTML=homeHTML(); bindHome(); if(h==='tools') setTimeout(function(){ scrollToSection('tools'); }, 60); setActiveNav(h==='tools'?'tools':'home'); return; }
     if(h.indexOf('category/')===0){ categoryPage(h.slice(9)); setActiveNav(''); return; }
     var slug=ALIASES[h]||h;
     var t=tools.find(function(x){return x.slug===slug;});
     if(t){ toolPage(t); setActiveNav(''); return; }
-    document.title='FalPDF — 50 Free Daily-Use Tools'; el.innerHTML=homeHTML(); bindHome();
+    document.title='FalPDF — 55 Free Daily-Use Tools'; el.innerHTML=homeHTML(); bindHome();
   }
 
-  /* ---------- Global nav / modal / search ---------- */
+  /* ---------- Global nav ---------- */
   function bindChrome(){
     var burger=document.getElementById('hamburger');
     if(burger) burger.addEventListener('click', function(){
@@ -379,28 +392,18 @@ window.FALPDF = window.FALPDF || {};
     });
     var themeBtn=document.getElementById('theme-toggle');
     if(themeBtn) themeBtn.addEventListener('click', toggleTheme);
-    var modal=document.getElementById('auth-modal');
-    function openModal(){ if(modal) modal.classList.add('open'); }
-    function closeModal(){ if(modal) modal.classList.remove('open'); }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'), function(b){ b.addEventListener('click', openModal); });
-    if(modal){
-      modal.addEventListener('click', function(e){ if(e.target===modal) closeModal(); });
-      var c=modal.querySelector('[data-close]'); if(c) c.addEventListener('click', closeModal);
-    }
     document.addEventListener('keydown', function(e){
-      if(e.key==='Escape'){ closeModal(); var hd=document.querySelector('.site-header'); if(hd) hd.classList.remove('nav-open'); }
+      if(e.key==='Escape'){ var hd=document.querySelector('.site-header'); if(hd) hd.classList.remove('nav-open'); }
       if(e.key==='/' && !/input|textarea|select/i.test((document.activeElement||{}).tagName||'')){
         var q=document.getElementById('q'); if(q){ e.preventDefault(); q.focus(); }
       }
     });
-    // Nav search → home search
-    var ns=document.getElementById('nav-search-input');
-    if(ns) ns.addEventListener('keydown', function(e){
-      if(e.key==='Enter'){
-        window.FALPDF._pendingQuery=ns.value; ns.value='';
-        if((location.hash||'#/')==='#/'){ var q=document.getElementById('q'); if(q){ q.value=window.FALPDF._pendingQuery; window.FALPDF._pendingQuery=null; q.dispatchEvent(new Event('input',{bubbles:true})); q.focus(); } }
-        else { location.hash='#/'; }
-      }
+    // Navbar search icon: scroll to the one search box on the homepage
+    var ns=document.getElementById('nav-search-btn');
+    if(ns) ns.addEventListener('click', function(){
+      var go=function(){ var q=document.getElementById('q'); if(q){ q.scrollIntoView({behavior:'smooth', block:'center'}); q.focus(); } };
+      if(document.getElementById('q')){ go(); }
+      else { location.hash='#/'; setTimeout(go, 150); }
     });
     // Section links in the nav
     Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'), function(a){

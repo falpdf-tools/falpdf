@@ -63,8 +63,44 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "Personal Utilities",
+          "item": "https://falpdf.com/productivity-tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "Pomodoro Timer",
           "item": "https://falpdf.com/pomodoro-timer"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/pomodoro-timer#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does the four-session cycle work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Work sessions are counted in a cycle of 4: finishing a work session moves to a short break, except after the fourth, when it moves to a 15-minute long break and the cycle resets to 0."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What sound plays when a session finishes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Two short 880 Hz sine beeps from the browser's audio system; if audio is unavailable the timer still switches mode and updates the counts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I pause and resume a session?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Clicking Start while the timer is running pauses it and changes the button to Pause behaviour, and clicking again resumes from the paused time."
+          }
         }
       ]
     }
@@ -80,12 +116,52 @@
       <span class="logo-text">Fal<b>PDF</b></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#/" data-scroll="home" class="active">Home</a>
-      <a href="#/tools" data-scroll="tools">All Tools</a>
-      <a href="#/features" data-scroll="features">Features</a>
-      <a href="#/how" data-scroll="how">How It Works</a>
+      <a href="/merge-pdf" data-tool="pdf-merger">Merge PDF</a>
+      <a href="/split-pdf" data-tool="pdf-splitter">Split PDF</a>
+      <a href="/compress-pdf" data-tool="pdf-compressor">Compress PDF</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-to-jpg,jpg-to-pdf,pdf-to-text,document-converter,screenshot-to-pdf">Convert PDF <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/document-converter">Document Converter</a>
+          <a href="/screenshot-to-pdf">Screenshot to PDF</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-merger,pdf-splitter,pdf-compressor,pdf-to-jpg,jpg-to-pdf,pdf-page-organizer,pdf-to-text,pdf-page-numbering,pdf-watermark,word-counter,text-diff-checker,document-converter">All PDF Tools <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-merger">PDF Merger</a>
+          <a href="/pdf-splitter">PDF Splitter</a>
+          <a href="/pdf-compressor">PDF Compressor</a>
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-page-organizer">PDF Page Organizer</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/pdf-page-numbering">PDF Page Numbering</a>
+          <a href="/pdf-watermark">PDF Watermark</a>
+          <a href="/word-counter">Word Counter</a>
+          <a href="/text-diff-checker">Text Diff Checker</a>
+          <a href="/document-converter">Document Converter</a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
+      <div class="nav-dropdown">
+        <button class="icon-btn apps-btn" id="apps-btn" type="button" aria-label="All tools" title="All tools" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="nav-menu right" role="menu">
+          <div class="menu-head">All tools</div>
+          <a href="/pdf-tools">PDF Tools</a>
+          <a href="/image-tools">Image Tools</a>
+          <a href="/ai-tools">AI Tools</a>
+          <a href="/developer-tools">Developer Tools</a>
+          <a href="/productivity-tools">Everyday Tools</a>
+          <a href="/tools">All 55 tools</a>
+        </div>
+      </div>
       <button class="icon-btn" id="nav-search-btn" type="button" aria-label="Search tools" title="Search tools">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
@@ -98,7 +174,7 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>Personal Utilities</span> &nbsp;/&nbsp; Pomodoro Timer</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FBE4E9"/><path d="M28 6l10 10H28z" fill="#F7C0CC"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F7C0CC"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F7C0CC"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E11D48"/><circle cx="41" cy="41" r="11.5" fill="#fff"/><rect x="39.75" y="25.5" width="2.5" height="5" rx="1.25" fill="#E11D48"/><path d="M41 30.5c-2.5-3.5-7-4-9.5-1.5 2.5 3 7 3.5 9.5 1.5z" fill="#E11D48"/><path d="M41 30.5c2.5-3.5 7-4 9.5-1.5-2.5 3-7 3.5-9.5 1.5z" fill="#E11D48"/></svg></div><div><h1>Pomodoro Timer</h1><p>Focus timer: 25 min work, 5 min break. Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Personal Utilities</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><h2 class="section-title">How to use the Pomodoro Timer</h2><p>Focus timer: 25 min work, 5 min break. The tool runs entirely in your browser, so your files never leave your device — there is no server processing them and nothing is stored online.</p><ol class="how-steps"><li><strong>Open the tool below</strong> — it loads instantly, with no account and no install.</li><li><strong>Add your input</strong> — choose a file on your device, or type or paste your text or values.</li><li><strong>Get your result</strong> — adjust the options if the tool has any, then download or copy the result.</li></ol><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/age-calculator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FBE5E5"/><path d="M28 6l10 10H28z" fill="#F5C2C2"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F5C2C2"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F5C2C2"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#DC2626"/><rect x="33" y="26" width="3.5" height="7" rx="1.75" fill="#fff"/><rect x="45" y="26" width="3.5" height="7" rx="1.75" fill="#fff"/><rect x="28" y="30" width="25" height="20" rx="3" fill="#fff"/><rect x="28" y="30" width="25" height="6.5" rx="3" fill="#DC2626"/><rect x="39.25" y="40" width="3.5" height="6" rx="1" fill="#DC2626"/><path d="M41 35.5c1.2 1.4 1.2 2.8 0 4-1.2-1.2-1.2-2.6 0-4z" fill="#DC2626"/></svg></span><h3>Age Calculator</h3><p>Calculate your exact age</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/percentage-calculator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E5ECFD"/><path d="M28 6l10 10H28z" fill="#C2D3F9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C2D3F9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C2D3F9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#2563EB"/><text x="41" y="50" font-size="26" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">%</text></svg></span><h3>Percentage Calculator</h3><p>Calculate percentages easily</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/discount-calculator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1F2ED"/><path d="M28 6l10 10H28z" fill="#B9E2D5"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#B9E2D5"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#B9E2D5"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#059669"/><path d="M30 28h12l12 12-12 12H30a2 2 0 0 1-2-2V30a2 2 0 0 1 2-2z" fill="#fff"/><circle cx="34.5" cy="34.5" r="2.5" fill="#059669"/><text x="45" y="48" font-size="11" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#059669" text-anchor="middle">%</text></svg></span><h3>Discount Calculator</h3><p>Calculate discounts and final price</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/emi-calculator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2EFEE"/><path d="M28 6l10 10H28z" fill="#BCD9D6"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCD9D6"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCD9D6"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0F766E"/><path d="M27 40l14-12 14 12v11a2 2 0 0 1-2 2H29a2 2 0 0 1-2-2z" fill="#fff"/><text x="41" y="49" font-size="12" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#0F766E" text-anchor="middle">$</text></svg></span><h3>EMI Calculator</h3><p>Calculate loan EMI</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/productivity-tools">Personal Utilities</a> &nbsp;/&nbsp; Pomodoro Timer</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FBE4E9"/><path d="M28 6l10 10H28z" fill="#F7C0CC"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F7C0CC"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F7C0CC"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#E11D48"/><circle cx="41" cy="41" r="11.5" fill="#fff"/><rect x="39.75" y="25.5" width="2.5" height="5" rx="1.25" fill="#E11D48"/><path d="M41 30.5c-2.5-3.5-7-4-9.5-1.5 2.5 3 7 3.5 9.5 1.5z" fill="#E11D48"/><path d="M41 30.5c2.5-3.5 7-4 9.5-1.5-2.5 3-7 3.5-9.5 1.5z" fill="#E11D48"/></svg></div><div><h1>Pomodoro Timer</h1><p>Focus timer: 25 min work, 5 min break. Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Personal Utilities</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><p class="lead" style="font-size:17px">The Pomodoro Timer is a focus timer with three modes: Work for 25 minutes, Short break for 5 minutes and Long break for 15 minutes. It counts work sessions in cycles of four — after the fourth work session it switches to a long break instead of a short one — and keeps a running count of completed pomodoros on the page. A two-tone beep sounds when a session finishes, and Start doubles as Pause.</p><h2 class="section-title">How to use the Pomodoro Timer</h2><ol class="how-steps"><li>Choose Work 25, Short break 5 or Long break 15; the display starts at 25:00 for Work.</li><li>Click Start to begin counting down, and click it again — now labelled Pause — to pause at the current time.</li><li>Watch the large timer display and the mode line, which shows the work session number in a cycle of 4.</li><li>When a work session ends, the timer beeps and switches automatically to a short break, or a long break after the fourth session.</li><li>Click Reset to return the current mode to its full length, and check the completed-pomodoros count below.</li></ol><h2 class="section-title">Formats and limits</h2><p><strong>Formats:</strong> Input is button choices for Work, Short break or Long break plus Start/Pause and Reset; output is a large MM:SS countdown display, a mode line and a completed-pomodoros count.</p><p><strong>Limits:</strong> The session lengths are fixed at 25, 5 and 15 minutes with no custom durations, and the completed count is kept only while the page stays open.</p><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Frequently asked questions</h2><details class="faq-item"><summary>How does the four-session cycle work?</summary><p>Work sessions are counted in a cycle of 4: finishing a work session moves to a short break, except after the fourth, when it moves to a 15-minute long break and the cycle resets to 0.</p></details><details class="faq-item"><summary>What sound plays when a session finishes?</summary><p>Two short 880 Hz sine beeps from the browser&#39;s audio system; if audio is unavailable the timer still switches mode and updates the counts.</p></details><details class="faq-item"><summary>Can I pause and resume a session?</summary><p>Yes. Clicking Start while the timer is running pauses it and changes the button to Pause behaviour, and clicking again resumes from the paused time.</p></details><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/typing-speed-tester"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E4EAFA"/><path d="M28 6l10 10H28z" fill="#C0CDF4"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C0CDF4"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C0CDF4"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#1D4ED8"/><rect x="27" y="32" width="28" height="16" rx="3" fill="#fff"/><rect x="31" y="36" width="3" height="3" fill="#1D4ED8"/><rect x="37" y="36" width="3" height="3" fill="#1D4ED8"/><rect x="43" y="36" width="3" height="3" fill="#1D4ED8"/><rect x="49" y="36" width="3" height="3" fill="#1D4ED8"/><rect x="31" y="41" width="3" height="3" fill="#1D4ED8"/><rect x="49" y="41" width="3" height="3" fill="#1D4ED8"/><rect x="36" y="41" width="10" height="3" rx="1" fill="#1D4ED8"/></svg></span><h3>Typing Speed Tester</h3><p>Test your typing speed (WPM)</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/time-zone-converter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1EDF4"/><path d="M28 6l10 10H28z" fill="#B8D5E5"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#B8D5E5"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#B8D5E5"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0369A1"/><circle cx="37" cy="38" r="10.5" fill="#fff"/><ellipse cx="37" cy="38" rx="4.5" ry="10.5" fill="none" stroke="#0369A1" stroke-width="2"/><path d="M26.5 38h21" stroke="#0369A1" stroke-width="2"/><circle cx="50" cy="48" r="7" fill="#fff"/><path d="M50 44.5v3.5l3 2" stroke="#0369A1" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Time Zone Converter</h3><p>Convert time between time zones</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/date-difference-calculator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EAE9FC"/><path d="M28 6l10 10H28z" fill="#CECBF8"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#CECBF8"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#CECBF8"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#4F46E5"/><rect x="27" y="28" width="12" height="12" rx="2" fill="#fff"/><rect x="27" y="28" width="12" height="4" rx="2" fill="#4F46E5"/><rect x="43" y="42" width="12" height="12" rx="2" fill="#fff"/><rect x="43" y="42" width="12" height="4" rx="2" fill="#4F46E5"/><path d="M38 40l5 4M43 39.5v4.5h-4.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Date Difference Calculator</h3><p>Find days between two dates</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/age-calculator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#FBE5E5"/><path d="M28 6l10 10H28z" fill="#F5C2C2"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#F5C2C2"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#F5C2C2"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#DC2626"/><rect x="33" y="26" width="3.5" height="7" rx="1.75" fill="#fff"/><rect x="45" y="26" width="3.5" height="7" rx="1.75" fill="#fff"/><rect x="28" y="30" width="25" height="20" rx="3" fill="#fff"/><rect x="28" y="30" width="25" height="6.5" rx="3" fill="#DC2626"/><rect x="39.25" y="40" width="3.5" height="6" rx="1" fill="#DC2626"/><path d="M41 35.5c1.2 1.4 1.2 2.8 0 4-1.2-1.2-1.2-2.6 0-4z" fill="#DC2626"/></svg></span><h3>Age Calculator</h3><p>Calculate your exact age</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/text-case-converter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E9EBED"/><path d="M28 6l10 10H28z" fill="#CBCFD5"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#CBCFD5"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#CBCFD5"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#475569"/><text x="41" y="50" font-size="23" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">Aa</text></svg></span><h3>Text Case Converter</h3><p>Convert text case instantly</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -107,7 +183,7 @@
         <p style="margin:14px 0 0;max-width:320px">Free daily-use tools that run entirely in your browser. Merge, compress, convert and organise PDFs — plus image, AI, developer and everyday tools. No signup, no API key.</p>
       </div>
       <div>
-        <h4>PDF Tools</h4>
+        <h4><a href="/pdf-tools">PDF Tools</a></h4>
         <ul>
           <li><a href="#/pdf-merger">PDF Merger</a></li>
           <li><a href="#/pdf-splitter">PDF Splitter</a></li>
@@ -124,7 +200,7 @@
         </ul>
       </div>
       <div>
-        <h4>Image Tools</h4>
+        <h4><a href="/image-tools">Image Tools</a></h4>
         <ul>
           <li><a href="#/image-compressor">Image Compressor</a></li>
           <li><a href="#/image-resizer">Image Resizer</a></li>
@@ -154,7 +230,7 @@
         </ul>
       </div>
       <div>
-        <h4>Everyday Tools</h4>
+        <h4><a href="/productivity-tools">Everyday Tools</a></h4>
         <ul>
           <li><a href="#/age-calculator">Age Calculator</a></li>
           <li><a href="#/percentage-calculator">Percentage Calculator</a></li>
@@ -182,6 +258,7 @@
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
       <span>Your files never leave your browser.</span>
     </div>
+    <div class="footer-cats">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All Tools</a></div>
   </div>
 </footer>
 <div id="toast-root" aria-live="polite"></div>

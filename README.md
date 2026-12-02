@@ -41,6 +41,80 @@ canonical logic first. Minor known leftover: related-tool links on tool
 pages still point at the secondary slugs for the 3 tools; the canonical
 consolidates them (P1 cleanup).
 
+## Redesign — v4 iLovePDF master-prompt redesign (2026-12-02, deploy-ready, not yet live)
+
+Raja approved the design preview ("theek hai") with one change: **no Login
+and no Sign up anywhere** — there is no account system at all. An earlier
+order to remove 12 tools was rescinded by Raja the same day ("Do not remove
+any existing working tools"), so **all 55 tools stay**. This redesign
+supersedes v3's nav, hero, grid and tool-page layout; v3's brand, icons,
+P0 prerender and P1 SEO content are preserved.
+
+- **Navbar (all 70 HTML pages):** white, compact. Red-F logo left; links
+  MERGE PDF (/merge-pdf), SPLIT PDF (/split-pdf), COMPRESS PDF (/compress-pdf);
+  CONVERT PDF dropdown (5 real convert tools: pdf-to-jpg, jpg-to-pdf,
+  pdf-to-text, document-converter, screenshot-to-pdf); ALL PDF TOOLS
+  dropdown (the 12 PDF tools); apps-grid icon (3x3 dots) with the 5 real
+  categories + All Tools (/tools). No Login/Sign up, no account modal, no
+  fake auth. Working hamburger on mobile; dropdowns open on click/hover and
+  close on outside-click/Esc; keyboard accessible.
+- **Homepage:** centred hero, H1 exactly "Every PDF Tool You Need in One
+  Place", subtitle exactly "Free, fast and easy-to-use PDF tools. Merge,
+  split, compress, convert, edit and manage your PDF files online." Category
+  pills (All, PDF Tools, Image Tools, AI Tools, Developer Tools, Everyday
+  Tools — no Local AI pill; Local AI tools show under All and on
+  /local-ai-tools) filter the grid with working JS. Grid: 6 columns on large
+  desktop (1440px container), 3 tablet, 2 mobile; white cards, light border,
+  8px radius, 64px icons, subtle hover lift. All 55 tools + 6 Popular cards
+  (61 cards). 7 FAQs + Why Choose/How It Works kept below the grid.
+  Homepage re-prerendered via `/tmp/redesign/r5-homepage.js` (build-time
+  only, NOT deployed); `index.html` now 98,514 bytes. Head title/meta/
+  canonical/JSON-LD (WebSite + WebApplication + FAQPage + ItemList of 55)
+  unchanged except the mobile FAQ answer ("grid becomes two columns").
+- **Tool pages (all 55 canonical + 3 aliases):** same minimal layout —
+  same navbar, big centred bold title, short centred grey description, one
+  big red rounded upload button ("Select PDF File" for PDF tools; "Select
+  Image"/"Select File" wording matching each tool's real file type), "or
+  drop files here" below. No extra cards/banners above the fold. After a
+  file is chosen the existing working interface appears unchanged (file
+  chips, settings, red process button, success/download). P1 SEO sections
+  stay below the tool area. Non-file tools (calculators, JSON, etc.) keep
+  their working UI — they have no file input by nature.
+- **Category pages (7):** restyled to the new design (same navbar,
+  hero-style heading, new card grid). /local-ai-tools kept (5 tools).
+- **Legal pages (4):** navbar restyled only; content unchanged.
+- **Footer:** 6-column link-rich structure kept (category columns +
+  Company column with the 4 legal links), restyled clean/minimal.
+- **Styling:** brand red #E5322D, white, dark charcoal text, very light
+  grey backgrounds/borders. No purple/blue/random colours. Dark-mode toggle
+  still works. Responsive: no overflow at 390px, 44px touch targets,
+  full-width primary buttons on tool pages. No Drive/Dropbox buttons; no
+  links to non-existent tools (pdf-to-word, protect-pdf, unlock-pdf,
+  edit-pdf, rotate-pdf standalone, word-to-pdf, pdf-to-excel,
+  pdf-to-powerpoint) anywhere.
+- **Sitemap stays 67 URLs** (home + 55 tools + 7 category/all-tools +
+  4 legal); llms.txt unchanged. Verification file untouched
+  (md5 f267e4ddf89fa9477adde22162e4afb9). No AdSense/Analytics added.
+  No tools removed, no fake tools/reviews/stats added.
+- **Tests (local HTTP server, 2026-12-02):** curl/raw-HTML 208 checks
+  0 fail (all 67 sitemap URLs 200; hero H1/subtitle + 55 cards + pills in
+  raw HTML; no Login/Sign up in any nav; 0 fake-tool links; aliases
+  canonical → primaries; privacy page own content); jsdom 58 pass 0 fail
+  (55 cards, pills All=55/PDF=12/Image=10/AI=8/Developer=10/Everyday=10,
+  search "qr code" → 2, dropdowns open/close, hamburger, dark mode,
+  dropzone button + drop hint, hash route #/pdf-splitter, category counts,
+  legal guard, word counter 6, percentage 20% of 150 = 30, JSON format,
+  Base64 "Hello FalPDF" → SGVsbG8gRmFsUERG); PDF merge in Node (pdf-lib):
+  2 one-page PDFs → valid 2-page PDF. One real bug found and fixed during
+  testing: the account-modal removal had also removed the `closeAllDropdowns`
+  helper the dropdown code calls — re-added as a standalone function in
+  `assets/js/app.js`; all dropdown tests pass after the fix.
+- **Deploy list (72 files):** all 70 HTML files (index.html + 55 tool
+  pages + 3 aliases + 7 category pages + 4 legal pages) + assets/css/
+  style.css + assets/js/app.js. No deletions. 404.html and the Google
+  verification file are NOT in the list (untouched). AUDIT-REPORT.md is a
+  working doc — do NOT deploy it.
+
 ## Design — v3 iLovePDF-style redesign (2026-12-02)
 
 One brand colour: red `#E5322D` (from the new red F logo). Background pale

@@ -63,8 +63,44 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "Developer & Internet",
+          "item": "https://falpdf.com/developer-tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "QR Code Scanner",
           "item": "https://falpdf.com/qr-code-scanner"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://falpdf.com/qr-code-scanner#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does the camera stop by itself after a scan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The scanner stops the camera as soon as a code is decoded successfully, so you get one clean result instead of the same text being read over and over."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if my photo has no QR code in it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The tool reports 'No QR code found in that image' rather than guessing, so try a clearer or closer photo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it ask for camera permission?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Live scanning uses your device's camera through the browser, which always needs your permission first; if you decline, the message explains how to allow it and try again."
+          }
         }
       ]
     }
@@ -80,12 +116,52 @@
       <span class="logo-text">Fal<b>PDF</b></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#/" data-scroll="home" class="active">Home</a>
-      <a href="#/tools" data-scroll="tools">All Tools</a>
-      <a href="#/features" data-scroll="features">Features</a>
-      <a href="#/how" data-scroll="how">How It Works</a>
+      <a href="/merge-pdf" data-tool="pdf-merger">Merge PDF</a>
+      <a href="/split-pdf" data-tool="pdf-splitter">Split PDF</a>
+      <a href="/compress-pdf" data-tool="pdf-compressor">Compress PDF</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-to-jpg,jpg-to-pdf,pdf-to-text,document-converter,screenshot-to-pdf">Convert PDF <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/document-converter">Document Converter</a>
+          <a href="/screenshot-to-pdf">Screenshot to PDF</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true" data-tools="pdf-merger,pdf-splitter,pdf-compressor,pdf-to-jpg,jpg-to-pdf,pdf-page-organizer,pdf-to-text,pdf-page-numbering,pdf-watermark,word-counter,text-diff-checker,document-converter">All PDF Tools <span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" role="menu">
+          <a href="/pdf-merger">PDF Merger</a>
+          <a href="/pdf-splitter">PDF Splitter</a>
+          <a href="/pdf-compressor">PDF Compressor</a>
+          <a href="/pdf-to-jpg">PDF to JPG</a>
+          <a href="/jpg-to-pdf">JPG to PDF</a>
+          <a href="/pdf-page-organizer">PDF Page Organizer</a>
+          <a href="/pdf-to-text">PDF to Text</a>
+          <a href="/pdf-page-numbering">PDF Page Numbering</a>
+          <a href="/pdf-watermark">PDF Watermark</a>
+          <a href="/word-counter">Word Counter</a>
+          <a href="/text-diff-checker">Text Diff Checker</a>
+          <a href="/document-converter">Document Converter</a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
+      <div class="nav-dropdown">
+        <button class="icon-btn apps-btn" id="apps-btn" type="button" aria-label="All tools" title="All tools" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="nav-menu right" role="menu">
+          <div class="menu-head">All tools</div>
+          <a href="/pdf-tools">PDF Tools</a>
+          <a href="/image-tools">Image Tools</a>
+          <a href="/ai-tools">AI Tools</a>
+          <a href="/developer-tools">Developer Tools</a>
+          <a href="/productivity-tools">Everyday Tools</a>
+          <a href="/tools">All 55 tools</a>
+        </div>
+      </div>
       <button class="icon-btn" id="nav-search-btn" type="button" aria-label="Search tools" title="Search tools">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       </button>
@@ -98,7 +174,7 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>Developer &amp; Internet</span> &nbsp;/&nbsp; QR Code Scanner</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2EEF2"/><path d="M28 6l10 10H28z" fill="#BCD8E0"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCD8E0"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCD8E0"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0E7490"/><path d="M28 36V30a2 2 0 0 1 2-2h6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 36V30a2 2 0 0 0-2-2h-6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 44v6a2 2 0 0 0 2 2h6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 44v6a2 2 0 0 1-2 2h-6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="38" width="26" height="4" rx="2" fill="#fff"/><rect x="38" y="47" width="5" height="5" rx="1" fill="#fff"/><rect x="45" y="47" width="5" height="5" rx="1" fill="#fff"/></svg></div><div><h1>QR Code Scanner</h1><p>Scan QR codes from camera or image. Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Developer &amp; Internet</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><h2 class="section-title">How to use the QR Code Scanner</h2><p>Scan QR codes from camera or image. The tool runs entirely in your browser, so your files never leave your device — there is no server processing them and nothing is stored online.</p><ol class="how-steps"><li><strong>Open the tool below</strong> — it loads instantly, with no account and no install.</li><li><strong>Add your input</strong> — choose a file on your device, or type or paste your text or values.</li><li><strong>Get your result</strong> — adjust the options if the tool has any, then download or copy the result.</li></ol><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/json-formatter"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2E3E5"/><path d="M28 6l10 10H28z" fill="#BCBEC3"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCBEC3"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCBEC3"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#111827"/><text x="41" y="48" font-size="21" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">{ }</text></svg></span><h3>JSON Formatter</h3><p>Format and beautify JSON</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/json-validator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E3F0E8"/><path d="M28 6l10 10H28z" fill="#BDDBC9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BDDBC9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BDDBC9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#15803D"/><text x="39" y="41" font-size="16" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">{ }</text><circle cx="51" cy="49" r="7.5" fill="#fff"/><path d="M47.5 49l2.5 2.5 4.5-5" stroke="#15803D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>JSON Validator</h3><p>Check if JSON is valid</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/base64-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="26" y="33" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 32.5 37.5)"/><rect x="42" y="38" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 48.5 42.5)"/></svg></span><h3>Base64 Encoder / Decoder</h3><p>Encode and decode Base64</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/url-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1F2F6"/><path d="M28 6l10 10H28z" fill="#BAE0E9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BAE0E9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BAE0E9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0891B2"/><text x="36" y="49" font-size="19" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">%</text><rect x="42" y="27" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 47.5 30.75)"/><rect x="47" y="34" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 52.5 37.75)"/></svg></span><h3>URL Encoder / Decoder</h3><p>Encode and decode URLs</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/developer-tools">Developer &amp; Internet</a> &nbsp;/&nbsp; QR Code Scanner</nav><div class="tool-hero"><div class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2EEF2"/><path d="M28 6l10 10H28z" fill="#BCD8E0"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCD8E0"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCD8E0"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0E7490"/><path d="M28 36V30a2 2 0 0 1 2-2h6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 36V30a2 2 0 0 0-2-2h-6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 44v6a2 2 0 0 0 2 2h6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 44v6a2 2 0 0 1-2 2h-6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="38" width="26" height="4" rx="2" fill="#fff"/><rect x="38" y="47" width="5" height="5" rx="1" fill="#fff"/><rect x="45" y="47" width="5" height="5" rx="1" fill="#fff"/></svg></div><div><h1>QR Code Scanner</h1><p>Scan QR codes from camera or image. Free online tool — no signup, no uploads, no waiting.</p><div class="meta-chips"><span class="meta-chip">Developer &amp; Internet</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static"><p class="lead" style="font-size:17px">The QR Code Scanner reads a QR code either from a photo you upload or live from your device&#39;s camera, decoding it with the jsQR library in your browser. The camera mode scans continuously and stops by itself the moment a code is recognised, and the decoded text can be copied with one click.</p><h2 class="section-title">How to use the QR Code Scanner</h2><ol class="how-steps"><li>To scan a picture, click the file picker under &#39;Upload an image&#39; and choose a photo containing a QR code.</li><li>To scan live, press &#39;Start camera&#39; and allow camera permission when the browser asks — the video preview appears and scanning starts automatically.</li><li>Point the camera at a QR code; when one is recognised the decoded text appears in the &#39;Decoded text&#39; box and the camera stops by itself.</li><li>Press &#39;Stop camera&#39; at any time to end the camera session, or &#39;Copy decoded text&#39; to copy the result.</li></ol><h2 class="section-title">Formats and limits</h2><p><strong>Formats:</strong> Accepts an image file (any image type) or a live camera feed and outputs the decoded QR content as plain text; there is no file download.</p><p><strong>Limits:</strong> Camera mode needs HTTPS and camera permission, and it requests the rear-facing camera where one exists; file upload works with the jsQR library loaded from a CDN, so that path also needs an internet connection the first time.</p><p class="status">There is no fixed site file-size limit; files are processed in your browser, so the real limit is your device’s memory. Files over 200 MB show a warning before processing because they may be slow or fail on low-memory devices.</p><h2 class="section-title">Frequently asked questions</h2><details class="faq-item"><summary>Why does the camera stop by itself after a scan?</summary><p>The scanner stops the camera as soon as a code is decoded successfully, so you get one clean result instead of the same text being read over and over.</p></details><details class="faq-item"><summary>What if my photo has no QR code in it?</summary><p>The tool reports &#39;No QR code found in that image&#39; rather than guessing, so try a clearer or closer photo.</p></details><details class="faq-item"><summary>Why does it ask for camera permission?</summary><p>Live scanning uses your device&#39;s camera through the browser, which always needs your permission first; if you decline, the message explains how to allow it and try again.</p></details><h2 class="section-title">Related tools</h2><div class="grid"><a class="card reveal in" href="/qr-code-generator"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E2E3E5"/><path d="M28 6l10 10H28z" fill="#BCBEC3"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BCBEC3"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BCBEC3"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#111827"/><rect x="28" y="27" width="9" height="9" rx="1.5" fill="#fff"/><rect x="31" y="30" width="3" height="3" fill="#111827"/><rect x="45" y="27" width="9" height="9" rx="1.5" fill="#fff"/><rect x="48" y="30" width="3" height="3" fill="#111827"/><rect x="28" y="45" width="9" height="9" rx="1.5" fill="#fff"/><rect x="31" y="48" width="3" height="3" fill="#111827"/><rect x="41" y="28" width="3.5" height="3.5" fill="#fff"/><rect x="41" y="34" width="3.5" height="3.5" fill="#fff"/><rect x="47" y="41" width="3.5" height="3.5" fill="#fff"/><rect x="41" y="47" width="3.5" height="3.5" fill="#fff"/><rect x="50" y="50" width="3.5" height="3.5" fill="#fff"/></svg></span><h3>QR Code Generator</h3><p>Create QR codes for text or links</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/url-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E1F2F6"/><path d="M28 6l10 10H28z" fill="#BAE0E9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#BAE0E9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#BAE0E9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#0891B2"/><text x="36" y="49" font-size="19" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">%</text><rect x="42" y="27" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 47.5 30.75)"/><rect x="47" y="34" width="11" height="7.5" rx="3.75" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-35 52.5 37.75)"/></svg></span><h3>URL Encoder / Decoder</h3><p>Encode and decode URLs</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/base64-encoder-decoder"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#EFE7FD"/><path d="M28 6l10 10H28z" fill="#DAC8FA"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#DAC8FA"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#DAC8FA"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#7C3AED"/><rect x="26" y="33" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 32.5 37.5)"/><rect x="42" y="38" width="13" height="9" rx="4.5" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-35 48.5 42.5)"/></svg></span><h3>Base64 Encoder / Decoder</h3><p>Encode and decode Base64</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/image-to-text"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#E5ECFD"/><path d="M28 6l10 10H28z" fill="#C2D3F9"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#C2D3F9"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#C2D3F9"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#2563EB"/><rect x="28" y="27" width="20" height="16" rx="2" fill="#fff"/><circle cx="34" cy="32" r="2.2" fill="#2563EB"/><path d="M28 43l4.5-4.5 3 3 3.5-3.5L48 43z" fill="#2563EB"/><text x="31" y="55" font-size="11" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">T</text><rect x="38" y="48" width="15" height="3" rx="1.5" fill="#fff"/><rect x="38" y="53" width="10" height="3" rx="1.5" fill="#fff"/></svg></span><h3>Image to Text (OCR)</h3><p>Extract text from images (OCR)</p><span class="open-hint">Open tool &rarr;</span></a><a class="card reveal in" href="/html-previewer"><span class="tool-ico"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 10a4 4 0 0 1 4-4h14l10 10v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#F8E8E2"/><path d="M28 6l10 10H28z" fill="#EECABB"/><rect x="14" y="14" width="10" height="3" rx="1.5" fill="#EECABB"/><rect x="14" y="21" width="14" height="3" rx="1.5" fill="#EECABB"/><rect x="24" y="22" width="34" height="36" rx="9" fill="#C2410C"/><text x="41" y="48" font-size="19" font-family="Inter, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">&lt;/&gt;</text></svg></span><h3>HTML Previewer</h3><p>Preview HTML code live</p><span class="open-hint">Open tool &rarr;</span></a></div><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -107,7 +183,7 @@
         <p style="margin:14px 0 0;max-width:320px">Free daily-use tools that run entirely in your browser. Merge, compress, convert and organise PDFs — plus image, AI, developer and everyday tools. No signup, no API key.</p>
       </div>
       <div>
-        <h4>PDF Tools</h4>
+        <h4><a href="/pdf-tools">PDF Tools</a></h4>
         <ul>
           <li><a href="#/pdf-merger">PDF Merger</a></li>
           <li><a href="#/pdf-splitter">PDF Splitter</a></li>
@@ -124,7 +200,7 @@
         </ul>
       </div>
       <div>
-        <h4>Image Tools</h4>
+        <h4><a href="/image-tools">Image Tools</a></h4>
         <ul>
           <li><a href="#/image-compressor">Image Compressor</a></li>
           <li><a href="#/image-resizer">Image Resizer</a></li>
@@ -154,7 +230,7 @@
         </ul>
       </div>
       <div>
-        <h4>Everyday Tools</h4>
+        <h4><a href="/productivity-tools">Everyday Tools</a></h4>
         <ul>
           <li><a href="#/age-calculator">Age Calculator</a></li>
           <li><a href="#/percentage-calculator">Percentage Calculator</a></li>
@@ -182,6 +258,7 @@
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
       <span>Your files never leave your browser.</span>
     </div>
+    <div class="footer-cats">Browse by category: <a href="/pdf-tools">PDF Tools</a> &middot; <a href="/image-tools">Image Tools</a> &middot; <a href="/ai-tools">AI Tools</a> &middot; <a href="/developer-tools">Developer Tools</a> &middot; <a href="/productivity-tools">Everyday Tools</a> &middot; <a href="/local-ai-tools">Local AI Tools</a> &middot; <a href="/tools">All Tools</a></div>
   </div>
 </footer>
 <div id="toast-root" aria-live="polite"></div>

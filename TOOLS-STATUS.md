@@ -3,6 +3,83 @@
 55 tools total: 50 core + 5 local AI features. All registered, no duplicates.
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
 
+## SEO fix (2026-12-02) — prerendered tool pages: clean URLs now return HTTP 200
+
+- **The problem (found by Google Search Console):** the site was a hash-routed
+  SPA, so GitHub Pages returned HTTP 404 for clean URLs like `/merge-pdf`.
+  A browser showed the tool (404.html redirected to the hash route), but
+  Googlebot saw a 404 and Search Console rejected indexing for `/merge-pdf`.
+  All 55 tool pages were unindexable. The homepage was fine (real
+  index.html, 200, indexing requested).
+- **The fix:** every clean URL is now a REAL static page —
+  `/<slug>/index.html` for all 55 tools plus the 3 aliases
+  (`/merge-pdf`, `/split-pdf`, `/compress-pdf`) = 58 pages. Each page has
+  real crawlable content: tool-specific `<title>`, meta description,
+  canonical to its own clean URL, H1 with the tool name, a plain-language
+  description, a 3-step "How to use" block, related tools (same category,
+  clean-URL links), and JSON-LD (SoftwareApplication + BreadcrumbList).
+  Each page loads the SAME app (same CSS, app.js, icons.js, tools/*.js) and
+  opens THAT tool on load, so a human visitor gets the fully working tool,
+  not a dead page.
+- **How it was built:** generator `/tmp/gen-tool-pages.js` (build-time only,
+  NOT deployed) reads the REAL registry from `assets/js/tools/*.js` (slug,
+  name, category, desc) and icons from `assets/js/icons.js`, cross-checks
+  all 55 slugs against `sitemap.xml`, and writes the 58 pages from the
+  `index.html` template — so pages cannot drift from the real tools. No
+  hand-written copy-paste pages. `google19427044bf261ac5.html` (Search
+  Console verification) was NOT touched.
+- **Routing (app.js):** path-based routing added IN ADDITION to hash routing.
+  `route()` now resolves the tool from `location.pathname` when there is no
+  hash (`/merge-pdf/` opens PDF Merger); a hash (`#/pdf-splitter`) still
+  wins when present, so in-app navigation is unchanged. `404.html` stays
+  as the fallback for truly unknown paths. All asset references are now
+  root-absolute (`/assets/...`) so pages work from any subdirectory; the
+  homepage is unchanged in behaviour (still serves from `/`).
+- **Sitemap / robots / llms.txt:** unchanged — the 59 clean URLs in
+  `sitemap.xml` are now real pages (lastmod 2026-12-02). No fake tools
+  added; no server uploads added.
+
+### SEO-fix test results (2026-12-02, local HTTP server + jsdom + Node)
+- `node --check` passes on app.js, icons.js and all 6 tool files.
+- curl over `python3 -m http.server` in the project root: **124 pass / 0
+  fail** — every sitemap URL checked twice (`/slug` follows the directory
+  redirect to 200; `/slug/` is the direct 200), plus `/`, `/sitemap.xml`,
+  `/robots.txt`, `/llms.txt`, `/assets/js/icons.js`, `/assets/css/style.css`,
+  `/404.html`, and `/google19427044bf261ac5.html` (200, byte-identical to
+  the file in the repo).
+- Per-page content checks (58 pages, read from disk): **465 pass / 0 real
+  fail** — every page has its own tool title, H1, canonical, SoftwareApplication
+  + BreadcrumbList JSON-LD, `robots index, follow`, and ≥4 related-tool
+  links; no homepage JSON-LD (WebSite/ItemList) leaks into any tool page.
+  (Two initial "failures" were the check script not unescaping `&amp;` in
+  "Colour Picker &amp; HEX Converter" — the page itself is correct.)
+- jsdom harness `/tmp/seo-test/test.js`: **24 pass / 0 fail** — homepage
+  still renders 55 cards with 55 unique icons; `/merge-pdf/` renders PDF
+  Merger with the red "Select PDF files" button, hidden native input,
+  breadcrumb, 4 related tools, and the URL stays clean (no hash redirect);
+  `/pdf-compressor/` renders; hash route `#/pdf-splitter` still works;
+  functional spot checks: JSON `{"b":1}` pretty-prints, word counter
+  6 words, percentage 20% of 150 = 30, Base64 `Hello FalPDF` →
+  `SGVsbG8gRmFsUERG`, PDF merge in Node (pdf-lib): 2 one-page PDFs →
+  valid 2-page PDF. (First harness run was 20/24: the homepage loads
+  needed a longer wait and the Base64 check read `textContent` instead of
+  the output textarea's value — both harness bugs, fixed, re-run 24/24.)
+- Known jsdom limits (NOT site bugs): `window.scrollTo` unimplemented;
+  pdf-lib throws inside jsdom itself (works in Node/real browsers);
+  jsdom has no canvas. No Chromium/Firefox binary on this machine, so no
+  headless screenshots were possible here.
+
+### Still needs a real-browser / Search Console check (after redeploy)
+- Google re-crawl after redeploy, then Search Console URL Inspection
+  re-test of `/merge-pdf` (must now show 200, not 404) and "Request
+  indexing" again; watch the sitemap's 59 pages move from "Discovered"
+  to indexed over the following days.
+- Mobile 390px on a real phone (horizontal overflow, hamburger tap,
+  pills scrolling), desktop 1440px visual check, dragging a real file
+  into a dropzone, dragging a real LARGE file (200+ MB PDF) end-to-end,
+  dark-mode visual check, image-download end-to-end, PDF merge in a real
+  browser, first-run AI model downloads, QR camera mode.
+
 ## v3 redesign (2026-12-02) — icons redrawn, iLovePDF homepage, responsive, SEO/AEO, large files
 
 - **Icons v3 (the main fix):** all 55 icons redrawn as full 64x64 FILLED

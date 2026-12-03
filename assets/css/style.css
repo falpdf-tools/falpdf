@@ -555,3 +555,140 @@ body.home-b .hero-art{display:block}
    so number and label jammed together ("55free tools") — target <strong>. */
 body.home-b .brand,body.home-b .nav-link,body.home-b .drop a,body.home-b .drop-all,body.home-b .b-btn,body.home-b .cat-link,body.home-b .pop-card,body.home-b .tool-card{text-decoration:none}
 body.home-b .hero-stats div strong{display:block;font-size:22px;font-family:'Plus Jakarta Sans',sans-serif}
+
+/* Gemini AI integration (2026-12-03) — shared per-tool settings box.
+   Brand red only; no new colours. Inputs wrap at 390px like .row does. */
+.gemini-box{border:1px solid var(--border-strong);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--surface-2)}
+.gemini-box .gemini-toggle{margin:0}
+.gemini-panel{margin-top:10px}
+.gemini-panel label{display:block;font-size:13.5px;font-weight:600;margin:10px 0 4px;color:var(--ink)}
+.gemini-panel input[type=password],.gemini-panel input[type=url]{width:100%;padding:9px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink);box-sizing:border-box}
+.gemini-panel .gemini-actions{margin-top:10px}
+.gemini-panel .gemini-actions>*{flex:0 1 auto;min-width:0}
+.gemini-mode{margin:8px 0 0}
+
+/* ---------- Audit fixes (2026-12-03): rename box + mobile quick wins ---------- */
+/* Rename box in the success box (see app.js offerDownload). The row is hidden
+   when a tool already downloaded directly (multi-file tools). */
+.filename-row{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.filename-row label{margin:0;font-weight:600;font-size:14px;flex:0 0 auto}
+.filename-row .filename-input{flex:1 1 180px;width:auto;min-width:0;margin:0}
+.success-box.no-download .filename-row,.success-box.no-download #download-btn{display:none}
+.success-box #download-btn{margin-right:10px}
+
+@media(max-width:700px){
+  /* Tool hero: shrink the illustration + icon so the primary action is within
+     roughly one viewport scroll on a 390px phone. Baseline (390px): hero
+     347px, action buttons 635-1,184px down. */
+  .tool-hero{padding:20px 0 6px;margin-top:8px}
+  .tool-hero .tool-ico{width:56px;height:56px;margin-bottom:10px}
+  .tool-hero .tool-ico svg{width:56px;height:56px}
+  .tool-scene{width:180px;margin-bottom:12px}
+  .tool-hero h1{font-size:28px}
+  .tool-workspace{padding:16px 0}
+  .breadcrumb{margin-top:12px}
+  /* Footer: hide the 47 tool links (keep the category headings, which link to
+     the category pages, plus the Company links and the footer-bottom /
+     "Browse by category" shortcuts). Baseline footer: 2,012px at 390px. */
+  .site-footer{padding:24px 0 18px;margin-top:36px}
+  .footer-grid{grid-template-columns:1fr;gap:14px}
+  .footer-grid>div:not(:last-child) ul{display:none}
+  .footer-grid h4{margin-bottom:2px}
+  .footer-bottom{margin-top:16px}
+}
+/* =====================================================================
+   FalPDF Icon Family v2 — hover animations (approved 3 Dec 2026)
+   Copied from the Phase 1 gallery (~/workspace/falpdf-icon-gallery.html)
+   and adapted to the site: the svg itself carries data-anim, and the
+   hover target is the card (.card / .tool-card). The v2 artwork is
+   transparent, so the tile behind it is the 12% --icon-bg tint (see
+   .card .tool-ico above; .tool-pic gets the same tint below).
+   Animations are CSS-only and disabled under prefers-reduced-motion.
+   ===================================================================== */
+.fic2-svg{display:block}
+.fic2-svg g{transition:transform .28s ease,opacity .28s ease;transform-box:fill-box;transform-origin:center}
+.card:hover .fic2-svg[data-anim="merge"] .a1, .tool-card:hover .fic2-svg[data-anim="merge"] .a1{transform:translateX(2.5px)}
+.card:hover .fic2-svg[data-anim="merge"] .a2, .tool-card:hover .fic2-svg[data-anim="merge"] .a2{transform:translateX(-2.5px)}
+.card:hover .fic2-svg[data-anim="merge"] .a3, .tool-card:hover .fic2-svg[data-anim="merge"] .a3{transform:translateX(1.5px)}
+.card:hover .fic2-svg[data-anim="split"] .a1, .tool-card:hover .fic2-svg[data-anim="split"] .a1{transform:translate(-2.5px,-2px)}
+.card:hover .fic2-svg[data-anim="split"] .a2, .tool-card:hover .fic2-svg[data-anim="split"] .a2{transform:translate(2.5px,-2px)}
+.card:hover .fic2-svg[data-anim="compress"] .a1, .tool-card:hover .fic2-svg[data-anim="compress"] .a1{transform:translate(2px,2px)}
+.card:hover .fic2-svg[data-anim="compress"] .a2, .tool-card:hover .fic2-svg[data-anim="compress"] .a2{transform:translate(-2px,2px)}
+.card:hover .fic2-svg[data-anim="compress"] .a3, .tool-card:hover .fic2-svg[data-anim="compress"] .a3{transform:translate(2px,-2px)}
+.card:hover .fic2-svg[data-anim="compress"] .a4, .tool-card:hover .fic2-svg[data-anim="compress"] .a4{transform:translate(-2px,-2px)}
+.card:hover .fic2-svg[data-anim="expand"] .a1, .tool-card:hover .fic2-svg[data-anim="expand"] .a1{transform:translate(-2px,-2px)}
+.card:hover .fic2-svg[data-anim="expand"] .a2, .tool-card:hover .fic2-svg[data-anim="expand"] .a2{transform:translate(2px,2px)}
+.card:hover .fic2-svg[data-anim="expand"] .a3, .tool-card:hover .fic2-svg[data-anim="expand"] .a3{transform:translate(2px,-2px)}
+.card:hover .fic2-svg[data-anim="expand"] .a4, .tool-card:hover .fic2-svg[data-anim="expand"] .a4{transform:translate(-2px,2px)}
+.card:hover .fic2-svg[data-anim="swap"] .a1, .tool-card:hover .fic2-svg[data-anim="swap"] .a1{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="swap"] .a2, .tool-card:hover .fic2-svg[data-anim="swap"] .a2{transform:translateY(2px)}
+.card:hover .fic2-svg[data-anim="convert"] .a2, .tool-card:hover .fic2-svg[data-anim="convert"] .a2{transform:translateX(2px)}
+.card:hover .fic2-svg[data-anim="convert"] .a1, .tool-card:hover .fic2-svg[data-anim="convert"] .a1{transform:translateX(-1px)}
+.card:hover .fic2-svg[data-anim="spin"] .a1, .tool-card:hover .fic2-svg[data-anim="spin"] .a1{transform:rotate(25deg)}
+.card:hover .fic2-svg[data-anim="float"] .a1, .tool-card:hover .fic2-svg[data-anim="float"] .a1{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="float"] .a2, .tool-card:hover .fic2-svg[data-anim="float"] .a2{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="pulse"] .a1, .tool-card:hover .fic2-svg[data-anim="pulse"] .a1{transform:scale(1.1)}
+.card:hover .fic2-svg[data-anim="pulse"] .a2, .tool-card:hover .fic2-svg[data-anim="pulse"] .a2{transform:scale(1.12)}
+.card:hover .fic2-svg[data-anim="tick"] .a2, .tool-card:hover .fic2-svg[data-anim="tick"] .a2{transform:scale(1.12)}
+.card:hover .fic2-svg[data-anim="tick"] .a1, .tool-card:hover .fic2-svg[data-anim="tick"] .a1{transform:translateY(-1.5px)}
+.card:hover .fic2-svg[data-anim="lock"] .a2, .tool-card:hover .fic2-svg[data-anim="lock"] .a2{transform:translateY(1.5px)}
+.card:hover .fic2-svg[data-anim="scan"] .a3, .tool-card:hover .fic2-svg[data-anim="scan"] .a3{transform:translateY(3px)}
+.card:hover .fic2-svg[data-anim="wave"] .w0, .tool-card:hover .fic2-svg[data-anim="wave"] .w0{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="wave"] .w2, .tool-card:hover .fic2-svg[data-anim="wave"] .w2{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="wave"] .w4, .tool-card:hover .fic2-svg[data-anim="wave"] .w4{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="wave"] .w1, .tool-card:hover .fic2-svg[data-anim="wave"] .w1{transform:translateY(2px)}
+.card:hover .fic2-svg[data-anim="wave"] .w3, .tool-card:hover .fic2-svg[data-anim="wave"] .w3{transform:translateY(2px)}
+.card:hover .fic2-svg[data-anim="wave"] .w5, .tool-card:hover .fic2-svg[data-anim="wave"] .w5{transform:translateY(2px)}
+.card:hover .fic2-svg[data-anim="type"] .k1, .tool-card:hover .fic2-svg[data-anim="type"] .k1{transform:translateY(-2px)}
+.card:hover .fic2-svg[data-anim="type"] .k2, .tool-card:hover .fic2-svg[data-anim="type"] .k2{transform:translateY(-2px);transition-delay:.05s}
+.card:hover .fic2-svg[data-anim="type"] .k3, .tool-card:hover .fic2-svg[data-anim="type"] .k3{transform:translateY(-2px);transition-delay:.1s}
+.card:hover .fic2-svg[data-anim="erase"] .a1, .tool-card:hover .fic2-svg[data-anim="erase"] .a1{opacity:.35}
+.card:hover .fic2-svg[data-anim="erase"] .a2, .tool-card:hover .fic2-svg[data-anim="erase"] .a2{transform:translate(2px,2px)}
+/* v2 icons: homepage .tool-pic needs the same tinted tile as .card .tool-ico */
+body.home-b .tool-pic{border-radius:18px}
+@supports (background:color-mix(in srgb,red 12%,white)){
+  body.home-b .tool-pic{background:color-mix(in srgb,var(--icon-bg, var(--brand)) 12%,var(--surface))}
+}
+@media (prefers-reduced-motion: reduce){
+  .fic2-svg g{transition:none!important;transform:none!important}
+}
+
+/* =====================================================================
+   Tool-page rebuild (Dec 2026): iLovePDF-style upload layout.
+   #tool-body.tw-layout is a 2-column grid on desktop (main content +
+   320px options panel, sticky so the action stays visible); on mobile it
+   collapses to one column and the panel sits right below the upload /
+   input, so the action button is reachable without scrolling past the
+   output. The panel is built by buildToolLayout() in app.js — it only
+   MOVES existing controls, so no behaviour changes. The fix agent's
+   mobile rules (collapsed footer, smaller hero) are untouched below.
+   ===================================================================== */
+#tool-body.tw-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+#tool-body.tw-layout>*{min-width:0}
+.tw-panel{grid-column:2;grid-row:1/span 100;align-self:start;position:sticky;top:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;min-width:0}
+.tw-panel-title{margin:0 0 14px;font-size:15px;font-weight:700}
+.tw-options{display:grid;gap:16px}
+.tw-options label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
+.tw-options .row>*{min-width:0}
+.tw-panel select,.tw-panel input[type=number],.tw-panel input[type=text],.tw-panel input[type=range]{width:100%;max-width:100%}
+.tw-panel input[type=range]{padding:0}
+.tw-panel .quality-group{margin:0}
+.tw-actions{display:grid;gap:10px;margin-top:18px}
+.tw-panel .tw-actions:only-child{margin-top:0}
+.tw-actions .btn{width:100%;padding:14px 20px;font-size:16px;margin:0}
+.tw-actions .btn:disabled{opacity:.45}
+@media (max-width:900px){
+  #tool-body.tw-layout{display:block}
+  .tw-panel{position:static;margin:18px 0}
+}
+/* The hidden attribute must actually hide (author display rules on .btn
+   otherwise override it — the A-Z sort button is hidden until >=2 files). */
+[hidden]{display:none!important}
+/* Direct-child buttons of the tool grid (e.g. the Sort A-Z button) must not
+   stretch to the full column width like other grid items. */
+#tool-body.tw-layout>.btn-small{justify-self:start}
+/* Dropzone file cards: real image thumbnails + file-count badge. */
+.dz-count{font-size:13px;font-weight:700;color:var(--muted);margin-top:10px}
+.dz-chip img.dz-thumb{width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0}
+/* Success screen: privacy note under the download button. */
+.success-privacy{margin:14px 0 0!important;color:var(--muted);font-size:13px}

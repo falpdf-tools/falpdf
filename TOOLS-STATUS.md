@@ -4,6 +4,95 @@
 Domain is **falpdf.com** (single L) everywhere — brand **FalPDF**.
 Founder Story page: `/founder` (The Story Behind FalPDF | Raja Umar Ahmed). Footer on all pages: © 2026 RUAStudios. All rights reserved. FalPDF — A product by RUAStudios.
 
+## Audit fixes (2026-12-03) — built + tested locally, NOT yet deployed
+
+Full audit: `~/workspace/goals/falpdf-tools-website/hidden_files/tool-audit-2026-12-03.md`
+(55 tools, real Chrome desktop + 390px, live copy): **PASS 43, FAIL 2, PARTIAL 5,
+CANNOT-VERIFY 5.** This section fixes the FAILs and the P1/P2 items. Built on top
+of the Gemini batch above — none of it reverted.
+
+- **P0-1 PDF Splitter — was BROKEN, now fixed.** `assets/js/tools/pdf.js` called
+  `src.copyPages(src, …)` (copying pages from a document into itself), which
+  throws "page passed to addPage was from a different (foreign) PDF document".
+  Fixed in both modes (one-file and one-PDF-per-page) to `out.copyPages(src, …)`
+  with a new `out` document, exactly as the merger does. **Correction:** the
+  table below previously listed the splitter as "working" — that was wrong;
+  only the merger had ever been verified. Verified: Node repro (old call throws
+  the exact error, new call works), real Chrome e2e (one-file `my-split-1-2.pdf`
+  valid 2 pages; per-page `part-1/2/3.pdf` valid 1 page each).
+- **P0-2 PDF Page Organizer — was BROKEN, now fixed.** Same bug, same fix
+  (`out.copyPages(src, …)`). **Correction:** also previously listed as
+  "working" in error. Verified in real Chrome: upload 3-page PDF, rotate page 1
+  + reorder, Apply & Download → valid 3-page PDF, exactly one page rotated 90°.
+- **P1-1 Download race — fixed.** `app.js` `downloadBlob` revoked the blob URL
+  after 800 ms; Chrome could still be fetching it, logging
+  `blob:… :: net::ERR_FILE_NOT_FOUND` and killing downloads on slow phones.
+  Revoke is now 4000 ms (matching pdf.js's own fallback). Also fixed a second,
+  pre-existing source of the same console error: `image.js` `loadImageFromFile`
+  revoked the source-file blob URL in `img.onload`, which Chrome re-fetched
+  and logged as failed. The URL is no longer revoked (it only aliases the
+  user's File, already held in memory; freed on page leave). Verified: no blob
+  ERR_FILE_NOT_FOUND on any e2e download.
+- **P1-2 Rename before download — added on EVERY file-producing tool.** The
+  success box now shows a filename text field (`#download-name`) pre-filled
+  with the auto name, next to the Download button, visible BEFORE the download
+  click; the download uses the entered name. Sanitised by `sanitizeFilename()`
+  (strips `/ \ < > : " | ? *` + control chars, collapses spaces, always keeps
+  the original extension — typing `report` for `merged.pdf` gives
+  `report.pdf`, typing `report.txt` also gives `report.pdf` — falls back to
+  the auto name when empty, 120-char cap). Multi-file tools (splitter per-page,
+  pdf-to-jpg) keep direct downloads with their own in-workspace name fields
+  (`#pdf-splitter-name`, `#pdf-to-jpg-name`). **Root cause found while testing:**
+  the first build passed the bare fallback `'download'` (no extension) into
+  `sanitizeFilename` inside `downloadBlob`, which stripped the user's extension
+  and Chrome re-added its own canonical one (image/jpeg → `.jpeg`, so
+  `small-photo.jpg` landed as `small-photo.jpeg`). Fixed: the name itself is
+  now the fallback. Verified in real Chrome: merge `my-merge.pdf`, splitter
+  `my-split-1-2.pdf`, organizer `reordered.pdf`, compressor `small-photo.jpg`,
+  webp `photo.webp`, document-converter `notes.pdf`, QR `my-qr.png`, summarizer
+  `my-summary.txt` — all land with the exact typed name and open correctly.
+- **P2 text-summarizer — dedupe.** Repeated sentences in the input no longer
+  repeat in the summary (normalised + filtered before scoring). Verified:
+  a sentence repeated 3× in the input appears once in the output.
+- **P2 text-rewriter — honest "no changes".** When the local rules find no
+  synonyms, the UI now says "No words changed — the local rules found no
+  synonyms for this text. Try different wording, or use Rewrite with Gemini
+  (AI)." instead of silently returning the input.
+- **Mobile quick wins (CSS only, `style.css`):** footer collapses at ≤700px
+  (columns stack, the full 55-tool link lists hide behind the last column —
+  Company links stay visible); tool hero shrinks (illustration 347 → 180px,
+  icon 56px, h1 28px); the "Files stay in your browser" meta-chip removed
+  from tool pages and the privacy line deduped (4 → 2 on file tools,
+  2 → 1 on text tools). Measured at 390px, local Chrome, before → after:
+  homepage 21,574 → 20,303 px; footer 2,012 → 761 px; hero 347 → 223 px;
+  Merge PDFs button 635 → 482 px down. No horizontal overflow anywhere
+  (scrollWidth 390 on all pages). Desktop layout, brand `#E5322D`, Design B
+  structure, founder guard, noGate and Gemini settings boxes unchanged.
+- **Tests (2026-12-03, local server + real Chrome for Testing 159 + jsdom 31):**
+  real-Chrome e2e **38 passed / 0 failed** (merge/split/organize/compress/
+  converter/QR/image tools + rename + sanitise + summarizer/rewriter);
+  jsdom suite **20 passed / 0 failed** (all 55 tools render with the rename
+  box; merger/compressor/document-converter offer flows; sanitise cases;
+  revoke timing; mobile CSS rules). No `#FF0808`, no `AIza` in code.
+  jsdom limits (NOT site bugs): splitter/organizer/pdf-to-jpg render page
+  thumbnails on a `<canvas>` (jsdom has none) — covered by real Chrome
+  instead; pdf-to-text's pdf.js path needs `structuredClone` (jsdom lacks
+  it); pdf-lib must load inside the jsdom realm, not pre-seeded from Node
+  (cross-realm ArrayBuffer fails pdf-lib's instanceof check).
+- **Deploy list:** combined Gemini batch + these fixes at
+  `~/workspace/goals/falpdf-tools-website/hidden_files/deploy-list-combined-2026-12-03.txt`.
+  **Do NOT deploy until Raja approves.**
+
+## Gemini integration (2026-12-03) — 9 tools, built + tested locally, NOT yet deployed
+
+- **Shared client:** `assets/js/gemini.js` (loaded after `app.js` on all 71 pages). Model `gemini-3.5-flash-lite` (default; `gemini-2.5-flash` is retired, full `gemini-3.5-flash` refuses free-tier calls under load — never defaulted). Endpoint `POST .../v1beta/models/gemini-3.5-flash-lite:generateContent`, header `x-goog-api-key`, reply at `candidates[0].content.parts[0].text`. `FalPDFGemini.generate({prompt, media})`, `isConfigured()`, `getKeyStatus()` (`proxy`/`key`/`none`).
+- **Key sources (in order):** (a) proxy URL setting `falpdf_gemini_proxy` (empty by default; calls go to the proxy with NO key header); (b) visitor's own key, setting `falpdf_gemini_key` in localStorage, entered once in each tool's "AI (Gemini) settings" panel, with Remove key + link to Google AI Studio. **No key is embedded anywhere** (grep `AIza` = 0 across the project; the redaction regex is built from string parts so no key-like literal appears in source). Errors are honest (429 busy/quota, 401/403 key rejected, 404 model, network) and every tool falls back to its offline method.
+- **Tools:** text-summarizer, text-rewriter, text-translator, ai-prompt-generator, ai-response-formatter (ai.js); local-ai-chat, audio-to-text, image-to-text, ai-image-description (ai-features.js). Each has an "AI (Gemini)" action button + a mode line ("AI (Gemini) ready — your text is sent to Google Gemini" vs "Offline mode — nothing leaves your browser"). Text capped at 50,000 chars (warn above 20,000); media capped at 12 MB.
+- **Honesty:** Privacy Policy gained an "AI tools (Gemini)" section (+ Gemini settings in the stored-data list, last updated 3 Dec 2026). Footer line on all 71 pages now reads "Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them."
+- **Proxy (prepared, NOT deployed):** `hidden_files/gemini-proxy-worker.js` + `gemini-proxy-README.md` — Cloudflare Worker, POST only, CORS for falpdf.com (+ localhost), secret `GEMINI_API_KEY`, rejects non-POST/oversized bodies, returns `{text}`.
+- **Tests:** node --check on all touched JS; jsdom suite (9 tools render, offline fallback with no key, stubbed Gemini success + 429 paths); real-Chrome 390px local test; 2 standalone previews (`~/workspace/falpdf-gemini-summarizer-preview.html`, `~/workspace/falpdf-gemini-chat-preview.html`) for Raja to test with his own key. Live-key end-to-end NOT done here (parent verified the raw API separately). CORS preflight to the Gemini endpoint was checked (see test notes).
+- **Deploy list:** new `assets/js/gemini.js`, `assets/js/tools/ai.js`, `assets/js/tools/ai-features.js`, `assets/css/style.css`, all 71 HTML files (script tag + footer line), `TOOLS-STATUS.md`. Privacy page is inside the 71.
+
 ## P0 SEO (2026-12-02) — prerendered homepage (C1) + alias canonical fix (C2)
 
 - **P0-1 — Homepage prerendered.** `index.html` shipped an empty
@@ -399,25 +488,25 @@ Founder Story page: `/founder` (The Story Behind FalPDF | Raja Umar Ahmed). Foot
 
 | Tool | Status | Notes |
 |---|---|---|
-| ai-prompt-generator | working | 3 templates, copy/download |
+| ai-prompt-generator | working + Gemini AI mode | 3 offline templates; Gemini generates real prompts from a topic when configured, fallback to templates |
 | prompt-organizer | working | localStorage `falpdf_prompts`, per-browser only |
 | prompt-formatter | working | Role/Task/Context/Output/Constraints |
 | markdown-editor | working | Hand-built safe Markdown subset, live preview |
-| text-summarizer | working | Extractive, offline, no model |
-| text-rewriter | partial | Rule-based synonyms/transforms, not a neural model (labelled in UI) |
-| text-translator | partial | Needs internet (free MyMemory API, no key); offline fallback is Urdu word-by-word only, labelled |
-| ai-response-formatter | working | Clean bullets/headings/blank lines |
+| text-summarizer | working + Gemini AI mode | Real Gemini summary when configured; extractive offline fallback. Repeated input sentences are deduped in the output (fixed 2026-12-03) |
+| text-rewriter | partial + Gemini AI mode | Real Gemini rewrite when configured; rule-based synonyms/transforms offline fallback (labelled). When the rewrite is identical to the input, the UI now says so honestly (fixed 2026-12-03) |
+| text-translator | partial + Gemini AI mode | Gemini first when configured, then MyMemory (no key), then offline Urdu word-by-word fallback (labelled) |
+| ai-response-formatter | working + Gemini AI mode | Gemini clean-up when configured; rule-based offline cleaning buttons as fallback |
 
 ## 2. PDF & Document (12) — `assets/js/tools/pdf.js`
 
 | Tool | Status | Notes |
 |---|---|---|
 | pdf-merger | working | pdf-lib, merge algorithm verified (2-page output) |
-| pdf-splitter | working | Range `1-3`, `1,3,5`, or `all`; one-file option |
-| pdf-compressor | partial | Re-saves via pdf-lib only; does NOT recompress embedded images, so savings may be small/zero — UI says this honestly |
+| pdf-splitter | working (fixed 2026-12-03) | Was BROKEN (copyPages called on the source document → foreign-document error; audit FAIL). Fixed to `out.copyPages(src, …)` in both modes; verified Node repro + real Chrome (one-file + per-page). Rename field `#pdf-splitter-name` (defaults `split-pages` one-file / `page` per-page). Range `1-3`, `1,3,5`, or `all`; one-file option |
+| pdf-compressor | partial | Re-saves via pdf-lib only; does NOT recompress embedded images, so savings may be small/zero — UI says this honestly (and says so again when the file grows). Rename before download added 2026-12-03 (`compressed.pdf` offer, verified in real Chrome) |
 | pdf-to-jpg | working | pdf.js render to canvas, per-page JPG |
 | jpg-to-pdf | working | Images as PDF pages via pdf-lib |
-| pdf-page-organizer | working | Reorder / rotate / delete pages |
+| pdf-page-organizer | working (fixed 2026-12-03) | Was BROKEN (same copyPages bug as the splitter; audit FAIL). Fixed to `out.copyPages(src, …)`; verified in real Chrome (reorder + rotate → valid 3-page PDF, rotation kept). Reorder / rotate / delete pages; rename before download added (`organized.pdf` offer) |
 | pdf-to-text | working | pdf.js text extraction |
 | pdf-page-numbering | working | Position + start number |
 | pdf-watermark | working | Text, opacity, diagonal/centre |
@@ -429,12 +518,12 @@ Founder Story page: `/founder` (The Story Behind FalPDF | Raja Umar Ahmed). Foot
 
 | Tool | Status | Notes |
 |---|---|---|
-| image-compressor | working* | Canvas `toBlob`, quality slider, before/after sizes. *Download not verified headlessly (no canvas in jsdom) — needs one real-browser check |
+| image-compressor | working | Canvas `toBlob`, quality slider, before/after sizes. Download + rename verified end-to-end in real Chrome 2026-12-03 (`small-photo.jpg` lands with the exact typed name); the old blob-revoke console error in `loadImageFromFile` is fixed |
 | image-resizer | working* | Same canvas caveat as above |
 | image-cropper | working* | Drag-select + numeric inputs; same canvas caveat |
 | background-remover | partial | AI mode: Transformers.js `Xenova/modnet` lazy-load (~40 MB); NOT live-tested in a browser. Chroma-key fallback always works offline and is labelled |
 | image-format-converter | working* | PNG/JPG/WebP + hand-written BMP encoder; same canvas caveat |
-| image-to-webp | working* | Same canvas caveat |
+| image-to-webp | working | Download + rename verified end-to-end in real Chrome 2026-12-03 (`photo.webp`) |
 | webp-to-png | working* | Same canvas caveat |
 | screenshot-to-pdf | working | jsPDF, one image per A4 page (code-verified; CDN load needed) |
 | image-color-picker | working* | Click-to-pick pixel colour; same canvas caveat |
@@ -474,17 +563,21 @@ Founder Story page: `/founder` (The Story Behind FalPDF | Raja Umar Ahmed). Foot
 
 | Tool | Status | Notes |
 |---|---|---|
-| local-ai-chat | lazy-model | Tries Transformers.js `Xenova/Qwen2-0.5B-Instruct` (~100–500 MB, lazy). Fallback: labelled rule-based chat. Model NOT executed in this environment (no live browser); CDN URLs verified HTTP 200 |
-| audio-to-text | lazy-model | Tries Transformers `Xenova/whisper-tiny` (~150 MB). On failure links to speech-to-text; never invents a transcript |
+| local-ai-chat | lazy-model + Gemini AI mode | Gemini chat (no download) when configured; else tries Transformers.js `Xenova/Qwen2-0.5B-Instruct` (~100–500 MB, lazy), fallback: labelled rule-based chat. Model NOT executed in this environment (no live browser); CDN URLs verified HTTP 200 |
+| audio-to-text | lazy-model + Gemini AI mode | Gemini transcription (audio upload, 12 MB cap) when configured; else tries Transformers `Xenova/whisper-tiny` (~150 MB). On failure links to speech-to-text; never invents a transcript |
 | speech-to-text | working | Web Speech API; needs Chrome/Edge + microphone; honest message elsewhere |
-| image-to-text | lazy-model | Tesseract.js v5 OCR with progress; CDN verified HTTP 200; not executed here |
-| ai-image-description | lazy-model | Tries Transformers `Xenova/vit-gpt2-image-captioning` (~500 MB+). Fallback: real canvas analysis (dimensions, brightness, dominant colours), labelled "not a neural caption" |
+| image-to-text | lazy-model + Gemini AI mode | Gemini vision OCR when configured; else Tesseract.js v5 OCR with progress; CDN verified HTTP 200; not executed here |
+| ai-image-description | lazy-model + Gemini AI mode | Gemini vision caption when configured; else tries Transformers `Xenova/vit-gpt2-image-captioning` (~500 MB+). Fallback: real canvas analysis (dimensions, brightness, dominant colours), labelled "not a neural caption" |
 
 ## Things still needing a real browser (not done here)
 
-1. One image-compressor download end-to-end (canvas unavailable in jsdom).
-2. One PDF merge / PDF-to-JPG run in a real browser (algorithm verified in
-   Node; pdf-lib fails only inside jsdom).
+1. ~~One image-compressor download end-to-end (canvas unavailable in jsdom).~~
+   DONE 2026-12-03 — verified in real Chrome (compressor + webp downloads,
+   custom names, no console errors).
+2. ~~One PDF merge / PDF-to-JPG run in a real browser (algorithm verified in
+   Node; pdf-lib fails only inside jsdom).~~ DONE 2026-12-03 — merge, split
+   (both modes), organize (reorder + rotate), compress and pdf-to-jpg all
+   verified end-to-end in real Chrome with valid downloads.
 3. First-run model downloads for the 4 lazy-model AI tools (sizes and
    fallbacks are implemented and labelled).
 4. QR scanner camera mode (needs HTTPS + camera).

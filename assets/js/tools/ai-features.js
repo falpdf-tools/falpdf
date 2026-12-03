@@ -6,7 +6,7 @@
   var TF_UMD = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js';
   var TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
 
-  function $ (root, id){ return root.querySelector('#' + id); }
+  function $ (id, root){ return root.querySelector('#' + id); }
   function setStatus(el, msg, ok){ if(el){ el.textContent = msg; el.className = 'status ' + (ok === false ? 'error' : ok === true ? 'ok' : ''); } }
   function addMsg(list, who, text){
     var d = document.createElement('div');

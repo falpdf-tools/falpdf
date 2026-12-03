@@ -36,16 +36,42 @@ window.FALPDF = window.FALPDF || {};
     });
     return loadedScripts[src];
   }
+  // Clean a user-typed file name: no path separators or illegal characters,
+  // and the original extension is always kept (typing "report" for
+  // "merged.pdf" gives "report.pdf"; typing "report.txt" also gives
+  // "report.pdf"). Falls back to the auto name when the field is empty.
+  function sanitizeFilename(name, fallback){
+    var fb=String(fallback||'download');
+    var ext=''; var em=fb.match(/(\.[A-Za-z0-9]+)$/); if(em) ext=em[1].toLowerCase();
+    var n=String(name==null?'':name).trim().replace(/[\/\\<>:"|?*\x00-\x1f]/g,'').replace(/\s+/g,' ').trim();
+    if(!n) n=fb;
+    var nm=n.match(/(\.[A-Za-z0-9]+)$/);
+    if(!nm) n=n+ext;
+    else if(nm[1].toLowerCase()!==ext) n=n.slice(0,-nm[1].length)+ext;
+    if(n===ext||n.length<ext.length+1) n=fb;
+    if(n.length>120) n=n.slice(0,120-ext.length)+ext;
+    return n;
+  }
   function downloadBlob(blob, name){
+    // Sanitise with the name itself as fallback: the fallback supplies the
+    // extension to keep, and a bare 'download' fallback has none — passing
+    // it here stripped the user's extension (Chrome then re-added its own
+    // canonical one, e.g. .jpeg for image/jpeg).
+    name=sanitizeFilename(name, name || 'download');
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    // Revoke after 4000 ms (was 800 ms): Chrome may still be fetching the
+    // blob URL when the timeout fires, which logged
+    // "blob:… :: net::ERR_FILE_NOT_FOUND" and can kill a download on a slow
+    // phone. The pdf.js fallback already used 4000 ms.
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     toast('Download started — ' + name, 'success');
   }
   function downloadText(text, name, type){ downloadBlob(new Blob([text],{type:type||'text/plain'}), name); }
   function toast(el, msg, ok){
     if(!el) return; el.textContent = msg; el.className = 'status ' + (ok===false?'error':ok===true?'ok':'');
   }
-  window.FALPDF.ctx = { loadScript: loadScript, downloadBlob: downloadBlob, downloadText: downloadText, toast: toast, esc: esc };
+  window.FALPDF.ctx = { loadScript: loadScript, downloadBlob: downloadBlob, downloadText: downloadText, toast: toast, esc: esc, sanitizeFilename: sanitizeFilename };
+  window.FALPDF.sanitizeFilename = sanitizeFilename;
 
   /* ---------- Toasts (global, honest: only on real events) ---------- */
   function showToast(msg, kind){
@@ -88,16 +114,22 @@ window.FALPDF = window.FALPDF || {};
     }catch(e){}
   }
 
-  /* ---------- Icons v3: full 64x64 filled pictograms (assets/js/icons.js) ----------
-     Each svg is a complete pictogram: pale doc behind + saturated tile in
-     front + bold white symbol. The tile is drawn in the SVG itself, so no
-     stroke wrapper and no CSS background tile are used here. */
+  /* ---------- Icons v2 (approved 3 Dec 2026; assets/js/icons.js) ----------
+     Original flat-vector family, one per real tool: transparent 64x64
+     artwork + a pastel tile behind it. icons.js stores { bg: accent,
+     svg: inner markup, anim }. iconFor() wraps the inner markup in an
+     <svg> carrying class="fic2-svg" + data-anim so the hover animations
+     in style.css can drive the inner <g> groups. The tile background is
+     NOT drawn in the SVG: .tool-ico / .tool-pic tint --icon-bg (the
+     accent) at 12% over the surface, which reproduces the v2 pastel in
+     both themes. */
   function iconDef(t){ return (window.FALPDF_ICONS && window.FALPDF_ICONS[t.slug]) || null; }
   function iconBg(t){ var d=iconDef(t); return d ? d.bg : '#E5322D'; }
   function iconFor(t){
     var d=iconDef(t);
     var inner = d ? d.svg : '<rect x="8" y="6" width="34" height="46" rx="6" fill="#FDECEA"/><rect x="24" y="20" width="34" height="34" rx="9" fill="#E5322D"/><path d="M32 30h18M32 38h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+inner+'</svg>';
+    var anim = d && d.anim ? d.anim : '';
+    return '<svg viewBox="0 0 64 64" class="fic2-svg" data-anim="'+anim+'" aria-hidden="true" focusable="false">'+inner+'</svg>';
   }
   function docIcon(){
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>';
@@ -158,7 +190,7 @@ window.FALPDF = window.FALPDF || {};
     var bands = BANDS.map(function(b){
       var list = tools.filter(function(t){ return t.category===b.cat; });
       var cards = list.map(function(t){
-        return '<a class="tool-card" href="#/'+t.slug+'"><span class="tool-pic">'+iconFor(t)+'</span><span class="tool-name">'+esc(t.name)+'</span><span class="tool-desc">'+esc(t.desc)+'</span></a>';
+        return '<a class="tool-card" href="#/'+t.slug+'"><span class="tool-pic" style="--icon-bg:'+iconBg(t)+'">'+iconFor(t)+'</span><span class="tool-name">'+esc(t.name)+'</span><span class="tool-desc">'+esc(t.desc)+'</span></a>';
       }).join('');
       return '<section class="cat-band" style="--band:'+b.tint+';--band-dark:'+b.dark+';--accent:'+b.accent+'" id="cat-'+b.cat+'"><div class="b-wrap"><div class="cat-head"><div class="cat-head-text"><span class="cat-kicker">'+b.n+' \u00b7 '+list.length+' tools</span><h2>'+esc(b.name)+'</h2><p>'+esc(b.desc)+'</p><a class="cat-link" href="/'+CAT_PAGE[b.cat]+'">Browse all '+esc(b.name)+' tools <span aria-hidden="true">\u2192</span></a></div><div class="cat-scene">'+toolScene({category:b.cat})+'</div></div><div class="tool-grid">'+cards+'</div></div></section>';
     }).join('');
@@ -220,18 +252,31 @@ window.FALPDF = window.FALPDF || {};
     Array.prototype.forEach.call(body.querySelectorAll('input[type=file]'), function(input){
       if(input.closest('.dropzone')) return;
       var dz=document.createElement('div'); dz.className='dropzone'; dz.setAttribute('tabindex','0'); dz.setAttribute('role','button');
+      var art=document.createElement('div'); art.className='dropzone-art'; art.setAttribute('aria-hidden','true');
+      art.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>';
       var label=document.createElement('span'); label.className='dz-label';
-      label.textContent='or drop files here \u2014 your files never leave your browser';
+      label.innerHTML='or <b>drop files here</b>';
       var pick=document.createElement('button'); pick.type='button'; pick.className='btn dz-btn'; pick.textContent=selectLabel(input);
       var files=document.createElement('div'); files.className='dz-files';
-      input.parentNode.insertBefore(dz, input); dz.appendChild(pick); dz.appendChild(label); dz.appendChild(input); dz.appendChild(files);
-      var snapshot=[];
+      var count=document.createElement('div'); count.className='dz-count'; count.hidden=true;
+      input.parentNode.insertBefore(dz, input); dz.appendChild(art); dz.appendChild(pick); dz.appendChild(label); dz.appendChild(input); dz.appendChild(count); dz.appendChild(files);
+      var snapshot=[]; // {name, size, file} — the File is kept so image chips can show a real thumbnail
+      var thumbUrls=[]; // object URLs created for thumbnails, revoked on re-render
       var warn=document.createElement('div'); warn.className='dz-warn'; warn.hidden=true;
       function renderChips(){
+        thumbUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
+        thumbUrls=[];
         files.innerHTML='';
         var big=null;
         snapshot.forEach(function(f, idx){
           var chip=document.createElement('div'); chip.className='dz-chip';
+          if(f.file && f.file.type && f.file.type.indexOf('image/')===0){
+            try{
+              var url=URL.createObjectURL(f.file); thumbUrls.push(url);
+              var th=document.createElement('img'); th.className='dz-thumb'; th.src=url; th.alt='';
+              chip.appendChild(th);
+            }catch(e){ /* object URLs unavailable (e.g. headless test env) — name/size still show */ }
+          }
           var nm=document.createElement('span'); nm.className='dz-name'; nm.textContent=f.name;
           var sz=document.createElement('span'); sz.className='dz-size'; sz.textContent=fmtSize(f.size);
           chip.appendChild(nm); chip.appendChild(sz);
@@ -243,6 +288,12 @@ window.FALPDF = window.FALPDF || {};
           files.appendChild(chip);
           if(f.size && f.size > 200*1024*1024 && !big) big=f;
         });
+        // File-count badge (multi-file tools): the Select button is the
+        // "add more" control — picking again appends for tools that keep
+        // their own list (merger, jpg-to-pdf), and this count follows the
+        // dropzone snapshot (see takeFiles below).
+        count.hidden = snapshot.length < 2;
+        count.textContent = snapshot.length + ' file(s) selected';
         // Large-file warning (honest, before processing starts): no fixed site
         // limit, but a >200 MB file may be slow or fail on low-memory devices.
         if(big){
@@ -254,10 +305,17 @@ window.FALPDF = window.FALPDF || {};
       function markFile(has){
         if(workspace){ workspace.classList.toggle('has-file', !!has); workspace.classList.toggle('needs-file', !has); }
       }
-      function takeFiles(list){
+      // Add-more: for multi-file tools the snapshot APPENDS, because the
+      // tools that keep their own list (merger, jpg-to-pdf) append on every
+      // pick and clear the input afterwards. A tool that REPLACES its list
+      // (screenshot-to-pdf) leaves the input set, so the bubble-phase
+      // reconcile below resets the snapshot to the latest pick — the chips
+      // always mirror what the tool itself holds.
+      function takeFiles(list, append){
         if(!list || !list.length) return;
-        snapshot=[];
-        for(var i=0;i<list.length;i++) snapshot.push({name:list[i].name, size:list[i].size});
+        var incoming=[];
+        for(var i=0;i<list.length;i++) incoming.push({name:list[i].name, size:list[i].size, file:list[i]});
+        snapshot = (append && input.multiple) ? snapshot.concat(incoming) : incoming;
         renderChips(); markFile(true);
       }
       pick.addEventListener('click', function(e){ e.stopPropagation(); input.click(); });
@@ -266,7 +324,14 @@ window.FALPDF = window.FALPDF || {};
       // Capture-phase: runs BEFORE the tool's own change handler (some tools
       // clear input.value after reading files, so reading here is the only
       // reliable moment to snapshot the chosen files for the chips).
-      body.addEventListener('change', function(e){ if(e.target===input) takeFiles(input.files); }, true);
+      body.addEventListener('change', function(e){ if(e.target===input) takeFiles(input.files, true); }, true);
+      // Bubble-phase reconcile: runs AFTER the tool's own change handler.
+      // If the tool did not clear the input, it kept the files in the input
+      // (replace semantics) — the snapshot must be exactly the input's files.
+      body.addEventListener('change', function(e){
+        if(e.target!==input) return;
+        if(input.value){ takeFiles(input.files, false); }
+      });
       ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('dragging'); }); });
       ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('dragging'); }); });
       dz.addEventListener('drop', function(e){
@@ -275,7 +340,7 @@ window.FALPDF = window.FALPDF || {};
         try{
           var transfer=new DataTransfer();
           for(var i=0;i<dt.files.length;i++) transfer.items.add(dt.files[i]);
-          var dropped=[]; for(var j=0;j<transfer.files.length;j++) dropped.push({name:transfer.files[j].name, size:transfer.files[j].size});
+          var dropped=[]; for(var j=0;j<transfer.files.length;j++) dropped.push({name:transfer.files[j].name, size:transfer.files[j].size, file:transfer.files[j]});
           input.files=transfer.files;
           snapshot=dropped; renderChips(); markFile(true);
           input.dispatchEvent(new Event('change',{bubbles:true}));
@@ -298,38 +363,198 @@ window.FALPDF = window.FALPDF || {};
     }
   }
 
+  /* ---------- Tool-page rebuild (Dec 2026): iLovePDF-style layout ----------
+     After the tool renders and enhanceDropzones builds the dropzones, move
+     the tool's REAL option controls + primary action buttons into a
+     right-hand options panel, leaving the upload / main input / output in
+     the main column. NOTHING about behaviour changes: elements are MOVED,
+     not rebuilt, so every listener, id and disabled state travels with
+     them, and the .gated file-gate still applies (it keys off the
+     .tool-workspace class, and the panel lives inside it). Tools with no
+     file input and no textarea (calculators, timers, colour tools, ...) are
+     left completely alone — their number/date inputs are main inputs, not
+     options. Gemini settings boxes are never touched. */
+  var TW_OPTION_DENY = { 'image-cropper-x': 1, 'image-cropper-y': 1, 'image-cropper-cropw': 1, 'image-cropper-croph': 1, 'background-remover-color': 1, 'background-remover-tol': 1 };
+  function twIsOptionControl(n){
+    if(!n || n.nodeType!==1) return false;
+    if(n.tagName==='SELECT') return true;
+    if(n.tagName!=='INPUT') return false;
+    var t=(n.type||'').toLowerCase();
+    return t==='range'||t==='number'||t==='checkbox'||t==='radio'||t==='color';
+  }
+  function twIsTextLike(n){
+    if(!n || n.tagName!=='INPUT') return false;
+    var t=(n.type||'').toLowerCase();
+    return t==='text'||t==='password'||t==='url'||t==='search'||t==='date'||t==='datetime-local'||t==='time'||t==='month'||t==='week'||t==='email'||t==='tel';
+  }
+  function twContainsMainInput(n){
+    if(!n || n.nodeType!==1) return false;
+    if(n.tagName==='TEXTAREA' || n.tagName==='IMG' || n.tagName==='CANVAS' || n.tagName==='VIDEO' || n.tagName==='IFRAME') return true;
+    if(n.tagName==='INPUT'){
+      var t=(n.type||'').toLowerCase();
+      if(t==='file' || twIsTextLike(n)) return true;
+    }
+    if(!n.querySelectorAll) return false;
+    return !!(n.querySelector('input[type=file], textarea, img, canvas, video, iframe') ||
+      Array.prototype.some.call(n.querySelectorAll('input'), function(i){ return twIsTextLike(i); }));
+  }
+  function twIsActionButton(n, body){
+    if(!n || n.tagName!=='BUTTON') return false;
+    if(n.classList.contains('btn-small') || n.classList.contains('secondary')) return false;
+    if(n.closest && (n.closest('.dropzone') || n.closest('.gemini-box'))) return false;
+    if(n.id==='download-btn' || n.id==='startover-btn') return false;
+    // pdf.js actions: .btn direct children of #tool-body. ai.js / ai-features
+    // actions: .btn inside a .row (Generate, Summarise, Rewrite, ...).
+    if(n.classList.contains('btn')){
+      if(n.parentNode===body) return true;
+      var p=n.parentNode;
+      if(p && p.classList && p.classList.contains('row')) return true;
+      return false;
+    }
+    // image.js / dev.js actions: plain buttons with a -go/-generate/... id.
+    // (Background Remover's -ai/-chroma, the cropper's -apply-nums and the
+    // scanner's -start/-stop are deliberately NOT in this list.)
+    return /-(go|generate|generate5|format|minify|check|encode|decode|encode-full|run)$/.test(n.id||'');
+  }
+  function buildToolLayout(body, t){
+    if(!body) return;
+    var hasFile = !!body.querySelector('input[type=file]');
+    var hasText = !!body.querySelector('textarea');
+    // qr-code-generator is the one tool with real options (size, dark/light
+    // colours) + a primary action but no file input and no textarea — only a
+    // text input for the link. The colour-picker is deliberately NOT
+    // included: its colour/number inputs ARE the interactive tool itself.
+    if(!hasFile && !hasText && (!t || t.slug !== 'qr-code-generator')) return; // calculators, timers, colour tools: untouched
+    var options=[], actions=[], moved=[];
+    function twMoveControl(n){
+      if(!n || moved.indexOf(n)!==-1) return;
+      var lab=null;
+      if(n.parentNode && n.parentNode.tagName==='LABEL') lab=n.parentNode;
+      else if(n.id) lab=body.querySelector('label[for="'+n.id+'"]');
+      if(lab && moved.indexOf(lab)===-1){ options.push(lab); moved.push(lab); }
+      if(lab && lab===n.parentNode) return; // control travels inside its label
+      options.push(n); moved.push(n);
+    }
+    // Pass 1 — direct children: move option controls / whole option blocks.
+    var children = Array.prototype.slice.call(body.children);
+    children.forEach(function(child){
+      if(!child.classList) return;
+      if(child.classList.contains('dropzone') || child.classList.contains('gemini-box')) return;
+      if(child.querySelector && child.querySelector('.gemini-box')) return;
+      if(twIsOptionControl(child) && !TW_OPTION_DENY[child.id||'']){ twMoveControl(child); return; }
+      if(twContainsMainInput(child)) return; // file/text/media container: stays whole
+      var ctrls=[];
+      if(child.querySelectorAll){
+        Array.prototype.forEach.call(child.querySelectorAll('select, input'), function(n){
+          if(twIsOptionControl(n) && !TW_OPTION_DENY[n.id||'']) ctrls.push(n);
+        });
+      }
+      if(!ctrls.length) return;
+      var hasBtn = !!(child.querySelector && child.querySelector('button'));
+      if(!hasBtn){
+        if(moved.indexOf(child)===-1){ options.push(child); moved.push(child); }
+      } else {
+        ctrls.forEach(function(n){ twMoveControl(n); });
+      }
+    });
+    // Pass 2 — primary action buttons, in document order.
+    Array.prototype.forEach.call(body.querySelectorAll('button'), function(b){
+      if(twIsActionButton(b, body) && moved.indexOf(b)===-1){ actions.push(b); moved.push(b); }
+    });
+    if(!options.length && !actions.length) return;
+    var panel=document.createElement('aside');
+    panel.className='tw-panel';
+    panel.setAttribute('aria-label','Options');
+    if(options.length){
+      var h=document.createElement('h3'); h.className='tw-panel-title'; h.textContent='Options';
+      panel.appendChild(h);
+      var optBox=document.createElement('div'); optBox.className='tw-options';
+      options.forEach(function(n){ optBox.appendChild(n); });
+      panel.appendChild(optBox);
+    }
+    if(actions.length){
+      var actBox=document.createElement('div'); actBox.className='tw-actions';
+      actions.forEach(function(b){ b.classList.add('tw-primary'); actBox.appendChild(b); });
+      panel.appendChild(actBox);
+    }
+    // Insert right after the upload (dropzone) or, for text tools, right
+    // after the first block that held an option/action — so on mobile the
+    // panel (and its action button) sits just below the input, not after
+    // the output. On desktop the grid puts it in the right column.
+    var anchor = body.querySelector('.dropzone');
+    if(!anchor){
+      for(var i=0;i<body.children.length;i++){
+        var c=body.children[i];
+        if(moved.indexOf(c)!==-1 || (c.querySelector && (function(){ var m=false; moved.forEach(function(n){ if(c.contains(n)) m=true; }); return m; })())){ anchor=c; break; }
+      }
+    }
+    if(!anchor) anchor=body.firstElementChild;
+    if(anchor && anchor.parentNode===body) body.insertBefore(panel, anchor.nextSibling);
+    else body.appendChild(panel);
+    body.classList.add('tw-layout');
+  }
+
   /* ---------- Dedicated tool page (v2) ---------- */
   function toolPage(t){
     pushRecent(t.slug);
     document.title = t.name + ' — Free Online | FalPDF';
     var el=document.getElementById('app');
     var related=tools.filter(function(x){ return x.category===t.category && x.slug!==t.slug; }).slice(0,4);
-    var relHTML = related.length ? '<div class="related"><h2 class="section-title">Related tools</h2><div class="grid">'+related.map(card).join('')+'</div></div>' : '';
+    var relHTML = related.length ? '<div class="related"><h2 class="section-title">Continue to</h2><div class="grid">'+related.map(card).join('')+'</div></div>' : '';
     el.innerHTML='<nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> &nbsp;/&nbsp; <a href="/'+esc(CAT_PAGE[t.category]||'tools')+'">'+esc(CATS[t.category]||t.category)+'</a> &nbsp;/&nbsp; '+esc(t.name)+'</nav>'
       + '<div class="tool-hero" style="--icon-bg:'+iconBg(t)+'">'+toolIllustration(t)
       + '<div class="tool-hero-copy"><h1>'+esc(t.name)+'</h1><p>'+esc(t.desc||'')+'</p>'
-      + '<div class="meta-chips"><span class="meta-chip">'+esc(CATS[t.category]||t.category)+'</span><span class="meta-chip">Free — no signup</span><span class="meta-chip">Files stay in your browser</span></div></div>'
+      + '<div class="meta-chips"><span class="meta-chip">'+esc(CATS[t.category]||t.category)+'</span><span class="meta-chip">Free — no signup</span></div></div>'
       + '<img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div>'
       + '<div class="tool-workspace"><div id="tool-body"></div><div class="progress-bar" id="tool-progress" hidden><i></i></div><div class="status" id="tool-status" role="status"></div>'
-      + '<div class="success-box" id="success-box"><h3>Done — your file is ready</h3><p id="success-text">Your file was downloaded.</p><button class="btn" id="startover-btn" type="button">Start over</button></div>'
+      + '<div class="success-box" id="success-box"><h3>Done — your file is ready</h3><p id="success-text">Your file is ready to download.</p><div class="filename-row"><label for="download-name">File name</label><input type="text" id="download-name" class="filename-input" value="" spellcheck="false" autocomplete="off"></div><button class="btn" id="download-btn" type="button">Download</button> <button class="btn ghost" id="startover-btn" type="button">Start over</button><p class="success-privacy">Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them.</p></div>'
       + '<div class="tool-actions"><a class="btn ghost" href="#/tools">Browse all tools</a></div></div>'
       + relHTML;
     var ws = el.querySelector('.tool-workspace');
     var prog = document.getElementById('tool-progress');
     var successBox = document.getElementById('success-box');
     var successText = document.getElementById('success-text');
+    var nameInput = document.getElementById('download-name');
+    var dlBtn = document.getElementById('download-btn');
+    var pendingDownload = null; // {blob, name} — file offered, not yet downloaded
+    // Offer a file instead of downloading at once: the user sees the file
+    // name, can rename it in the box below, then clicks Download. The real
+    // download happens only on that click (see dlBtn below). Multi-file
+    // tools (splitter per-page, pdf-to-jpg) do not use this — one box cannot
+    // hold several files, so they download directly with a workspace name
+    // field instead (see pdf.js).
+    function offerDownload(blob, name){
+      pendingDownload = { blob: blob, name: name };
+      if(nameInput) nameInput.value = name;
+      if(successBox){ successText.textContent = '“'+name+'” is ready — check the file name below, then click Download.'; successBox.classList.add('show'); successBox.classList.remove('no-download'); }
+      if(prog){ prog.hidden=true; }
+    }
+    // Show the success box without a download (multi-file tools that already
+    // downloaded directly): the name row and Download button stay hidden.
+    function showDone(text){
+      pendingDownload = null;
+      if(successText) successText.textContent = text;
+      if(successBox){ successBox.classList.add('show'); successBox.classList.add('no-download'); }
+      if(prog){ prog.hidden=true; }
+    }
+    if(dlBtn) dlBtn.addEventListener('click', function(){
+      if(!pendingDownload) return;
+      var finalName = sanitizeFilename(nameInput ? nameInput.value : '', pendingDownload.name);
+      downloadBlob(pendingDownload.blob, finalName);
+      if(successText) successText.textContent = '“'+finalName+'” was downloaded to your device.';
+    });
     var ctx2 = { loadScript: loadScript, esc: esc,
-      downloadBlob: function(blob, name){
-        downloadBlob(blob, name);
-        if(prog){ prog.hidden=true; }
-        if(successBox){ successText.textContent = '“'+name+'” was downloaded to your device.'; successBox.classList.add('show'); }
-        var st=document.getElementById('tool-status'); if(st && prog){ /* keep the tool's own Done message */ }
-      },
-      downloadText: downloadText, toast: toast };
+      downloadBlob: offerDownload,
+      showDone: showDone,
+      sanitizeFilename: sanitizeFilename,
+      downloadText: function(text, name, type){ offerDownload(new Blob([text],{type:type||'text/plain'}), name); },
+      toast: toast };
     try { t.render(document.getElementById('tool-body'), ctx2); }
     catch(e){ var st=document.getElementById('tool-status'); if(st){ st.textContent='This tool failed to load: '+e.message; st.className='status error'; } }
     // noGate for tools with a working non-file path (see enhanceDropzones).
     enhanceDropzones(document.getElementById('tool-body'), { noGate: t.slug === 'document-converter' || t.slug === 'qr-code-scanner' });
+    // iLovePDF-style layout: options panel + pinned primary action.
+    buildToolLayout(document.getElementById('tool-body'), t);
     // Processing state: show the (indeterminate) progress bar while a tool
     // works, hide it on download (ctx2.downloadBlob) or when the status line
     // reports Done / a failure. The bar is honest UI feedback, not a timer.
@@ -337,7 +562,7 @@ window.FALPDF = window.FALPDF || {};
     if(ws && prog){
       ws.addEventListener('click', function(e){
         var b=e.target && e.target.closest ? e.target.closest('button') : null;
-        if(b && !b.closest('.dropzone') && b.id!=='startover-btn'){ prog.hidden=false; prog.classList.add('busy'); }
+        if(b && !b.closest('.dropzone') && b.id!=='startover-btn' && b.id!=='download-btn'){ prog.hidden=false; prog.classList.add('busy'); }
       });
       if(toolStatus && window.MutationObserver){
         var mo=new MutationObserver(function(){
@@ -348,7 +573,7 @@ window.FALPDF = window.FALPDF || {};
       }
     }
     var so=document.getElementById('startover-btn');
-    if(so) so.addEventListener('click', function(){ route(); showToast('Ready for a new file.'); });
+    if(so){ so.textContent='Back to '+t.name; so.addEventListener('click', function(){ route(); showToast('Ready for a new file.'); }); }
     if(window.scrollTo) { try{ window.scrollTo(0,0); }catch(e){} }
   }
 

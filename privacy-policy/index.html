@@ -120,21 +120,24 @@
     </div>
   </div>
 </header>
-<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>Privacy Policy</span></nav><div class="tool-hero"><div><h1>Privacy Policy</h1><p>This page explains what happens to your information when you use FalPDF. The short version: FalPDF collects no personal data, and your files never leave your device.</p></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static">
+<main class="wrap" id="app" aria-live="polite"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; <span>Privacy Policy</span></nav><div class="tool-hero"><div><h1>Privacy Policy</h1><p>This page explains what happens to your information when you use FalPDF. The short version: FalPDF collects no personal data, and your files stay on your device — except content you choose to send to Google Gemini through an AI tool (see “AI tools (Gemini)” below).</p></div><img class="side-mark" src="/assets/img/logo-mark.png" alt="FalPDF" width="40" height="40"></div><section class="section tool-static">
 <h2 class="section-title">What FalPDF collects</h2>
 <p>Nothing. FalPDF does not ask you to create an account or sign up, does not ask for your name or email address, and does not collect personal information from you.</p>
 <h2 class="section-title">Your files</h2>
-<p>Every tool on FalPDF runs entirely in your web browser. When you choose a file — for example a PDF to merge or an image to compress — that file is processed on your own device. It is never uploaded to a server, never stored online, and never shared with anyone. There is no server that receives, stores or processes your files.</p>
+<p>Every tool on FalPDF runs entirely in your web browser. When you choose a file — for example a PDF to merge or an image to compress — that file is processed on your own device. It is never uploaded to a server, never stored online, and never shared with anyone. There is no server that receives, stores or processes your files. The only exception is the optional AI (Gemini) mode in nine tools (see “AI tools (Gemini)” below): when you use it, the text, image or audio you submit is sent to Google’s Gemini API.</p>
 <h2 class="section-title">Data stored in your browser</h2>
 <p>FalPDF stores a small amount of data only in your own browser, using your browser's local storage. This data stays on your device and is never sent anywhere:</p>
 <ul class="plain-list">
 <li><strong>Theme choice</strong> — whether you picked the light or dark theme.</li>
 <li><strong>Recently used tools</strong> — a list of the tools you used most recently, so the homepage can show them to you.</li>
 <li><strong>Saved prompts</strong> — if you use the Prompt Organizer, the prompts you save are stored in your browser only.</li>
+<li><strong>Gemini AI settings</strong> — your own Gemini API key and/or proxy address, if you enter them in an AI tool, are stored only in your browser. They are never sent to FalPDF.</li>
 </ul>
 <p>You can clear all of this at any time by clearing your browser data for falpdf.com.</p>
 <h2 class="section-title">Third-party libraries and AI models</h2>
 <p>Some tools load open-source libraries (for example pdf-lib) from public content delivery networks (CDNs) when the tool is opened. Some local AI tools download a small AI model to your browser the first time you use them, so they can work offline afterwards. These downloads come from the library or model providers. FalPDF itself does not track you through them.</p>
+<h2 class="section-title">AI tools (Gemini)</h2>
+<p>Nine tools can optionally use Google’s Gemini AI: Text Summarizer, Text Rewriter, Text Translator, AI Prompt Generator, AI Response Formatter, Local AI Chat, Audio to Text, Image to Text and AI Image Description. AI mode is off by default — nothing is sent to Gemini unless you click an AI action in one of those tools. When you do, the text, image or audio you submit is sent to Google’s Gemini API (generativelanguage.googleapis.com) and processed under Google’s privacy policy. To use AI mode you need either your own free Gemini API key — get one from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> — which is stored only in your browser and never sent to FalPDF, or a FalPDF proxy address (a Cloudflare Worker) that adds the key server-side. You can remove your key at any time from the AI settings in any of those tools. If AI mode is off or fails, each tool keeps working with its built-in offline method, and nothing leaves your browser.</p>
 <h2 class="section-title">Analytics and advertising</h2>
 <p>FalPDF does not currently use Google Analytics or Google AdSense, and does not show advertisements. If that changes, this policy will be updated and the change will be stated here.</p>
 <h2 class="section-title">Children's privacy</h2>
@@ -142,8 +145,8 @@
 <h2 class="section-title">Changes to this policy</h2>
 <p>This policy may be updated from time to time. When it changes, the "Last updated" date below will change too.</p>
 <h2 class="section-title">Contact</h2>
-<p>If you have any questions about this policy, you can contact the site owner by email at <a href="mailto:stickmanc534@gmail.com">stickmanc534@gmail.com</a>.</p>
-<p class="status">Last updated: 2 December 2026.</p><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
+<p>If you have any questions about this policy, you can contact the site owner by email at <a href="mailto:falpdfmailbox@gmail.com">falpdfmailbox@gmail.com</a>.</p>
+<p class="status">Last updated: 3 December 2026.</p><p style="margin-top:18px"><a class="back" href="/">&larr; Browse all 55 free tools</a></p></section></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -226,7 +229,7 @@
     </div>
     <div class="footer-bottom">
       <span><strong style="color:#fff">falpdf.com</strong> — 55 free tools &middot; Static site hosted free on GitHub Pages</span>
-      <span>Your files never leave your browser.</span>
+      <span>Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them.</span>
       <span>&copy; 2026 RUAStudios. All rights reserved. &middot; FalPDF &mdash; A product by RUAStudios.</span>
     </div>
   </div>
@@ -239,6 +242,7 @@
 -->
 <script src="/assets/js/icons.js"></script>
 <script src="/assets/js/app.js"></script>
+<script src="/assets/js/gemini.js"></script>
 <script src="/assets/js/tools/ai.js"></script>
 <script src="/assets/js/tools/pdf.js"></script>
 <script src="/assets/js/tools/image.js"></script>

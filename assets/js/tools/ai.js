@@ -37,6 +37,23 @@
     s = String(s || '').trim();
     return s ? s.split(/\s+/).length : 0;
   }
+  var G = window.FalPDFGemini || null;
+  // Per-tool Gemini settings box HTML + wiring. The box carries the honest
+  // mode line ("AI (Gemini) ... sent to Google Gemini" vs "Offline mode -
+  // nothing leaves your browser") next to the action buttons.
+  function geminiBox(slug) { return G ? G.settingsHTML(slug) : ''; }
+  function bindGemini(slug) { if (G) G.bindSettings(slug); }
+  // True when Gemini is ready; otherwise opens AI settings, explains, and
+  // returns false so the caller keeps its offline path.
+  function geminiReady(slug, statusId, offlineHint) {
+    if (!G) { say(statusId, 'Gemini is not available on this page. ' + (offlineHint || ''), false); return false; }
+    if (!G.isConfigured()) {
+      G.needSetup(slug);
+      say(statusId, 'AI mode needs a Gemini key first - enter it in AI (Gemini) settings above. ' + (offlineHint || ''), false);
+      return false;
+    }
+    return true;
+  }
   function sentenceList(text) {
     // Split on sentence-ending punctuation followed by space/capital, keeping the punctuation.
     var parts = String(text || '').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [];
@@ -61,7 +78,9 @@
         '<select id="ai-prompt-generator-tone"><option value="professional">Professional</option><option value="friendly">Friendly</option><option value="funny">Funny</option></select> ' +
         '<label for="ai-prompt-generator-length">Output length</label>' +
         '<select id="ai-prompt-generator-length"><option value="short">Short</option><option value="medium" selected>Medium</option><option value="long">Long / detailed</option></select></div>' +
+        geminiBox('ai-prompt-generator') +
         '<div class="row"><button class="btn" id="ai-prompt-generator-generate">Generate 3 prompts</button> ' +
+        '<button class="btn" id="ai-prompt-generator-gemini">Generate with Gemini (AI)</button> ' +
         '<button class="btn secondary" id="ai-prompt-generator-copy">Copy</button> ' +
         '<button class="btn secondary" id="ai-prompt-generator-download">Download .txt</button> ' +
         '<button class="btn secondary" id="ai-prompt-generator-clear">Clear</button></div>' +
@@ -69,6 +88,7 @@
         '<textarea id="ai-prompt-generator-output" rows="14" style="width:100%" placeholder="Your 3 prompt templates will appear here."></textarea></div>' +
         '<p class="status" id="ai-prompt-generator-status" role="status"></p>';
 
+      bindGemini('ai-prompt-generator');
       var TONE = {
         professional: 'Use a professional, clear and precise tone. Avoid slang.',
         friendly: 'Use a warm, friendly and encouraging tone, as if talking to a helpful friend.',
@@ -107,6 +127,24 @@
         setVal('ai-prompt-generator-output', p1 + '\n\n' + p2 + '\n\n' + p3);
         say('ai-prompt-generator-status', 'Generated 3 prompts. Copy one, or download them all.', true);
       });
+      el('ai-prompt-generator-gemini').addEventListener('click', function () {
+        var topic = val('ai-prompt-generator-topic').trim();
+        if (!topic) { say('ai-prompt-generator-status', 'Enter a topic first.', false); el('ai-prompt-generator-topic').focus(); return; }
+        if (!geminiReady('ai-prompt-generator', 'ai-prompt-generator-status', 'The offline templates below still work.')) return;
+        var prompt = 'You are an expert prompt engineer. Write 3 ready-to-use AI prompts on this topic: ' + topic +
+          '. Task type: ' + val('ai-prompt-generator-task') + '. Tone: ' + val('ai-prompt-generator-tone') +
+          '. Length: ' + val('ai-prompt-generator-length') +
+          '. Number the prompts 1, 2, 3 and make each one self-contained. Return only the 3 prompts.';
+        var btn = el('ai-prompt-generator-gemini');
+        btn.disabled = true;
+        say('ai-prompt-generator-status', 'Asking Gemini... (AI mode - your topic is sent to Google Gemini.)');
+        G.generate({ prompt: prompt }).then(function (text) {
+          setVal('ai-prompt-generator-output', text);
+          say('ai-prompt-generator-status', 'Generated with Gemini (AI mode).', true);
+        }).catch(function (err) {
+          say('ai-prompt-generator-status', 'Gemini could not generate prompts: ' + err.message + ' The offline templates still work - click "Generate 3 prompts".', false);
+        }).finally(function () { btn.disabled = false; });
+      });
       el('ai-prompt-generator-copy').addEventListener('click', function () {
         copyText(val('ai-prompt-generator-output'), 'ai-prompt-generator-status', 'Prompts copied to clipboard.');
       });
@@ -114,7 +152,7 @@
         var t = val('ai-prompt-generator-output');
         if (!t.trim()) { say('ai-prompt-generator-status', 'Generate prompts first — there is nothing to download.', false); return; }
         ctx.downloadText(t, 'ai-prompts.txt', 'text/plain');
-        say('ai-prompt-generator-status', 'Downloaded ai-prompts.txt.', true);
+        say('ai-prompt-generator-status', 'ai-prompts.txt is ready to download — rename it below and click Download.', true);
       });
       el('ai-prompt-generator-clear').addEventListener('click', function () {
         setVal('ai-prompt-generator-topic', ''); setVal('ai-prompt-generator-output', '');
@@ -296,7 +334,7 @@
         var t = val('prompt-formatter-output');
         if (!t.trim()) { say('prompt-formatter-status', 'Format a prompt first — there is nothing to download.', false); return; }
         ctx.downloadText(t, 'formatted-prompt.txt', 'text/plain');
-        say('prompt-formatter-status', 'Downloaded formatted-prompt.txt.', true);
+        say('prompt-formatter-status', 'formatted-prompt.txt is ready to download — rename it below and click Download.', true);
       });
       el('prompt-formatter-clear').addEventListener('click', function () {
         setVal('prompt-formatter-input', ''); setVal('prompt-formatter-output', '');
@@ -373,7 +411,7 @@
         var t = val('markdown-editor-input');
         if (!t.trim()) { say('markdown-editor-status', 'Write some Markdown first.', false); return; }
         ctx.downloadText(t, 'document.md', 'text/markdown');
-        say('markdown-editor-status', 'Downloaded document.md.', true);
+        say('markdown-editor-status', 'document.md is ready to download — rename it below and click Download.', true);
       });
       el('markdown-editor-download-html').addEventListener('click', function () {
         var t = val('markdown-editor-input');
@@ -382,7 +420,7 @@
           '<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2em auto;padding:0 1em;line-height:1.6}pre{background:#f4f4f4;padding:1em;overflow:auto}code{background:#f4f4f4;padding:0 .3em}</style>\n</head>\n<body>\n' +
           mdToHtml(t) + '\n</body>\n</html>';
         ctx.downloadText(htmlDoc, 'document.html', 'text/html');
-        say('markdown-editor-status', 'Downloaded document.html.', true);
+        say('markdown-editor-status', 'document.html is ready to download — rename it below and click Download.', true);
       });
       el('markdown-editor-copy-html').addEventListener('click', function () {
         var t = val('markdown-editor-input');
@@ -408,11 +446,13 @@
     render: function (body, ctx) {
       body.innerHTML =
         '<p class="status">Extractive summary, done entirely in your browser — no model, no upload. It picks the most important sentences from your own text.</p>' +
+        geminiBox('text-summarizer') +
         '<div class="row"><label for="text-summarizer-input">Text to summarise</label>' +
         '<textarea id="text-summarizer-input" rows="9" style="width:100%" placeholder="Paste a long paragraph or article here..."></textarea></div>' +
         '<div class="row"><label for="text-summarizer-count">Summary length: <span id="text-summarizer-count-label">3</span> sentence(s)</label> ' +
         '<input id="text-summarizer-count" type="range" min="1" max="5" step="1" value="3"></div>' +
         '<div class="row"><button class="btn" id="text-summarizer-go">Summarise</button> ' +
+        '<button class="btn" id="text-summarizer-gemini">Summarise with Gemini (AI)</button> ' +
         '<button class="btn secondary" id="text-summarizer-copy">Copy summary</button> ' +
         '<button class="btn secondary" id="text-summarizer-download">Download .txt</button> ' +
         '<button class="btn secondary" id="text-summarizer-clear">Clear</button></div>' +
@@ -420,17 +460,27 @@
         '<textarea id="text-summarizer-output" rows="6" style="width:100%" readonly placeholder="Your summary will appear here."></textarea></div>' +
         '<p class="status" id="text-summarizer-status" role="status"></p>';
 
+      bindGemini('text-summarizer');
       var STOP = {};
       ('a,an,the,and,or,but,if,then,else,when,at,by,for,with,about,against,between,into,through,during,before,after,above,below,to,from,up,down,in,out,on,off,over,under,again,further,once,here,there,all,any,both,each,few,more,most,other,some,such,no,nor,not,only,own,same,so,than,too,very,can,will,just,should,now,is,am,are,was,were,be,been,being,have,has,had,having,do,does,did,doing,would,could,shall,may,might,must,i,you,he,she,it,we,they,me,him,her,us,them,my,your,his,its,our,their,this,that,these,those,who,whom,which,what,whose,how,why,as,of,per,via,also,one,two,first,second').split(',').forEach(function (w) { STOP[w] = true; });
 
       el('text-summarizer-count').addEventListener('input', function () {
         el('text-summarizer-count-label').textContent = val('text-summarizer-count');
       });
-      el('text-summarizer-go').addEventListener('click', function () {
+      function doOffline() {
         var text = val('text-summarizer-input').trim();
         if (!text) { say('text-summarizer-status', 'Paste some text first.', false); return; }
         var sents = sentenceList(text);
         if (sents.length === 0) { say('text-summarizer-status', 'Could not find any sentences in that text.', false); return; }
+        // Dedupe identical sentences first (a repeated sentence in the input
+        // used to be picked twice and shown 3× in the summary).
+        var seen = {};
+        sents = sents.filter(function (s) {
+          var k = s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+          if (seen[k]) return false;
+          seen[k] = true;
+          return true;
+        });
         var n = Math.min(parseInt(val('text-summarizer-count'), 10) || 3, sents.length);
         // Word frequencies, ignoring stopwords.
         var freq = {};
@@ -452,7 +502,26 @@
           .sort(function (a, b) { return a.i - b.i; });
         var summary = top.map(function (x) { return x.s; }).join(' ');
         setVal('text-summarizer-output', summary);
-        say('text-summarizer-status', 'Original: ' + wordCount(text) + ' words, ' + sents.length + ' sentences. Summary: ' + wordCount(summary) + ' words, ' + top.length + ' sentence(s).', true);
+        say('text-summarizer-status', 'Offline summary: original ' + wordCount(text) + ' words, ' + sents.length + ' sentences. Summary: ' + wordCount(summary) + ' words, ' + top.length + ' sentence(s).', true);
+      }
+      el('text-summarizer-go').addEventListener('click', doOffline);
+      el('text-summarizer-gemini').addEventListener('click', function () {
+        var text = val('text-summarizer-input').trim();
+        if (!text) { say('text-summarizer-status', 'Paste some text first.', false); return; }
+        if (!geminiReady('text-summarizer', 'text-summarizer-status', 'The offline summary below still works.')) return;
+        var prep = G.prepareText(text);
+        var n = Math.min(parseInt(val('text-summarizer-count'), 10) || 3, 5);
+        var prompt = 'Summarise the following text in exactly ' + n + ' sentence(s). Keep only the most important points, in the same language as the text. Do not add facts that are not in the text.\n\nText:\n' + prep.text;
+        var btn = el('text-summarizer-gemini');
+        btn.disabled = true;
+        say('text-summarizer-status', 'Asking Gemini... (AI mode - your text is sent to Google Gemini.)' + (prep.note ? ' ' + prep.note : ''));
+        G.generate({ prompt: prompt }).then(function (reply) {
+          setVal('text-summarizer-output', reply);
+          say('text-summarizer-status', 'Summary by Gemini (AI mode). Original: ' + wordCount(text) + ' words. Summary: ' + wordCount(reply) + ' words.', true);
+        }).catch(function (err) {
+          say('text-summarizer-status', 'Gemini could not summarise: ' + err.message + ' Falling back to the offline summary.', false);
+          doOffline();
+        }).finally(function () { btn.disabled = false; });
       });
       el('text-summarizer-copy').addEventListener('click', function () {
         copyText(val('text-summarizer-output'), 'text-summarizer-status', 'Summary copied.');
@@ -461,7 +530,7 @@
         var t = val('text-summarizer-output');
         if (!t.trim()) { say('text-summarizer-status', 'Summarise something first.', false); return; }
         ctx.downloadText(t, 'summary.txt', 'text/plain');
-        say('text-summarizer-status', 'Downloaded summary.txt.', true);
+        say('text-summarizer-status', 'summary.txt is ready to download — rename it below and click Download.', true);
       });
       el('text-summarizer-clear').addEventListener('click', function () {
         setVal('text-summarizer-input', ''); setVal('text-summarizer-output', '');
@@ -481,12 +550,14 @@
     render: function (body, ctx) {
       body.innerHTML =
         '<p class="status">Local rules only — not a neural model. It swaps words from a built-in dictionary, fixes tone and can reorder sentences. Results are a starting point, not a perfect paraphrase.</p>' +
+        geminiBox('text-rewriter') +
         '<div class="row"><label for="text-rewriter-input">Original text</label>' +
         '<textarea id="text-rewriter-input" rows="8" style="width:100%" placeholder="Paste the text you want to rewrite..."></textarea></div>' +
         '<div class="row"><label for="text-rewriter-mode">Style</label>' +
         '<select id="text-rewriter-mode"><option value="formal">Formal</option><option value="casual">Casual</option><option value="shorter">Shorter</option><option value="longer">Longer</option></select> ' +
         '<label><input type="checkbox" id="text-rewriter-reorder"> Reorder sentences</label></div>' +
         '<div class="row"><button class="btn" id="text-rewriter-go">Rewrite</button> ' +
+        '<button class="btn" id="text-rewriter-gemini">Rewrite with Gemini (AI)</button> ' +
         '<button class="btn secondary" id="text-rewriter-copy">Copy</button> ' +
         '<button class="btn secondary" id="text-rewriter-download">Download .txt</button> ' +
         '<button class="btn secondary" id="text-rewriter-clear">Clear</button></div>' +
@@ -494,6 +565,7 @@
         '<textarea id="text-rewriter-output" rows="8" style="width:100%" readonly placeholder="The rewritten version will appear here."></textarea></div>' +
         '<p class="status" id="text-rewriter-status" role="status"></p>';
 
+      bindGemini('text-rewriter');
       var SYN = { // generic synonym swaps (applied in every mode)
         big: 'large', small: 'tiny', fast: 'quick', happy: 'pleased', sad: 'unhappy',
         good: 'excellent', bad: 'poor', important: 'significant', help: 'assist',
@@ -525,7 +597,7 @@
         });
         return text;
       }
-      el('text-rewriter-go').addEventListener('click', function () {
+      function doOffline() {
         var text = val('text-rewriter-input').trim();
         if (!text) { say('text-rewriter-status', 'Paste some text first.', false); return; }
         var mode = val('text-rewriter-mode');
@@ -559,9 +631,36 @@
         }
         out = out.replace(/\s+([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
         setVal('text-rewriter-output', out);
-        say('text-rewriter-status', 'Rewritten in ' + mode + ' style using local word swaps' +
+        if (out === text) {
+          // Honest message instead of silently returning the input unchanged
+          // (no synonym matched): the user should know nothing changed.
+          say('text-rewriter-status', 'No words changed — the local rules found no synonyms for this text. Try different wording, or use Rewrite with Gemini (AI).', false);
+          return;
+        }
+        say('text-rewriter-status', 'Rewritten offline in ' + mode + ' style using local word swaps' +
           (el('text-rewriter-reorder').checked ? ' with sentences reordered' : '') +
           '. Original: ' + wordCount(text) + ' words. Rewritten: ' + wordCount(out) + ' words.', true);
+      }
+      el('text-rewriter-go').addEventListener('click', doOffline);
+      el('text-rewriter-gemini').addEventListener('click', function () {
+        var text = val('text-rewriter-input').trim();
+        if (!text) { say('text-rewriter-status', 'Paste some text first.', false); return; }
+        if (!geminiReady('text-rewriter', 'text-rewriter-status', 'The offline rewrite below still works.')) return;
+        var mode = val('text-rewriter-mode');
+        var prep = G.prepareText(text);
+        var prompt = 'Rewrite the following text in a ' + mode + ' style. Keep the meaning and facts the same; do not add new information. Return only the rewritten text.' +
+          (el('text-rewriter-reorder').checked ? ' Reorder the sentences so the most important point comes first.' : '') +
+          '\n\nText:\n' + prep.text;
+        var btn = el('text-rewriter-gemini');
+        btn.disabled = true;
+        say('text-rewriter-status', 'Asking Gemini... (AI mode - your text is sent to Google Gemini.)' + (prep.note ? ' ' + prep.note : ''));
+        G.generate({ prompt: prompt }).then(function (reply) {
+          setVal('text-rewriter-output', reply);
+          say('text-rewriter-status', 'Rewritten with Gemini (AI mode) in ' + mode + ' style. Original: ' + wordCount(text) + ' words. Rewritten: ' + wordCount(reply) + ' words.', true);
+        }).catch(function (err) {
+          say('text-rewriter-status', 'Gemini could not rewrite: ' + err.message + ' Falling back to the offline rewrite.', false);
+          doOffline();
+        }).finally(function () { btn.disabled = false; });
       });
       el('text-rewriter-copy').addEventListener('click', function () {
         copyText(val('text-rewriter-output'), 'text-rewriter-status', 'Rewritten text copied.');
@@ -570,7 +669,7 @@
         var t = val('text-rewriter-output');
         if (!t.trim()) { say('text-rewriter-status', 'Rewrite something first.', false); return; }
         ctx.downloadText(t, 'rewritten-text.txt', 'text/plain');
-        say('text-rewriter-status', 'Downloaded rewritten-text.txt.', true);
+        say('text-rewriter-status', 'rewritten-text.txt is ready to download — rename it below and click Download.', true);
       });
       el('text-rewriter-clear').addEventListener('click', function () {
         setVal('text-rewriter-input', ''); setVal('text-rewriter-output', '');
@@ -590,11 +689,13 @@
     render: function (body, ctx) {
       body.innerHTML =
         '<p class="status">Translates English text using the free MyMemory API (no key, no signup). Translation needs internet. If you are offline, a small built-in English-Urdu word list is offered instead — clearly labelled, and only for Urdu.</p>' +
+        geminiBox('text-translator') +
         '<div class="row"><label for="text-translator-input">English text</label>' +
         '<textarea id="text-translator-input" rows="6" style="width:100%" placeholder="e.g. Hello, thank you very much. How are you?"></textarea></div>' +
         '<div class="row"><label for="text-translator-lang">Translate to</label>' +
         '<select id="text-translator-lang"><option value="ur">Urdu</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="ar">Arabic</option><option value="en">English</option></select> ' +
         '<button class="btn" id="text-translator-go">Translate</button> ' +
+        '<button class="btn" id="text-translator-gemini">Translate with Gemini (AI)</button> ' +
         '<button class="btn secondary" id="text-translator-offline">Offline word lookup (Urdu)</button> ' +
         '<button class="btn secondary" id="text-translator-copy">Copy</button> ' +
         '<button class="btn secondary" id="text-translator-clear">Clear</button></div>' +
@@ -602,6 +703,7 @@
         '<textarea id="text-translator-output" rows="6" style="width:100%" readonly placeholder="The translation will appear here."></textarea></div>' +
         '<p class="status" id="text-translator-status" role="status"></p>';
 
+      bindGemini('text-translator');
       var LANG_NAMES = { ur: 'Urdu', es: 'Spanish', fr: 'French', de: 'German', ar: 'Arabic', en: 'English' };
       // Small built-in English -> Urdu dictionary (offline fallback, Urdu only).
       var URDU = {
@@ -635,15 +737,7 @@
           (matched.length ? 'Matched words: ' + matched.join(', ') + '. Words not in the dictionary were left in English.' : 'No words matched the small built-in dictionary.'), true);
       }
       el('text-translator-offline').addEventListener('click', offlineLookup);
-      el('text-translator-go').addEventListener('click', function () {
-        var text = val('text-translator-input').trim();
-        var lang = val('text-translator-lang');
-        if (!text) { say('text-translator-status', 'Enter some English text first.', false); return; }
-        if (lang === 'en') {
-          setVal('text-translator-output', text);
-          say('text-translator-status', 'Target language is English, so the text is unchanged.', true);
-          return;
-        }
+      function doMyMemory(text, lang) {
         say('text-translator-status', 'Translating to ' + (LANG_NAMES[lang] || lang) + ' via MyMemory...');
         var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en|' + lang;
         fetch(url).then(function (resp) {
@@ -668,6 +762,41 @@
             say('text-translator-status', 'Translation needs internet — MyMemory API unreachable', false);
           }
         });
+      }
+      function doGemini(text, lang) {
+        var prep = G.prepareText(text);
+        say('text-translator-status', 'Translating to ' + (LANG_NAMES[lang] || lang) + ' with Gemini (AI mode)...' + (prep.note ? ' ' + prep.note : ''));
+        G.generate({ prompt: 'Translate the following English text into ' + (LANG_NAMES[lang] || lang) + '. Return only the translation, no explanation.\n\nText:\n' + prep.text }).then(function (t) {
+          setVal('text-translator-output', t);
+          say('text-translator-status', 'Translated to ' + (LANG_NAMES[lang] || lang) + ' with Gemini (AI mode).', true);
+        }).catch(function (err) {
+          say('text-translator-status', 'Gemini could not translate: ' + err.message + ' Trying MyMemory instead.', false);
+          doMyMemory(text, lang);
+        });
+      }
+      el('text-translator-go').addEventListener('click', function () {
+        var text = val('text-translator-input').trim();
+        var lang = val('text-translator-lang');
+        if (!text) { say('text-translator-status', 'Enter some English text first.', false); return; }
+        if (lang === 'en') {
+          setVal('text-translator-output', text);
+          say('text-translator-status', 'Target language is English, so the text is unchanged.', true);
+          return;
+        }
+        if (G && G.isConfigured()) { doGemini(text, lang); return; }
+        doMyMemory(text, lang);
+      });
+      el('text-translator-gemini').addEventListener('click', function () {
+        var text = val('text-translator-input').trim();
+        var lang = val('text-translator-lang');
+        if (!text) { say('text-translator-status', 'Enter some English text first.', false); return; }
+        if (lang === 'en') {
+          setVal('text-translator-output', text);
+          say('text-translator-status', 'Target language is English, so the text is unchanged.', true);
+          return;
+        }
+        if (!geminiReady('text-translator', 'text-translator-status', 'The MyMemory translation below still works.')) return;
+        doGemini(text, lang);
       });
       el('text-translator-copy').addEventListener('click', function () {
         copyText(val('text-translator-output'), 'text-translator-status', 'Translation copied.');
@@ -692,10 +821,12 @@
         '<div class="row"><label for="ai-response-formatter-input">Paste AI output</label>' +
         '<textarea id="ai-response-formatter-input" rows="9" style="width:100%" placeholder="Paste messy AI output here — extra blank lines, broken bullets, ALL CAPS headings..."></textarea></div>' +
         '<div class="row"><label><input type="checkbox" id="ai-response-formatter-strip-fences"> Strip markdown code fences (```) when cleaning</label></div>' +
+        geminiBox('ai-response-formatter') +
         '<div class="row"><button class="btn" id="ai-response-formatter-blank">Remove extra blank lines</button> ' +
         '<button class="btn" id="ai-response-formatter-bullets">Fix bullet formatting</button> ' +
         '<button class="btn" id="ai-response-formatter-headings">Convert to Markdown headings</button> ' +
-        '<button class="btn" id="ai-response-formatter-all">Clean all</button></div>' +
+        '<button class="btn" id="ai-response-formatter-all">Clean all</button> ' +
+        '<button class="btn" id="ai-response-formatter-gemini">Clean with Gemini (AI)</button></div>' +
         '<div class="row"><button class="btn secondary" id="ai-response-formatter-copy">Copy</button> ' +
         '<button class="btn secondary" id="ai-response-formatter-download">Download .txt</button> ' +
         '<button class="btn secondary" id="ai-response-formatter-clear">Clear</button></div>' +
@@ -703,6 +834,7 @@
         '<textarea id="ai-response-formatter-output" rows="9" style="width:100%" readonly placeholder="The cleaned-up version will appear here."></textarea></div>' +
         '<p class="status" id="ai-response-formatter-status" role="status"></p>';
 
+      bindGemini('ai-response-formatter');
       function currentText() { return val('ai-response-formatter-input'); }
       function applyResult(text, msg) {
         setVal('ai-response-formatter-input', text);
@@ -762,6 +894,19 @@
         var t = toHeadings(fixBullets(removeBlankLines(currentText())));
         applyResult(t, 'Cleaned: blank lines removed, bullets fixed, headings converted' + (el('ai-response-formatter-strip-fences').checked ? ', code fences stripped' : '') + '.');
       });
+      el('ai-response-formatter-gemini').addEventListener('click', function () {
+        if (!guard()) return;
+        if (!geminiReady('ai-response-formatter', 'ai-response-formatter-status', 'The offline cleaning buttons above still work.')) return;
+        var prep = G.prepareText(currentText());
+        var btn = el('ai-response-formatter-gemini');
+        btn.disabled = true;
+        say('ai-response-formatter-status', 'Asking Gemini... (AI mode - your text is sent to Google Gemini.)' + (prep.note ? ' ' + prep.note : ''));
+        G.generate({ prompt: 'Clean up the following AI-generated text: remove extra blank lines, fix bullet formatting, turn ALL-CAPS lines into Markdown headings, and tidy spacing. Keep all the content and meaning. Return only the cleaned text.\n\nText:\n' + prep.text }).then(function (text) {
+          applyResult(text, 'Cleaned with Gemini (AI mode).');
+        }).catch(function (err) {
+          say('ai-response-formatter-status', 'Gemini could not clean the text: ' + err.message + ' Use the offline cleaning buttons instead.', false);
+        }).finally(function () { btn.disabled = false; });
+      });
       el('ai-response-formatter-copy').addEventListener('click', function () {
         copyText(val('ai-response-formatter-output') || currentText(), 'ai-response-formatter-status', 'Cleaned output copied.');
       });
@@ -769,7 +914,7 @@
         var t = val('ai-response-formatter-output') || currentText();
         if (!t.trim()) { say('ai-response-formatter-status', 'Nothing to download — paste and clean some text first.', false); return; }
         ctx.downloadText(t, 'cleaned-ai-output.txt', 'text/plain');
-        say('ai-response-formatter-status', 'Downloaded cleaned-ai-output.txt.', true);
+        say('ai-response-formatter-status', 'cleaned-ai-output.txt is ready to download — rename it below and click Download.', true);
       });
       el('ai-response-formatter-clear').addEventListener('click', function () {
         setVal('ai-response-formatter-input', ''); setVal('ai-response-formatter-output', '');

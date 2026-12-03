@@ -510,7 +510,7 @@
       body.querySelector('#text-case-converter-download').addEventListener('click', function () {
         if (!input.value) { ctx.toast(status, 'Nothing to download.', false); return; }
         ctx.downloadText(input.value, 'converted-text.txt', 'text/plain');
-        ctx.toast(status, 'Downloaded as converted-text.txt.', true);
+        ctx.toast(status, 'converted-text.txt is ready to download — rename it below and click Download.', true);
       });
       updateCount();
     }

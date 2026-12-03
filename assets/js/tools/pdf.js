@@ -1,5 +1,5 @@
 /* FalPDF — PDF & Text tools (12 tools)
-   All processing is client-side. Your files never leave your browser.
+   All processing is client-side. Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them.
    Libraries loaded lazily via ctx.loadScript on first use:
    - pdf-lib 1.17.1 (global PDFLib)
    - pdf.js 3.11.174 (global pdfjsLib)
@@ -61,7 +61,7 @@
     s.style.color = ok === false ? '#b91c1c' : (ok === true ? '#15803d' : '');
   }
   function privacyNote() {
-    return el('p', 'privacy-note', 'Your files never leave your browser — all processing happens on your device.');
+    return el('p', 'privacy-note', 'Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them.');
   }
   function labelEl(forId, text) {
     var l = document.createElement('label');
@@ -92,6 +92,22 @@
     if (ctx.downloadBlob) ctx.downloadBlob(blob, name);
     else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }
   }
+  // Direct anchor download (no rename offer): for multi-file tools, where one
+  // success box cannot hold several files. The name is already sanitised by
+  // the caller; the blob URL is revoked after 4000 ms (see app.js).
+  function downloadBlobDirect(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  // Clean a user-typed base name for multi-file downloads (no separators or
+  // illegal characters; falls back when empty).
+  function cleanBase(s, fallback) {
+    var v = String(s == null ? '' : s).trim().replace(/[\/\\<>:"|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim();
+    if (!v || /^\.+$/.test(v)) v = fallback;
+    return v.slice(0, 100);
+  }
+  function showDone(ctx, text) { if (ctx && ctx.showDone) ctx.showDone(text); }
   function parseRange(spec, total) {
     spec = (spec || '').trim().toLowerCase();
     if (!spec || spec === 'all') { var all = []; for (var i = 1; i <= total; i++) all.push(i); return all; }
@@ -123,8 +139,15 @@
       var status = statusEl();
       var mergeBtn = el('button', 'btn', 'Merge PDFs');
       mergeBtn.disabled = true;
+      var sortBtn = el('button', 'btn btn-small', 'Sort A–Z');
+      sortBtn.type = 'button';
+      sortBtn.hidden = true;
+      sortBtn.addEventListener('click', function () {
+        files.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        refresh();
+      });
       body.appendChild(labelEl('pdf-merger-input', 'Choose PDF files (in merge order):'));
-      body.appendChild(input); body.appendChild(list); body.appendChild(mergeBtn); body.appendChild(status);
+      body.appendChild(input); body.appendChild(list); body.appendChild(sortBtn); body.appendChild(mergeBtn); body.appendChild(status);
       function refresh() {
         list.innerHTML = '';
         files.forEach(function (f, idx) {
@@ -136,6 +159,7 @@
           row.appendChild(rm); list.appendChild(row);
         });
         mergeBtn.disabled = files.length < 2;
+        sortBtn.hidden = files.length < 2;
         if (files.length === 1) setStatus(status, 'Add at least one more PDF to merge.');
       }
       input.addEventListener('change', function () {
@@ -169,7 +193,7 @@
           });
         }).then(function (bytes) {
           downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'merged.pdf');
-          setStatus(status, 'Done — merged.pdf downloaded (' + fmtBytes(bytes.length) + ').', true);
+          setStatus(status, 'Done — merged.pdf is ready (' + fmtBytes(bytes.length) + '). Check the file name below and click Download.', true);
         }).catch(function (e) {
           setStatus(status, 'Merge failed: ' + (e && e.message ? e.message : e) + ' Check your connection — the PDF library loads from a CDN.', false);
         }).finally(function () { mergeBtn.disabled = files.length < 2; });
@@ -198,7 +222,19 @@
       body.appendChild(labelEl('pdf-splitter-range', 'Pages to split (e.g. 1-3, 1,3,5, or all):'));
       body.appendChild(range);
       var wrap = el('label', ''); wrap.appendChild(oneFile); wrap.appendChild(document.createTextNode(' Save range as one file (instead of one PDF per page)'));
-      body.appendChild(wrap); body.appendChild(btn); body.appendChild(status);
+      // Rename field (multi-file tool): the base name for the output files.
+      // One-file mode: <base>-<first>-<last>.pdf; per-page mode: <base>-<n>.pdf.
+      // Defaults reproduce the old auto names ("split-pages-…" / "page-…").
+      var nameField = document.createElement('input');
+      nameField.type = 'text'; nameField.id = 'pdf-splitter-name'; nameField.value = 'page'; nameField.spellcheck = false;
+      var nameEdited = false, splitBase = 'page';
+      nameField.addEventListener('input', function () { nameEdited = true; });
+      function refreshNameField() { if (!nameEdited) nameField.value = oneFile.checked ? 'split-pages' : 'page'; }
+      oneFile.addEventListener('change', refreshNameField);
+      body.appendChild(wrap);
+      body.appendChild(labelEl('pdf-splitter-name', 'File name (base — one file per page gets -1, -2 …):'));
+      body.appendChild(nameField);
+      body.appendChild(btn); body.appendChild(status);
       input.addEventListener('change', function () {
         file = (input.files && input.files[0]) || null;
         if (!file || !isPdf(file)) { setStatus(status, 'Please choose a PDF file.', false); btn.disabled = true; return; }
@@ -221,12 +257,18 @@
           return readAsArrayBuffer(file).then(function (buf) { return PDFLib.PDFDocument.load(buf).then(function (src) { return { src: src, PDFLib: PDFLib }; }); });
         }).then(function (o) {
           var PDFLib = o.PDFLib, src = o.src;
+          splitBase = cleanBase(nameField.value, oneFile.checked ? 'split-pages' : 'page');
           if (oneFile.checked) {
-            return src.copyPages(src, pages.map(function (p) { return p - 1; })).then(function (copied) {
-              return PDFLib.PDFDocument.create().then(function (out) {
+            var oneName = splitBase + '-' + pages[0] + '-' + pages[pages.length - 1] + '.pdf';
+            return PDFLib.PDFDocument.create().then(function (out) {
+              // FIX (P0-1): copyPages must be called on the TARGET document
+              // (out), not on src — src.copyPages(src, …) returns pages that
+              // belong to src, so out.addPage threw the foreign-document error.
+              return out.copyPages(src, pages.map(function (p) { return p - 1; })).then(function (copied) {
                 copied.forEach(function (p) { out.addPage(p); });
                 return out.save().then(function (bytes) {
-                  downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'split-pages-' + pages[0] + '-' + pages[pages.length - 1] + '.pdf');
+                  downloadBlobDirect(new Blob([bytes], { type: 'application/pdf' }), oneName);
+                  showDone(ctx, '“' + oneName + '” was downloaded to your device.');
                 });
               });
             });
@@ -235,18 +277,20 @@
           pages.forEach(function (p) {
             chain = chain.then(function () {
               return PDFLib.PDFDocument.create().then(function (out) {
-                return src.copyPages(src, [p - 1]).then(function (copied) {
+                return out.copyPages(src, [p - 1]).then(function (copied) {
                   out.addPage(copied[0]);
                   return out.save().then(function (bytes) {
-                    downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'page-' + p + '.pdf');
+                    downloadBlobDirect(new Blob([bytes], { type: 'application/pdf' }), splitBase + '-' + p + '.pdf');
                   });
                 });
               });
             });
           });
-          return chain;
+          return chain.then(function () {
+            showDone(ctx, '“' + splitBase + '-1.pdf” to “' + splitBase + '-' + pages[pages.length - 1] + '.pdf” were downloaded to your device.');
+          });
         }).then(function () {
-          setStatus(status, oneFile.checked ? 'Done — one PDF with ' + pages.length + ' page(s) downloaded.' : 'Done — ' + pages.length + ' separate PDF(s) downloaded (one per page). Your browser may ask to allow multiple downloads.', true);
+          setStatus(status, oneFile.checked ? 'Done — one PDF with ' + pages.length + ' page(s) downloaded as ' + splitBase + '-' + pages[0] + '-' + pages[pages.length - 1] + '.pdf.' : 'Done — ' + pages.length + ' separate PDF(s) downloaded (one per page) as ' + splitBase + '-1.pdf … ' + splitBase + '-' + pages[pages.length - 1] + '.pdf. Your browser may ask to allow multiple downloads.', true);
         }).catch(function (e) { setStatus(status, 'Split failed: ' + (e && e.message ? e.message : e), false); })
           .finally(function () { btn.disabled = false; });
       });
@@ -301,7 +345,7 @@
           .then(function (bytes) {
             downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'compressed.pdf');
             var after = bytes.length, pct = before ? Math.round((1 - after / before) * 100) : 0;
-            var msg = 'Done — ' + fmtBytes(before) + ' → ' + fmtBytes(after) + ' (' + (pct >= 0 ? 'saved ' + pct + '%' : 'grew by ' + Math.abs(pct) + '%') + '). compressed.pdf downloaded.';
+            var msg = 'Done — ' + fmtBytes(before) + ' → ' + fmtBytes(after) + ' (' + (pct >= 0 ? 'saved ' + pct + '%' : 'grew by ' + Math.abs(pct) + '%') + '). compressed.pdf is ready to download.';
             if (after >= before) msg += ' This PDF was already compact, so re-saving could not shrink it further.';
             setStatus(status, msg, after < before);
           }).catch(function (e) { setStatus(status, 'Compression failed: ' + (e && e.message ? e.message : e), false); })
@@ -323,8 +367,17 @@
       var btnFirst = el('button', 'btn', 'Download first page only');
       btnAll.disabled = true; btnFirst.disabled = true;
       var file = null, pdfDoc = null;
+      // Rename field (multi-file tool): the base name for the JPGs
+      // (<base>-1.jpg, <base>-2.jpg …). Default "page" reproduces the old
+      // auto names. Downloads go direct (see downloadBlobDirect) because one
+      // success box cannot hold several files.
+      var nameField = document.createElement('input');
+      nameField.type = 'text'; nameField.id = 'pdf-to-jpg-name'; nameField.value = 'page'; nameField.spellcheck = false;
       body.appendChild(labelEl('pdf-to-jpg-input', 'Choose a PDF:'));
-      body.appendChild(input); body.appendChild(info); body.appendChild(btnFirst); body.appendChild(btnAll); body.appendChild(status);
+      body.appendChild(input); body.appendChild(info);
+      body.appendChild(labelEl('pdf-to-jpg-name', 'File name (base — pages get -1, -2 …):'));
+      body.appendChild(nameField);
+      body.appendChild(btnFirst); body.appendChild(btnAll); body.appendChild(status);
       function renderPage(n) {
         return pdfDoc.getPage(n).then(function (page) {
           var viewport = page.getViewport({ scale: 2 });
@@ -353,25 +406,31 @@
         if (!pdfDoc) return;
         setStatus(status, 'Rendering page 1…');
         renderPage(1).then(function (blob) {
-          downloadBlob(ctx, blob, 'page-1.jpg');
-          setStatus(status, 'Done — page-1.jpg downloaded.', true);
+          var name = cleanBase(nameField.value, 'page') + '-1.jpg';
+          downloadBlobDirect(blob, name);
+          showDone(ctx, '“' + name + '” was downloaded to your device.');
+          setStatus(status, 'Done — ' + name + ' downloaded.', true);
         }).catch(function (e) { setStatus(status, 'Failed: ' + (e && e.message ? e.message : e), false); });
       });
       btnAll.addEventListener('click', function () {
         if (!pdfDoc) return;
         setStatus(status, 'Rendering ' + pdfDoc.numPages + ' page(s)…');
+        var base = cleanBase(nameField.value, 'page');
         var chain = Promise.resolve(); var done = 0;
         for (var n = 1; n <= pdfDoc.numPages; n++) {
           (function (pageNum) {
             chain = chain.then(function () {
               return renderPage(pageNum).then(function (blob) {
-                downloadBlob(ctx, blob, 'page-' + pageNum + '.jpg'); done++;
+                downloadBlobDirect(blob, base + '-' + pageNum + '.jpg'); done++;
                 setStatus(status, 'Rendered ' + done + ' of ' + pdfDoc.numPages + '…');
               });
             });
           })(n);
         }
-        chain.then(function () { setStatus(status, 'Done — ' + done + ' JPG(s) downloaded. Your browser may ask to allow multiple downloads.', true); })
+        chain.then(function () {
+          showDone(ctx, '“' + base + '-1.jpg” to “' + base + '-' + done + '.jpg” were downloaded to your device.');
+          setStatus(status, 'Done — ' + done + ' JPG(s) downloaded as ' + base + '-1.jpg … ' + base + '-' + done + '.jpg. Your browser may ask to allow multiple downloads.', true);
+        })
           .catch(function (e) { setStatus(status, 'Failed: ' + (e && e.message ? e.message : e), false); });
       });
     }
@@ -388,9 +447,16 @@
       var status = statusEl();
       var btn = el('button', 'btn', 'Convert to PDF');
       btn.disabled = true;
+      var sortBtn = el('button', 'btn btn-small', 'Sort A–Z');
+      sortBtn.type = 'button';
+      sortBtn.hidden = true;
+      sortBtn.addEventListener('click', function () {
+        files.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        refresh();
+      });
       var files = [];
       body.appendChild(labelEl('jpg-to-pdf-input', 'Choose JPG or PNG images (one page per image, in order):'));
-      body.appendChild(input); body.appendChild(list); body.appendChild(btn); body.appendChild(status);
+      body.appendChild(input); body.appendChild(list); body.appendChild(sortBtn); body.appendChild(btn); body.appendChild(status);
       function refresh() {
         list.innerHTML = '';
         files.forEach(function (f, idx) {
@@ -400,6 +466,7 @@
           rm.addEventListener('click', function () { files.splice(idx, 1); refresh(); });
           row.appendChild(rm); list.appendChild(row);
         });
+        sortBtn.hidden = files.length < 2;
         btn.disabled = files.length === 0;
       }
       input.addEventListener('change', function () {
@@ -434,7 +501,7 @@
           });
         }).then(function (bytes) {
           downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'images.pdf');
-          setStatus(status, 'Done — images.pdf downloaded (' + files.length + ' page(s)).', true);
+          setStatus(status, 'Done — images.pdf is ready to download (' + files.length + ' page(s)). Check the file name below and click Download.', true);
         }).catch(function (e) { setStatus(status, 'Conversion failed: ' + (e && e.message ? e.message : e) + ' Use JPG or PNG files.', false); })
           .finally(function () { btn.disabled = files.length === 0; });
       });
@@ -492,7 +559,10 @@
           return readAsArrayBuffer(file).then(function (buf) {
             return PDFLib.PDFDocument.load(buf).then(function (src) {
               return PDFLib.PDFDocument.create().then(function (out) {
-                return src.copyPages(src, pages.map(function (p) { return p.index; })).then(function (copied) {
+                // FIX (P0-2): copyPages must be called on the TARGET document
+                // (out), not on src — src.copyPages(src, …) returns pages that
+                // belong to src, so out.addPage threw the foreign-document error.
+                return out.copyPages(src, pages.map(function (p) { return p.index; })).then(function (copied) {
                   copied.forEach(function (page, i) {
                     if (pages[i].rotation) page.setRotation(PDFLib.degrees(pages[i].rotation));
                     out.addPage(page);
@@ -504,7 +574,7 @@
           });
         }).then(function (bytes) {
           downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'organized.pdf');
-          setStatus(status, 'Done — organized.pdf downloaded (' + pages.length + ' page(s)).', true);
+          setStatus(status, 'Done — organized.pdf is ready to download (' + pages.length + ' page(s)). Check the file name below and click Download.', true);
         }).catch(function (e) { setStatus(status, 'Failed: ' + (e && e.message ? e.message : e), false); })
           .finally(function () { btn.disabled = pages.length === 0; });
       });
@@ -564,7 +634,7 @@
       dlBtn.addEventListener('click', function () {
         if (!area.value) { setStatus(status, 'Nothing to download yet.', false); return; }
         ctx.downloadText(area.value, 'extracted.txt', 'text/plain');
-        setStatus(status, 'extracted.txt downloaded.', true);
+        setStatus(status, 'extracted.txt is ready to download.', true);
       });
     }
   });
@@ -622,7 +692,7 @@
           });
         }).then(function (bytes) {
           downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'numbered.pdf');
-          setStatus(status, 'Done — numbered.pdf downloaded.', true);
+          setStatus(status, 'Done — numbered.pdf is ready to download. Check the file name below and click Download.', true);
         }).catch(function (e) { setStatus(status, 'Failed: ' + (e && e.message ? e.message : e), false); })
           .finally(function () { btn.disabled = false; });
       });
@@ -686,7 +756,7 @@
           });
         }).then(function (bytes) {
           downloadBlob(ctx, new Blob([bytes], { type: 'application/pdf' }), 'watermarked.pdf');
-          setStatus(status, 'Done — watermarked.pdf downloaded.', true);
+          setStatus(status, 'Done — watermarked.pdf is ready to download. Check the file name below and click Download.', true);
         }).catch(function (e) { setStatus(status, 'Failed: ' + (e && e.message ? e.message : e), false); })
           .finally(function () { btn.disabled = false; });
       });
@@ -854,8 +924,9 @@
             if (y > 842 - margin) { doc.addPage(); y = margin; }
             doc.text(line, margin, y); y += lineH;
           });
-          doc.save('document.pdf');
-          setStatus(status, 'Done — document.pdf downloaded.', true);
+          var blob = doc.output('blob');
+          downloadBlob(ctx, blob, 'document.pdf');
+          setStatus(status, 'Done — document.pdf is ready to download. Check the file name below and click Download.', true);
         }).catch(function (e) { setStatus(status, 'Conversion failed: ' + (e && e.message ? e.message : e) + ' Check your connection — jsPDF loads from a CDN.', false); })
           .finally(function () { btn.disabled = false; });
       });

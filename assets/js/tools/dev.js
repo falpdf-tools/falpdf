@@ -29,7 +29,7 @@
   function download(ctx, statusEl, text, name, type, emptyMsg) {
     if (!text) { ctx.toast(statusEl, emptyMsg || 'Nothing to download yet.', false); return; }
     ctx.downloadText(text, name, type || 'text/plain');
-    ctx.toast(statusEl, 'Download started: ' + name, true);
+    ctx.toast(statusEl, 'File is ready to download: ' + name + ' — rename it below and click Download.', true);
   }
 
   // ---------- 1. JSON Formatter ----------
@@ -245,14 +245,16 @@
         var out = $('qr-code-generator-output');
         var canvas = out.querySelector('canvas');
         var img = out.querySelector('img');
+        function offer(blob) {
+          ctx.downloadBlob(blob, 'qr-code.png');
+          ctx.toast(st, 'QR code is ready — rename it below and click Download.', true);
+        }
+        if (canvas && canvas.toBlob) { canvas.toBlob(function (b) { b ? offer(b) : ctx.toast(st, 'Could not create the QR image.', false); }, 'image/png'); return; }
         var dataUrl = null;
         if (canvas) { try { dataUrl = canvas.toDataURL('image/png'); } catch (e) { /* fall through */ } }
         if (!dataUrl && img && img.src) dataUrl = img.src;
         if (!dataUrl) { ctx.toast(st, 'Generate a QR code first.', false); return; }
-        var a = document.createElement('a');
-        a.href = dataUrl; a.download = 'qr-code.png';
-        document.body.appendChild(a); a.click(); a.remove();
-        ctx.toast(st, 'QR code PNG download started.', true);
+        fetch(dataUrl).then(function (r) { return r.blob(); }).then(offer, function () { ctx.toast(st, 'Could not create the QR image.', false); });
       });
     }
   });

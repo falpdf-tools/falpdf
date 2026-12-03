@@ -32,6 +32,20 @@
       return window.transformers;
     });
   }
+  var G = window.FalPDFGemini || null;
+  function geminiBox(slug) { return G ? G.settingsHTML(slug) : ''; }
+  function bindGemini(slug) { if (G) G.bindSettings(slug); }
+  // True when Gemini is ready; otherwise opens AI settings, explains, and
+  // returns false so the caller keeps its offline path.
+  function geminiReady(slug, statusEl, offlineHint) {
+    if (!G) { setStatus(statusEl, 'Gemini is not available on this page. ' + (offlineHint || ''), false); return false; }
+    if (!G.isConfigured()) {
+      G.needSetup(slug);
+      setStatus(statusEl, 'AI mode needs a Gemini key first - enter it in AI (Gemini) settings above. ' + (offlineHint || ''), false);
+      return false;
+    }
+    return true;
+  }
 
   /* ------------------------------------------------------------------ */
   /* 1. Local AI Chat                                                    */
@@ -45,8 +59,10 @@
       body.innerHTML =
         '<p class="status">Warning: this downloads a small AI model (~100–500 MB depending on the model). '
         + 'It may be slow on a slow connection and needs a modern device with enough free memory. '
-        + 'Nothing is sent to a server — the model runs on your device.</p>'
-        + '<p class="row"><button class="btn" id="local-ai-chat-load">Load model</button></p>'
+        + 'Nothing is sent to a server — the model runs on your device. The optional Gemini chat (below) sends your messages to Google Gemini instead, with no download.</p>'
+        + geminiBox('local-ai-chat')
+        + '<p class="row"><button class="btn" id="local-ai-chat-load">Load model</button> '
+        + '<button class="btn secondary" id="local-ai-chat-gemini">Use Gemini chat (AI)</button></p>'
         + '<p class="status" id="local-ai-chat-status" role="status">Model not loaded yet. Click “Load model” to start the download.</p>'
         + '<div id="local-ai-chat-messages" style="max-height:300px;overflow-y:auto;border:1px solid #ddd;border-radius:8px;padding:8px;margin:10px 0;"></div>'
         + '<p class="row"><input id="local-ai-chat-input" type="text" placeholder="Type a message…" disabled style="flex:1;min-width:200px;padding:8px;">'
@@ -57,7 +73,8 @@
       var statusEl = $('local-ai-chat-status', body), modeEl = $('local-ai-chat-mode', body);
       var loadBtn = $('local-ai-chat-load', body), sendBtn = $('local-ai-chat-send', body);
       var input = $('local-ai-chat-input', body), list = $('local-ai-chat-messages', body);
-      var generator = null, fallback = false, busy = false;
+      var generator = null, fallback = false, busy = false, geminiMode = false;
+      bindGemini('local-ai-chat');
 
       function enableChat(){ input.disabled = false; sendBtn.disabled = false; input.focus(); }
 
@@ -80,6 +97,17 @@
         input.value = '';
         if(fallback){
           addMsg(list, 'ai', ruleReply(text));
+          return;
+        }
+        if(geminiMode){
+          busy = true; sendBtn.disabled = true; setStatus(statusEl, 'Gemini is thinking…');
+          G.generate({ prompt: 'You are a helpful assistant. Answer briefly and practically. If asked about FalPDF tools, explain them simply.\n\nUser: ' + text }).then(function(reply){
+            addMsg(list, 'ai', reply);
+            setStatus(statusEl, 'Answered by Gemini (AI mode).', true);
+          }).catch(function(err){
+            setStatus(statusEl, 'Gemini could not answer: ' + err.message, false);
+            addMsg(list, 'ai', 'Sorry, Gemini could not answer (' + err.message + '). You can still load the local model, or use the offline fallback — try "how do I merge PDFs?"');
+          }).finally(function(){ busy = false; sendBtn.disabled = false; input.focus(); });
           return;
         }
         if(!generator){ setStatus(statusEl, 'Model is not loaded yet.', false); return; }
@@ -121,6 +149,16 @@
         });
       });
 
+      $('local-ai-chat-gemini', body).addEventListener('click', function(){
+        if(!geminiReady('local-ai-chat', statusEl, 'You can still load the local model, or use the offline fallback.')) return;
+        geminiMode = true;
+        setStatus(statusEl, 'Gemini chat ready — your messages are sent to Google Gemini.', true);
+        modeEl.textContent = 'AI (Gemini) — no model download. Messages are sent to Google Gemini.';
+        loadBtn.textContent = 'Gemini chat active';
+        enableChat();
+        addMsg(list, 'ai', 'Hello! I am Gemini, chatting through FalPDF. Your messages are sent to Google Gemini — no model download needed. What would you like to talk about?');
+      });
+
       sendBtn.addEventListener('click', send);
       input.addEventListener('keydown', function(e){ if(e.key === 'Enter') send(); });
       $('local-ai-chat-clear', body).addEventListener('click', function(){ list.innerHTML = ''; });
@@ -138,9 +176,11 @@
     render: function(body, ctx){
       body.innerHTML =
         '<p class="status">Warning: this downloads the Whisper-tiny speech model (~150 MB). '
-        + 'It may be slow on a slow connection and needs a modern device. Your audio never leaves your browser.</p>'
+        + 'It may be slow on a slow connection and needs a modern device. Whisper mode keeps your audio in your browser — the optional Gemini mode (below) sends the audio to Google Gemini instead.</p>'
+        + geminiBox('audio-to-text')
         + '<p class="row"><input id="audio-to-text-file" type="file" accept="audio/*">'
-        + ' <button class="btn" id="audio-to-text-run">Load Whisper-tiny &amp; transcribe</button></p>'
+        + ' <button class="btn" id="audio-to-text-run">Load Whisper-tiny &amp; transcribe</button>'
+        + ' <button class="btn secondary" id="audio-to-text-gemini">Transcribe with Gemini (AI)</button></p>'
         + '<p class="status" id="audio-to-text-status" role="status">Choose an audio file first, then click the button.</p>'
         + '<p class="status" id="audio-to-text-fallback"></p>'
         + '<textarea id="audio-to-text-out" rows="8" style="width:100%;" placeholder="Transcript will appear here…" readonly></textarea>'
@@ -151,6 +191,7 @@
       var fileInput = $('audio-to-text-file', body), runBtn = $('audio-to-text-run', body);
       var out = $('audio-to-text-out', body);
       var transcriber = null, url = null;
+      bindGemini('audio-to-text');
 
       runBtn.addEventListener('click', function(){
         var file = fileInput.files && fileInput.files[0];
@@ -182,6 +223,25 @@
         }).finally(function(){ runBtn.disabled = false; });
       });
 
+      var audioGemBtn = $('audio-to-text-gemini', body);
+      audioGemBtn.addEventListener('click', function(){
+        var file = fileInput.files && fileInput.files[0];
+        if(!file){ setStatus(statusEl, 'Please choose an audio file first.', false); return; }
+        if(!geminiReady('audio-to-text', statusEl, 'The Whisper model path below still works.')) return;
+        var sizeErr = G.checkMedia(file);
+        if(sizeErr){ setStatus(statusEl, sizeErr, false); return; }
+        audioGemBtn.disabled = true;
+        setStatus(statusEl, 'Sending your audio to Gemini… (AI mode)');
+        G.fileToMedia(file).then(function(media){
+          return G.generate({ prompt: 'Transcribe the speech in this audio file. Return only the transcript, no explanation. If there is no speech, reply with exactly: (No speech was detected in this audio.)', media: media });
+        }).then(function(text){
+          out.value = text || '(No speech was detected in this audio.)';
+          setStatus(statusEl, 'Transcription by Gemini (AI mode).', true);
+        }).catch(function(err){
+          setStatus(statusEl, 'Gemini could not transcribe: ' + err.message + ' The Whisper model path is still available — use "Load Whisper-tiny & transcribe".', false);
+        }).finally(function(){ audioGemBtn.disabled = false; });
+      });
+
       $('audio-to-text-copy', body).addEventListener('click', function(){
         if(!out.value){ setStatus(statusEl, 'Nothing to copy yet.', false); return; }
         if(navigator.clipboard && navigator.clipboard.writeText){
@@ -191,7 +251,7 @@
       $('audio-to-text-dl', body).addEventListener('click', function(){
         if(!out.value){ setStatus(statusEl, 'Nothing to download yet.', false); return; }
         ctx.downloadText(out.value, 'transcript.txt', 'text/plain');
-        setStatus(statusEl, 'Transcript downloaded.', true);
+        setStatus(statusEl, 'Transcript is ready to download — rename it below and click Download.', true);
       });
     }
   });
@@ -289,7 +349,7 @@
       $('speech-to-text-dl', body).addEventListener('click', function(){
         if(!out.value){ setStatus(statusEl, 'Nothing to download yet.', false); return; }
         ctx.downloadText(out.value, 'dictation.txt', 'text/plain');
-        setStatus(statusEl, 'Text downloaded.', true);
+        setStatus(statusEl, 'Text is ready to download — rename it below and click Download.', true);
       });
       $('speech-to-text-clear', body).addEventListener('click', function(){ out.value = ''; interim.textContent = ''; });
     }
@@ -306,12 +366,15 @@
     render: function(body, ctx){
       body.innerHTML =
         '<p class="status">Runs Tesseract.js OCR in your browser — no signup, no upload. '
-        + 'The OCR engine (~a few MB plus a language data file) downloads from a CDN the first time you run it.</p>'
+        + 'The OCR engine (~a few MB plus a language data file) downloads from a CDN the first time you run it. '
+        + 'The optional Gemini mode (below) sends the image to Google Gemini instead.</p>'
+        + geminiBox('image-to-text')
         + '<p class="row"><input id="image-to-text-file" type="file" accept="image/*"> '
         + '<label for="image-to-text-lang">Language:</label> '
         + '<select id="image-to-text-lang"><option value="eng">English</option><option value="urd">Urdu</option>'
         + '<option value="spa">Spanish</option><option value="fra">French</option></select>'
-        + ' <button class="btn" id="image-to-text-run">Run OCR</button></p>'
+        + ' <button class="btn" id="image-to-text-run">Run OCR</button>'
+        + ' <button class="btn secondary" id="image-to-text-gemini">Read text with Gemini (AI)</button></p>'
         + '<p class="status" id="image-to-text-status" role="status">Choose an image first, then click “Run OCR”.</p>'
         + '<p><img id="image-to-text-preview" alt="" style="max-width:100%;max-height:240px;display:none;border:1px solid #ddd;border-radius:8px;"></p>'
         + '<textarea id="image-to-text-out" rows="8" style="width:100%;" placeholder="Extracted text will appear here…" readonly></textarea>'
@@ -322,6 +385,7 @@
       var fileInput = $('image-to-text-file', body), runBtn = $('image-to-text-run', body);
       var langSel = $('image-to-text-lang', body), out = $('image-to-text-out', body);
       var preview = $('image-to-text-preview', body);
+      bindGemini('image-to-text');
 
       fileInput.addEventListener('change', function(){
         var f = fileInput.files && fileInput.files[0];
@@ -358,6 +422,25 @@
         }).finally(function(){ runBtn.disabled = false; });
       });
 
+      var ocrGemBtn = $('image-to-text-gemini', body);
+      ocrGemBtn.addEventListener('click', function(){
+        var file = fileInput.files && fileInput.files[0];
+        if(!file){ setStatus(statusEl, 'Please choose an image first.', false); return; }
+        if(!geminiReady('image-to-text', statusEl, 'OCR (Tesseract) below still works.')) return;
+        var sizeErr = G.checkMedia(file);
+        if(sizeErr){ setStatus(statusEl, sizeErr, false); return; }
+        ocrGemBtn.disabled = true;
+        setStatus(statusEl, 'Sending your image to Gemini… (AI mode)');
+        G.fileToMedia(file).then(function(media){
+          return G.generate({ prompt: 'Read all text visible in this image. Return only the text, keeping line breaks where sensible. If there is no text, reply with exactly: (No text was found in this image.)', media: media });
+        }).then(function(text){
+          out.value = text;
+          setStatus(statusEl, 'Text read with Gemini (AI mode).', true);
+        }).catch(function(err){
+          setStatus(statusEl, 'Gemini could not read the image: ' + err.message + ' OCR (Tesseract) is still available — click "Run OCR".', false);
+        }).finally(function(){ ocrGemBtn.disabled = false; });
+      });
+
       $('image-to-text-copy', body).addEventListener('click', function(){
         if(!out.value){ setStatus(statusEl, 'Nothing to copy yet.', false); return; }
         if(navigator.clipboard && navigator.clipboard.writeText){
@@ -367,7 +450,7 @@
       $('image-to-text-dl', body).addEventListener('click', function(){
         if(!out.value){ setStatus(statusEl, 'Nothing to download yet.', false); return; }
         ctx.downloadText(out.value, 'ocr-text.txt', 'text/plain');
-        setStatus(statusEl, 'Text downloaded.', true);
+        setStatus(statusEl, 'Text is ready to download — rename it below and click Download.', true);
       });
     }
   });
@@ -384,9 +467,11 @@
       body.innerHTML =
         '<p class="status">Warning: this downloads an image-captioning model (~500 MB or more). '
         + 'It may be slow on a slow connection and needs a modern device with enough free memory. '
-        + 'Your image never leaves your browser.</p>'
+        + 'The model path keeps your image in your browser. The optional Gemini mode (below) sends the image to Google Gemini instead.</p>'
+        + geminiBox('ai-image-description')
         + '<p class="row"><input id="ai-image-description-file" type="file" accept="image/*">'
-        + ' <button class="btn" id="ai-image-description-run">Load model &amp; describe</button></p>'
+        + ' <button class="btn" id="ai-image-description-run">Load model &amp; describe</button>'
+        + ' <button class="btn secondary" id="ai-image-description-gemini">Describe with Gemini (AI)</button></p>'
         + '<p class="status" id="ai-image-description-status" role="status">Choose an image first, then click the button.</p>'
         + '<p><img id="ai-image-description-preview" alt="" style="max-width:100%;max-height:280px;display:none;border:1px solid #ddd;border-radius:8px;"></p>'
         + '<div class="output" id="ai-image-description-out" style="min-height:60px;"></div>'
@@ -396,6 +481,7 @@
       var fileInput = $('ai-image-description-file', body), runBtn = $('ai-image-description-run', body);
       var preview = $('ai-image-description-preview', body), out = $('ai-image-description-out', body);
       var captioner = null, imgUrl = null;
+      bindGemini('ai-image-description');
 
       fileInput.addEventListener('change', function(){
         var f = fileInput.files && fileInput.files[0];
@@ -480,6 +566,27 @@
           setStatus(statusEl, 'Captioning model failed: ' + err.message + ' — showing local image analysis instead.', false);
           localAnalysis(file);
         }).finally(function(){ runBtn.disabled = false; });
+      });
+
+      var descGemBtn = $('ai-image-description-gemini', body);
+      descGemBtn.addEventListener('click', function(){
+        var file = fileInput.files && fileInput.files[0];
+        if(!file){ setStatus(statusEl, 'Please choose an image first.', false); return; }
+        if(!geminiReady('ai-image-description', statusEl, 'The captioning model path below still works.')) return;
+        var sizeErr = G.checkMedia(file);
+        if(sizeErr){ setStatus(statusEl, sizeErr, false); return; }
+        descGemBtn.disabled = true;
+        setStatus(statusEl, 'Sending your image to Gemini… (AI mode)');
+        G.fileToMedia(file).then(function(media){
+          return G.generate({ prompt: 'Describe this image in 2-3 clear sentences: what it shows, the main subjects, and the setting. Do not invent details you cannot see.', media: media });
+        }).then(function(caption){
+          out.innerHTML = '<p><strong>AI caption (Gemini):</strong></p><p>' + ctx.esc(caption) + '</p>';
+          modeEl.textContent = 'AI caption from Google Gemini.';
+          setStatus(statusEl, 'Description complete (Gemini).', true);
+        }).catch(function(err){
+          setStatus(statusEl, 'Gemini could not describe the image: ' + err.message + ' — showing local image analysis instead.', false);
+          localAnalysis(file);
+        }).finally(function(){ descGemBtn.disabled = false; });
       });
     }
   });

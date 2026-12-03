@@ -1,5 +1,5 @@
 // FalPDF — Image & Design tools (10 tools). All processing is client-side
-// via Canvas. No uploads, no API keys. Your files never leave your browser.
+// via Canvas. No uploads, no API keys. Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them.
 (function () {
   'use strict';
   var FALPDF = window.FALPDF;
@@ -18,8 +18,13 @@
       if (!isImage(file)) { rej(new Error('Please choose an image file (PNG, JPG, WebP, GIF or BMP).')); return; }
       var url = URL.createObjectURL(file);
       var img = new Image();
-      img.onload = function () { URL.revokeObjectURL(url); res(img); };
-      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Could not read that image file. It may be corrupt or an unsupported format.')); };
+      // Do NOT revoke the blob URL in onload: Chrome can re-fetch the image
+      // URL after load (e.g. when it is drawn to a canvas), and the revoke
+      // logged "blob:… :: net::ERR_FILE_NOT_FOUND" in the console. The URL
+      // only aliases the user's File (already held in memory) and is freed
+      // when the page is left, so keeping it costs nothing.
+      img.onload = function () { res(img); };
+      img.onerror = function () { rej(new Error('Could not read that image file. It may be corrupt or an unsupported format.')); };
       img.src = url;
     });
   }
@@ -46,7 +51,7 @@
     el.style.height = 'auto';
   }
   function privacyLine() {
-    return '<p class="privacy">Your files never leave your browser — all processing happens on your device.</p>';
+    return '<p class="privacy">Your files stay in your browser — except AI tools, which send content to Google Gemini only when you use them.</p>';
   }
   function statusHtml(id) { return '<p class="status" id="' + id + '" role="status"></p>'; }
   // Minimal 24-bit BMP encoder (canvas.toBlob does not support BMP in browsers).
@@ -756,8 +761,8 @@
             var blob = doc.output('blob');
             ctx.downloadBlob(blob, 'screenshots.pdf');
             document.getElementById('screenshot-to-pdf-info').textContent =
-              'PDF created: ' + files.length + ' page(s), ' + fmtBytes(blob.size) + ' — downloaded as screenshots.pdf.';
-            ctx.toast(statusEl, 'PDF downloaded.', true);
+              'PDF created: ' + files.length + ' page(s), ' + fmtBytes(blob.size) + ' — ready as screenshots.pdf.';
+            ctx.toast(statusEl, 'PDF is ready — rename it below and click Download.', true);
           });
         }).catch(function (err) {
           ctx.toast(statusEl, 'Could not create the PDF: ' + (err && err.message ? err.message : 'jsPDF failed to load (you may be offline).') + ' No file was produced.', false);

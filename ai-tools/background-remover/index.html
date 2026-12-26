@@ -70,18 +70,39 @@
       <p class="upload-note"><span class="dot"></span><span id="model-note">First use downloads the high-detail model (~84 MB) once, then it is cached. Faster quality downloads ~42 MB.</span></p>
     </div>
   </div>
-  <div id="result" class="workspace-card" hidden>
-    <h2>Background <span class="accent">removed</span></h2>
-    <div class="ba-box checker"><img id="after-img" alt="Photo with background removed"></div>
-    <div class="action-bar">
-      <div class="bg-choices">
-        <span>Background:</span>
-        <button type="button" class="chip active" data-bg="transparent">Transparent</button>
-        <button type="button" class="chip" data-bg="white">White</button>
-        <button type="button" class="chip" data-bg="custom">Custom color</button>
-        <span id="bg-color-wrap" hidden><input type="color" id="bg-color" value="#E5322D" aria-label="Custom background color"></span>
+  <div id="result" class="workspace-card result-card" hidden>
+    <div class="result-layout">
+      <aside class="result-panel">
+        <h2>Your image is ready</h2>
+        <p class="result-note">Background removed on your device — your photo was never uploaded.</p>
+        <a id="download-btn" class="btn btn-download btn-big result-download" href="#" download>⬇ Download PNG</a>
+        <div class="bg-choices">
+          <span>Background:</span>
+          <button type="button" class="chip active" data-bg="transparent">Transparent</button>
+          <button type="button" class="chip" data-bg="white">White</button>
+          <button type="button" class="chip" data-bg="custom">Custom color</button>
+          <span id="bg-color-wrap" hidden><input type="color" id="bg-color" value="#E5322D" aria-label="Custom background color"></span>
+        </div>
+        <div class="result-continue">
+          <h3>Continue working with your image. It's free.</h3>
+          <ul class="continue-list"><li><a href="../../pdf-tools/png-to-pdf/"><svg class="continue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>PNG to PDF</span></a></li><li><a href="../../pdf-tools/jpg-to-pdf/"><svg class="continue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>JPG to PDF</span></a></li><li><a href="../../pdf-tools/compress-pdf/"><svg class="continue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg><span>Compress PDF</span></a></li><li><a href="../../pdf-tools/merge-pdf/"><svg class="continue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6a4 4 0 0 0 4 4h8"/><path d="M16 3v6a4 4 0 0 1-4 4"/><path d="M4 21v-6a4 4 0 0 1 4-4"/></svg><span>Merge PDF</span></a></li></ul>
+        </div>
+        <div class="result-actions">
+          <button type="button" id="convert-another" class="result-link-btn">↻ Convert another file</button>
+          <button type="button" id="adjust-settings" class="result-link-btn">⚙ Adjust settings</button>
+        </div>
+      </aside>
+      <div class="result-preview-wrap">
+        <div class="result-filebar">
+          <span class="result-filename" id="result-filename">image-no-background.png</span>
+          <button type="button" id="rename-btn" class="mini-btn" aria-label="Rename file" title="Rename file">✎</button>
+          <span class="rename-box" id="rename-box" hidden>
+            <input type="text" id="rename-input" aria-label="New file name">
+            <button type="button" id="rename-save" class="chip">Save</button>
+          </span>
+        </div>
+        <div class="ba-box checker"><img id="after-img" alt="Photo with background removed"></div>
       </div>
-      <a id="download-btn" class="btn btn-download btn-big" href="#" download>⬇ Download PNG</a>
     </div>
   </div>
   <!-- Ad slot: below-tool (empty until ads are enabled) --><div class="ad-slot" aria-hidden="true"></div>

@@ -1,4 +1,6 @@
-/* FalPDF Background Remover.
+/* FalPDF Background Remover + editor (erase/restore brushes, zoom/pan,
+   undo/redo, colour + image backgrounds, PNG/JPG export — see editor
+   section below; the removal pipeline itself is unchanged).
    Real on-device segmentation: ISNet via @imgly/background-removal +
    ONNX Runtime Web. High detail = fp16 model (~84 MB first download),
    Faster = quantized model (~42 MB). WebGPU is used when the device
@@ -319,35 +321,446 @@ async function colourFraction(blob, hex) {
   return match / (w * h) * 100;
 }
 
+/* ===================== Background Remover editor =====================
+   After the automatic removal, the cut-out lives in a full-resolution
+   working canvas (RGB + alpha at the original photo's exact size).
+   Erase paints alpha toward 0; Restore paints the original photo back
+   (alpha toward 255, RGB toward the original pixels), so parts the
+   model wrongly removed can be recovered too. Undo/redo store alpha
+   snapshots only (RGB only ever moves toward the original, so alpha
+   alone restores a state exactly), capped by total bytes. Downloads
+   are composited from the edited canvas at original resolution:
+   PNG keeps transparency when selected; JPG always gets a background
+   (white when Transparent is selected, and the button says so). */
+let ed = null;
+const HISTORY_BYTE_CAP = 96 * 1024 * 1024; /* undo+redo alpha snapshots */
+let refreshTimer = 0, refreshPending = false, downloadUrls = [];
+
+function bgColour() {
+  if (bgChoice === 'white') return '#ffffff';
+  if (bgChoice === 'black') return '#000000';
+  if (bgChoice === 'custom') return $('#bg-color').value;
+  return null; /* transparent or image */
+}
+function brushDiameterPx() {
+  return ed ? Math.max(2, ed.brushPct / 100 * Math.min(ed.W, ed.H)) : 0;
+}
+function checkerPattern(ctx) {
+  if (ed.checker) return ed.checker;
+  const c = document.createElement('canvas'); c.width = c.height = 22;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 22, 22);
+  x.fillStyle = '#E3E5EB'; x.fillRect(0, 0, 11, 11); x.fillRect(11, 11, 11, 11);
+  ed.checker = ctx.createPattern(c, 'repeat');
+  return ed.checker;
+}
+/* Background image rectangle in original-image coordinates. Base scale
+   is "cover"; ed.bgScale is a % multiplier on it, offsets are % of the
+   photo size from centre. Contain is just the scale that fits it all. */
+function bgImageRect() {
+  if (!ed || !ed.bgBmp) return null;
+  const cover = Math.max(ed.W / ed.bgBmp.width, ed.H / ed.bgBmp.height);
+  const s = cover * ed.bgScale / 100;
+  const w = ed.bgBmp.width * s, h = ed.bgBmp.height * s;
+  return { x: (ed.W - w) / 2 + ed.bgX / 100 * ed.W, y: (ed.H - h) / 2 + ed.bgY / 100 * ed.H, w, h };
+}
+/* Draw the selected background inside the image rectangle whose top-left
+   is (ox,oy) at ss screen px per image px. mode overrides bgChoice
+   (JPG export forces 'white' when Transparent is selected). */
+function drawBackground(ctx, ox, oy, ss, mode) {
+  const m = mode || bgChoice;
+  const w = ed.W * ss, h = ed.H * ss;
+  if (m === 'transparent' || (m === 'image' && !ed.bgBmp)) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ox, oy, w, h); ctx.clip();
+    ctx.translate(ox, oy);
+    ctx.fillStyle = checkerPattern(ctx);
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    return;
+  }
+  if (m === 'image') {
+    const r = bgImageRect();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ox, oy, w, h); ctx.clip();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(ox, oy, w, h);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(ed.bgBmp, ox + r.x * ss, oy + r.y * ss, r.w * ss, r.h * ss);
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = m === 'white' ? '#ffffff' : m === 'black' ? '#000000' : $('#bg-color').value;
+  ctx.fillRect(ox, oy, w, h);
+}
+
+function clampPan() {
+  if (!ed || !ed.geom) return;
+  const { boxW, boxH, ss } = ed.geom;
+  const maxX = Math.max(0, (ed.W * ss - boxW) / 2 + boxW * 0.35);
+  const maxY = Math.max(0, (ed.H * ss - boxH) / 2 + boxH * 0.35);
+  ed.panX = Math.min(maxX, Math.max(-maxX, ed.panX));
+  ed.panY = Math.min(maxY, Math.max(-maxY, ed.panY));
+}
+
+function renderEditor() {
+  if (!ed) return;
+  const viewport = $('#editor-viewport'), canvas = $('#editor-canvas');
+  const toolbar = document.querySelector('.editor-toolbar');
+  const availW = Math.max(200, (toolbar ? toolbar.clientWidth : viewport.parentElement.clientWidth));
+  const maxH = window.innerWidth <= 820 ? 420 : 560;
+  const fit = Math.min(availW / ed.W, maxH / ed.H);
+  const boxW = Math.max(160, Math.round(ed.W * fit)), boxH = Math.max(120, Math.round(ed.H * fit));
+  if (viewport.style.width !== boxW + 'px') viewport.style.width = boxW + 'px';
+  if (viewport.style.height !== boxH + 'px') viewport.style.height = boxH + 'px';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(boxW * dpr) || canvas.height !== Math.round(boxH * dpr)) {
+    canvas.width = Math.round(boxW * dpr); canvas.height = Math.round(boxH * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ss = (boxW / ed.W) * ed.zoom;
+  ed.geom = { boxW, boxH, ss, ox: 0, oy: 0 };
+  clampPan();
+  const drawW = ed.W * ss, drawH = ed.H * ss;
+  const ox = (boxW - drawW) / 2 + ed.panX, oy = (boxH - drawH) / 2 + ed.panY;
+  ed.geom.ox = ox; ed.geom.oy = oy;
+  ctx.fillStyle = '#EAECF0'; ctx.fillRect(0, 0, boxW, boxH);
+  drawBackground(ctx, ox, oy, ss);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(ed.workCanvas, ox, oy, drawW, drawH);
+  const line = $('#editor-compare-line');
+  const showCompare = ed.compare > 0;
+  if (showCompare) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, boxW * ed.compare / 100, boxH); ctx.clip();
+    ctx.drawImage(ed.origCanvas, ox, oy, drawW, drawH);
+    ctx.restore();
+    line.style.left = ed.compare + '%';
+  }
+  line.hidden = !showCompare;
+  $('#editor-before-pill').hidden = !showCompare;
+  $('#editor-after-pill').hidden = !showCompare;
+  $('#zoom-label').textContent = Math.round(ed.zoom * 100) + '%';
+  const cursor = $('#brush-cursor');
+  if (!cursor.hidden) {
+    const d = brushDiameterPx() * ss;
+    cursor.style.width = d + 'px'; cursor.style.height = d + 'px';
+  }
+}
+
+function updateEditorButtons() {
+  const has = !!ed;
+  $('#undo-btn').disabled = !has || !ed.undoStack.length;
+  $('#redo-btn').disabled = !has || !ed.redoStack.length;
+  $('#reset-edits-btn').disabled = !has || !ed.edited;
+  document.querySelectorAll('[data-tool]').forEach((b) => {
+    const active = has && ed.tool === b.dataset.tool;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const viewport = $('#editor-viewport');
+  if (viewport) viewport.classList.toggle('tool-pan', has && ed.tool === 'pan');
+  const brushVal = $('#brush-size-val');
+  if (brushVal) brushVal.textContent = has ? Math.round(brushDiameterPx()) + ' px' : '';
+}
+
+function currentAlpha() {
+  const d = ed.workData.data, a = new Uint8ClampedArray(ed.W * ed.H);
+  for (let i = 3, p = 0; i < d.length; i += 4, p++) a[p] = d[i];
+  return a;
+}
+function trimHistory() {
+  const bytes = () => ed.undoStack.concat(ed.redoStack)
+    .reduce((n, a) => n + a.byteLength, 0);
+  while (bytes() > HISTORY_BYTE_CAP && ed.undoStack.length > 1) ed.undoStack.shift();
+  while (bytes() > HISTORY_BYTE_CAP && ed.redoStack.length > 1) ed.redoStack.shift();
+}
+function pushHistory() {
+  if (!ed) return;
+  ed.undoStack.push(currentAlpha());
+  ed.redoStack = [];
+  trimHistory();
+  updateEditorButtons();
+}
+function applyAlpha(alpha) {
+  const d = ed.workData.data;
+  for (let i = 3, p = 0; i < d.length; i += 4, p++) d[i] = alpha[p];
+  ed.workCtx.putImageData(ed.workData, 0, 0);
+  ed.edited = true;
+  renderEditor(); updateEditorButtons(); scheduleRefresh();
+}
+function editorUndo() {
+  if (!ed || !ed.undoStack.length) return;
+  ed.redoStack.push(currentAlpha());
+  applyAlpha(ed.undoStack.pop());
+}
+function editorRedo() {
+  if (!ed || !ed.redoStack.length) return;
+  ed.undoStack.push(currentAlpha());
+  applyAlpha(ed.redoStack.pop());
+}
+function editorResetEdits() {
+  if (!ed) return;
+  pushHistory();
+  ed.workData = ed.autoCtx.getImageData(0, 0, ed.W, ed.H);
+  ed.workCtx.putImageData(ed.workData, 0, 0);
+  ed.edited = false;
+  renderEditor(); updateEditorButtons(); scheduleRefresh();
+}
+
+/* One soft-edged brush stamp in image coordinates. */
+function brushStamp(cx, cy, mode) {
+  const r = brushDiameterPx() / 2;
+  const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(ed.W - 1, Math.ceil(cx + r));
+  const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(ed.H - 1, Math.ceil(cy + r));
+  if (x1 < x0 || y1 < y0) return;
+  const d = ed.workData.data, o = ed.origData.data;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dist = Math.hypot(x - cx, y - cy);
+      if (dist > r) continue;
+      const t = dist / r;
+      let s = 1;
+      if (t > 0.7) { const u = (t - 0.7) / 0.3; s = 1 - u * u * (3 - 2 * u); }
+      const i = (y * ed.W + x) * 4;
+      if (mode === 'erase') {
+        d[i + 3] = Math.round(d[i + 3] * (1 - s));
+      } else { /* restore original photo */
+        d[i] = Math.round(d[i] + (o[i] - d[i]) * s);
+        d[i + 1] = Math.round(d[i + 1] + (o[i + 1] - d[i + 1]) * s);
+        d[i + 2] = Math.round(d[i + 2] + (o[i + 2] - d[i + 2]) * s);
+        d[i + 3] = Math.round(d[i + 3] + (255 - d[i + 3]) * s);
+      }
+    }
+  }
+  ed.workCtx.putImageData(ed.workData, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  ed.edited = true;
+}
+function brushStrokeTo(x, y, mode, last) {
+  const step = Math.max(1, brushDiameterPx() / 6);
+  const dist = Math.hypot(x - last.x, y - last.y);
+  const n = Math.max(1, Math.ceil(dist / step));
+  for (let k = 1; k <= n; k++) {
+    brushStamp(last.x + (x - last.x) * k / n, last.y + (y - last.y) * k / n, mode);
+  }
+  return { x, y };
+}
+
+async function initEditor() {
+  const origBmp = await createImageBitmap(sourceFile);
+  const resultBmp = await createImageBitmap(resultBlob);
+  const W = origBmp.width, H = origBmp.height;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const origCanvas = mk(), autoCanvas = mk(), workCanvas = mk();
+  origCanvas.getContext('2d').drawImage(origBmp, 0, 0);
+  /* The pipeline returns the original size; drawing into W×H also guards
+     the exact-original-resolution promise if a fallback ever differed. */
+  autoCanvas.getContext('2d').drawImage(resultBmp, 0, 0, W, H);
+  const autoCtx = autoCanvas.getContext('2d', { willReadFrequently: true });
+  const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+  workCtx.drawImage(autoCanvas, 0, 0);
+  const keepBg = ed ? { bgBmp: ed.bgBmp, bgName: ed.bgName, bgScale: ed.bgScale, bgX: ed.bgX, bgY: ed.bgY } : null;
+  ed = {
+    W, H, origCanvas, autoCanvas, workCanvas, autoCtx, workCtx,
+    origData: origCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H),
+    workData: workCtx.getImageData(0, 0, W, H),
+    tool: 'erase', brushPct: Number($('#brush-size').value) || 12,
+    zoom: 1, panX: 0, panY: 0, compare: 0, edited: false,
+    undoStack: [], redoStack: [], geom: null, checker: null, spacePan: false,
+    bgBmp: keepBg ? keepBg.bgBmp : null, bgName: keepBg ? keepBg.bgName : '',
+    bgScale: keepBg ? keepBg.bgScale : 100, bgX: keepBg ? keepBg.bgX : 0, bgY: keepBg ? keepBg.bgY : 0
+  };
+  $('#compare-slider').value = 0;
+  $('#result-resolution').textContent =
+    'Original resolution: ' + W + ' × ' + H + ' px — downloads keep this exact size.';
+  syncBgControls();
+  renderEditor();
+  updateEditorButtons();
+}
+
+function resetEditorForNewFile() {
+  ed = null;
+  refreshToken++; /* invalidate any in-flight download export */
+  clearTimeout(refreshTimer);
+  bgChoice = 'transparent';
+  document.querySelectorAll('[data-bg]').forEach((x) => x.classList.toggle('active', x.dataset.bg === 'transparent'));
+  $('#bg-color-wrap').hidden = true;
+  $('#bg-image-controls').hidden = true;
+  $('#bg-image-name').textContent = '';
+  $('#compare-slider').value = 0;
+  $('#zoom-label').textContent = '100%';
+  $('#result-resolution').textContent = 'Original resolution';
+  updateEditorButtons();
+}
+
+function syncBgControls() {
+  if (!ed) return;
+  const scale = $('#bg-image-scale');
+  scale.min = 5;
+  scale.value = Math.round(ed.bgScale);
+  $('#bg-image-x').value = Math.round(ed.bgX);
+  $('#bg-image-y').value = Math.round(ed.bgY);
+  $('#bg-image-scale-val').textContent = Math.round(ed.bgScale) + '%';
+  $('#bg-image-x-val').textContent = Math.round(ed.bgX);
+  $('#bg-image-y-val').textContent = Math.round(ed.bgY);
+  $('#bg-image-name').textContent = ed.bgName || '';
+}
+
+function setBackground(choice) {
+  if (choice === 'image' && !(ed && ed.bgBmp)) {
+    $('#bg-image-input').click(); /* switch only once an image is loaded */
+    return false;
+  }
+  bgChoice = choice;
+  document.querySelectorAll('[data-bg]').forEach((x) => x.classList.toggle('active', x.dataset.bg === choice));
+  $('#bg-color-wrap').hidden = choice !== 'custom';
+  $('#bg-image-controls').hidden = choice !== 'image';
+  renderEditor();
+  refreshDownload();
+  return true;
+}
+
+async function exportBlob(format) {
+  const canvas = document.createElement('canvas');
+  canvas.width = ed.W; canvas.height = ed.H;
+  const ctx = canvas.getContext('2d');
+  if (format === 'jpg') {
+    drawBackground(ctx, 0, 0, 1, bgChoice === 'transparent' ? 'white' : bgChoice);
+  } else if (bgChoice !== 'transparent') {
+    drawBackground(ctx, 0, 0, 1);
+  }
+  ctx.drawImage(ed.workCanvas, 0, 0);
+  return new Promise((r) => canvas.toBlob(r, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.92));
+}
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshPending = true;
+  refreshTimer = setTimeout(() => refreshDownload(), 300);
+}
+
+function setZoomAt(zoom, sx, sy) {
+  if (!ed || !ed.geom) return;
+  const z = Math.min(10, Math.max(1, zoom));
+  const { boxW, boxH, ss, ox, oy } = ed.geom;
+  const ix = (sx - ox) / ss, iy = (sy - oy) / ss;
+  const ss2 = (boxW / ed.W) * z;
+  ed.zoom = z;
+  ed.panX = (sx - ix * ss2) - (boxW - ed.W * ss2) / 2;
+  ed.panY = (sy - iy * ss2) - (boxH - ed.H * ss2) / 2;
+  if (z === 1) { ed.panX = 0; ed.panY = 0; }
+  renderEditor();
+}
+function resetView() {
+  if (!ed) return;
+  ed.zoom = 1; ed.panX = 0; ed.panY = 0;
+  renderEditor();
+}
+function setTool(tool) {
+  if (!ed) return;
+  ed.tool = tool;
+  $('#brush-cursor').hidden = tool === 'pan';
+  updateEditorButtons();
+}
+
+/* Small public API over the same functions the UI uses (also handy for
+   automated checks). Coordinates are fractions of the photo size. */
+window.__falBgEditor = {
+  getState: () => ed ? {
+    width: ed.W, height: ed.H, tool: ed.tool, brushPct: ed.brushPct,
+    brushPx: Math.round(brushDiameterPx()), zoom: ed.zoom,
+    panX: Math.round(ed.panX), panY: Math.round(ed.panY),
+    compare: ed.compare, background: bgChoice, edited: ed.edited,
+    undoDepth: ed.undoStack.length, redoDepth: ed.redoStack.length,
+    hasBgImage: !!ed.bgBmp, bgScale: ed.bgScale, bgX: ed.bgX, bgY: ed.bgY
+  } : null,
+  alphaAt: (fx, fy) => {
+    if (!ed) return null;
+    const x = Math.min(ed.W - 1, Math.max(0, Math.round(fx * ed.W)));
+    const y = Math.min(ed.H - 1, Math.max(0, Math.round(fy * ed.H)));
+    return ed.workData.data[(y * ed.W + x) * 4 + 3];
+  },
+  brushAt: async (fx, fy, mode) => {
+    if (!ed) return false;
+    pushHistory();
+    brushStamp(fx * ed.W, fy * ed.H, mode || ed.tool);
+    renderEditor(); updateEditorButtons();
+    await refreshDownload();
+    return true;
+  },
+  setTool, setBackground, resetView,
+  setBrush: (pct) => { if (ed) { ed.brushPct = pct; $('#brush-size').value = pct; updateEditorButtons(); renderEditor(); } },
+  setZoom: (z) => { if (ed && ed.geom) setZoomAt(z, ed.geom.boxW / 2, ed.geom.boxH / 2); },
+  panBy: (dx, dy) => { if (ed) { ed.panX += dx; ed.panY += dy; renderEditor(); } },
+  setCompare: (v) => { if (ed) { ed.compare = v; $('#compare-slider').value = v; renderEditor(); } },
+  setBgTransform: (scale, x, y) => {
+    if (!ed) return;
+    ed.bgScale = scale; ed.bgX = x; ed.bgY = y;
+    syncBgControls(); renderEditor(); scheduleRefresh();
+  },
+  undo: editorUndo, redo: editorRedo, resetEdits: editorResetEdits,
+  exportBlob: (format) => ed ? exportBlob(format || 'png') : null
+};
+
 async function refreshDownload() {
   if (!resultBlob) return;
   const token = ++refreshToken;
-  const bg = bgChoice === 'transparent' ? 'transparent' : bgChoice === 'white' ? '#ffffff' : $('#bg-color').value;
-  let out = await composite(resultBlob, bg);
-  if (token !== refreshToken) return; /* a newer mode click superseded us */
-  if (bg !== 'transparent' && resultStats && resultStats.opaque > 5) {
-    const frac = await colourFraction(out, bg).catch(() => 0);
+  if (!ed) {
+    /* Editor not initialised (should not happen after a result): keep the
+       plain composite download rather than failing. */
+    const bg = bgChoice === 'transparent' ? 'transparent' : bgColour() || 'transparent';
+    const out = await composite(resultBlob, bg);
+    if (token !== refreshToken) return;
+    if (!outputName) outputName = sourceFile.name.replace(/\.[^.]+$/, '') + '-no-background.png';
+    const a = $('#download-btn');
+    a.href = URL.createObjectURL(out);
+    a.download = outputName;
+    a.textContent = '⬇ Download PNG (' + fmtSize(out.size) + ')';
+    $('#after-img').src = URL.createObjectURL(out);
+    return;
+  }
+  let png = await exportBlob('png');
+  if (token !== refreshToken) return; /* a newer change superseded us */
+  const colour = bgColour();
+  if (colour && !ed.edited && resultStats && resultStats.opaque > 5) {
+    const frac = await colourFraction(png, colour).catch(() => 0);
     if (token !== refreshToken) return;
     if (frac > 99.5) {
       /* Solid-colour composite: fall back to the transparent cut-out and
-         say so, instead of showing/downloading a blank rectangle. */
+         say so, instead of showing/downloading a blank rectangle. (Skipped
+         once the user has edited — erasing everything on purpose is theirs.) */
       bgChoice = 'transparent';
       document.querySelectorAll('[data-bg]').forEach((x) => x.classList.toggle('active', x.dataset.bg === 'transparent'));
       $('#bg-color-wrap').hidden = true;
-      out = resultBlob;
+      $('#bg-image-controls').hidden = true;
+      png = await exportBlob('png');
+      if (token !== refreshToken) return;
       showError('That background colour could not be applied on this device, so the transparent version is shown instead. Your cut-out itself is fine.');
     }
   }
+  const jpg = await exportBlob('jpg');
+  if (token !== refreshToken) return;
   if (!outputName) outputName = sourceFile.name.replace(/\.[^.]+$/, '') + '-no-background.png';
-  const a = $('#download-btn');
-  a.href = URL.createObjectURL(out);
-  a.download = outputName;
+  const jpgName = outputName.replace(/\.png$/i, '.jpg');
+  const pngLabel = bgChoice === 'transparent' ? 'Download PNG (transparent)'
+    : bgChoice === 'image' ? 'Download PNG (with background image)'
+    : 'Download PNG (with background)';
+  const jpgLabel = bgChoice === 'transparent' ? 'Download JPG (white background)'
+    : 'Download JPG (with background)';
+  const a = $('#download-btn'), aj = $('#download-jpg-btn');
+  const urls = [URL.createObjectURL(png), URL.createObjectURL(jpg), URL.createObjectURL(png)];
+  a.href = urls[0]; a.download = outputName;
+  a.textContent = '⬇ ' + pngLabel + ' (' + fmtSize(png.size) + ')';
+  aj.href = urls[1]; aj.download = jpgName;
+  aj.textContent = '⬇ ' + jpgLabel + ' (' + fmtSize(jpg.size) + ')';
   const fn = $('#result-filename');
   if (fn) fn.textContent = outputName;
-  a.textContent = '⬇ Download PNG (' + fmtSize(out.size) + ')';
-  const after = $('#after-img');
-  after.src = URL.createObjectURL(out);
-  after.parentElement.className = 'ba-box' + (bgChoice === 'transparent' ? ' checker' : '');
+  $('#after-img').src = urls[2];
+  downloadUrls.forEach((u) => URL.revokeObjectURL(u));
+  downloadUrls = urls;
+  renderEditor();
+  updateEditorButtons();
+  refreshPending = false;
 }
 
 /* One model pass. opts: {margin, letterbox, model, label, base, span}
@@ -508,6 +921,7 @@ async function run() {
     resultBlob = best.blob; resultStats = best.stats;
     setProgress(1, 'Done');
     $('#result').hidden = false;
+    await initEditor();
     await refreshDownload();
     $('#progress-wrap').hidden = true;
     requestAnimationFrame(() => $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -540,6 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!/\.(jpe?g|png|webp)$/i.test(file.name)) { showError('Please choose a JPG, PNG or WebP image.'); return false; }
     if (file.size > 50 * 1048576) { showError('That image is larger than 50 MB. Please use a smaller one.'); return false; }
     sourceFile = file; resultBlob = null; resultStats = null; outputName = null;
+    resetEditorForNewFile();
     $('#tool-error').hidden = true;
     $('#result').hidden = true;
     $('#before-img').src = URL.createObjectURL(file);
@@ -596,6 +1011,7 @@ document.addEventListener('DOMContentLoaded', () => {
       outputName = name;
       $('#result-filename').textContent = name;
       $('#download-btn').download = name;
+      $('#download-jpg-btn').download = name.replace(/\.png$/i, '.jpg');
     };
     $('#rename-save').addEventListener('click', saveRename);
     $('#rename-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveRename(); });
@@ -604,6 +1020,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (anotherBtn) {
     anotherBtn.addEventListener('click', () => {
       sourceFile = null; resultBlob = null; resultStats = null; outputName = null;
+      resetEditorForNewFile();
       $('#result').hidden = true;
       $('#before-wrap').hidden = true;
       $('#file-label').textContent = 'or drop image here / paste (Ctrl+V)';
@@ -665,15 +1082,207 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  $('#process-btn').addEventListener('click', run);
-  document.querySelectorAll('[data-bg]').forEach((b) => {
-    b.addEventListener('click', () => {
-      bgChoice = b.dataset.bg;
-      document.querySelectorAll('[data-bg]').forEach((x) => x.classList.toggle('active', x === b));
-      $('#bg-color-wrap').hidden = bgChoice !== 'custom';
-      refreshDownload();
+  ['#download-btn', '#download-jpg-btn'].forEach((sel) => {
+    $(sel).addEventListener('click', async (e) => {
+      if (!refreshPending) return;
+      e.preventDefault(); /* regenerate first so the file includes the last edit */
+      clearTimeout(refreshTimer);
+      try { await refreshDownload(); } catch (err) { /* fall through to existing file */ }
+      refreshPending = false;
+      $(sel).click();
     });
   });
-  $('#bg-color').addEventListener('input', refreshDownload);
+  $('#process-btn').addEventListener('click', run);
+  document.querySelectorAll('[data-bg]').forEach((b) => {
+    b.addEventListener('click', () => setBackground(b.dataset.bg));
+  });
+  $('#bg-color').addEventListener('input', () => { renderEditor(); scheduleRefresh(); });
+
+  /* ---- editor controls ---- */
+  document.querySelectorAll('[data-tool]').forEach((b) => {
+    b.addEventListener('click', () => setTool(b.dataset.tool));
+  });
+  $('#brush-size').addEventListener('input', (e) => {
+    if (!ed) return;
+    ed.brushPct = Number(e.target.value);
+    updateEditorButtons(); renderEditor();
+  });
+  $('#undo-btn').addEventListener('click', editorUndo);
+  $('#redo-btn').addEventListener('click', editorRedo);
+  $('#reset-edits-btn').addEventListener('click', editorResetEdits);
+  $('#zoom-in-btn').addEventListener('click', () => {
+    if (ed && ed.geom) setZoomAt(ed.zoom * 1.3, ed.geom.boxW / 2, ed.geom.boxH / 2);
+  });
+  $('#zoom-out-btn').addEventListener('click', () => {
+    if (ed && ed.geom) setZoomAt(ed.zoom / 1.3, ed.geom.boxW / 2, ed.geom.boxH / 2);
+  });
+  $('#zoom-reset-btn').addEventListener('click', resetView);
+  $('#compare-slider').addEventListener('input', (e) => {
+    if (!ed) return;
+    ed.compare = Number(e.target.value);
+    renderEditor();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!ed || $('#result').hidden) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) editorRedo(); else editorUndo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault(); editorRedo();
+    } else if (e.key === ' ' && tag !== 'BUTTON') {
+      ed.spacePan = true; e.preventDefault();
+    }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (ed && e.key === ' ') ed.spacePan = false;
+  });
+  let resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(renderEditor);
+  });
+
+  /* Background image upload + positioning. */
+  $('#bg-image-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file || !ed) return;
+    if (!/\.(jpe?g|png|webp)$/i.test(file.name)) { showError('Please choose a JPG, PNG or WebP background image.'); return; }
+    if (file.size > 50 * 1048576) { showError('That background image is larger than 50 MB. Please use a smaller one.'); return; }
+    try {
+      ed.bgBmp = await createImageBitmap(file);
+      ed.bgName = file.name;
+      ed.bgScale = 100; ed.bgX = 0; ed.bgY = 0; /* cover, centred */
+      $('#tool-error').hidden = true;
+      syncBgControls();
+      setBackground('image');
+    } catch (err) {
+      showError('That background image could not be read: ' + (err.message || err));
+    }
+  });
+  const bgSlider = (id, key, valId, suffix) => {
+    $(id).addEventListener('input', (e) => {
+      if (!ed) return;
+      ed[key] = Number(e.target.value);
+      $(valId).textContent = Math.round(ed[key]) + suffix;
+      renderEditor(); scheduleRefresh();
+    });
+  };
+  bgSlider('#bg-image-scale', 'bgScale', '#bg-image-scale-val', '%');
+  bgSlider('#bg-image-x', 'bgX', '#bg-image-x-val', '');
+  bgSlider('#bg-image-y', 'bgY', '#bg-image-y-val', '');
+  $('#bg-cover-btn').addEventListener('click', () => {
+    if (!ed) return;
+    ed.bgScale = 100; ed.bgX = 0; ed.bgY = 0;
+    syncBgControls(); renderEditor(); scheduleRefresh();
+  });
+  $('#bg-contain-btn').addEventListener('click', () => {
+    if (!ed || !ed.bgBmp) return;
+    const cover = Math.max(ed.W / ed.bgBmp.width, ed.H / ed.bgBmp.height);
+    const contain = Math.min(ed.W / ed.bgBmp.width, ed.H / ed.bgBmp.height);
+    ed.bgScale = Math.max(5, contain / cover * 100); ed.bgX = 0; ed.bgY = 0;
+    syncBgControls(); renderEditor(); scheduleRefresh();
+  });
+
+  /* Editor viewport: brush strokes, pan drag, wheel zoom, pinch zoom. */
+  {
+    const viewport = $('#editor-viewport');
+    const cursor = $('#brush-cursor');
+    const pointers = new Map();
+    let stroke = null, panDrag = null, pinch = null;
+    const screenPos = (e) => {
+      const r = viewport.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const imagePos = (s) => ({
+      x: (s.x - ed.geom.ox) / ed.geom.ss,
+      y: (s.y - ed.geom.oy) / ed.geom.ss
+    });
+    const showCursor = (s) => {
+      if (!ed || ed.tool === 'pan') { cursor.hidden = true; return; }
+      const d = brushDiameterPx() * ed.geom.ss;
+      cursor.style.width = d + 'px'; cursor.style.height = d + 'px';
+      cursor.style.left = s.x + 'px'; cursor.style.top = s.y + 'px';
+      cursor.hidden = false;
+    };
+    viewport.addEventListener('pointerdown', (e) => {
+      if (!ed || !ed.geom) return;
+      e.preventDefault();
+      viewport.setPointerCapture(e.pointerId);
+      const s = screenPos(e);
+      pointers.set(e.pointerId, s);
+      if (pointers.size === 2) {
+        if (stroke) { stroke = null; scheduleRefresh(); }
+        panDrag = null;
+        const [a, b] = [...pointers.values()];
+        pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, zoom: ed.zoom };
+        cursor.hidden = true;
+        return;
+      }
+      showCursor(s);
+      if (ed.tool === 'pan' || e.button === 1 || ed.spacePan) {
+        panDrag = { start: s, panX: ed.panX, panY: ed.panY };
+        viewport.classList.add('panning');
+      } else if (e.button === 0 || e.pointerType === 'touch' || e.pointerType === 'pen') {
+        pushHistory();
+        const p = imagePos(s);
+        brushStamp(p.x, p.y, ed.tool);
+        stroke = { mode: ed.tool, last: p };
+        renderEditor(); updateEditorButtons();
+      }
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (!ed || !ed.geom) return;
+      const s = screenPos(e);
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, s);
+      if (pinch && pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (pinch.dist > 0) setZoomAt(pinch.zoom * dist / pinch.dist, mid.x, mid.y);
+        ed.panX += mid.x - pinch.mid.x;
+        ed.panY += mid.y - pinch.mid.y;
+        pinch.mid = mid;
+        renderEditor();
+        return;
+      }
+      showCursor(s);
+      if (panDrag) {
+        ed.panX = panDrag.panX + (s.x - panDrag.start.x);
+        ed.panY = panDrag.panY + (s.y - panDrag.start.y);
+        renderEditor();
+      } else if (stroke) {
+        stroke.last = brushStrokeTo(imagePos(s).x, imagePos(s).y, stroke.mode, stroke.last);
+        renderEditor();
+      }
+    });
+    const endPointer = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (stroke && pointers.size === 0) {
+        stroke = null;
+        updateEditorButtons();
+        scheduleRefresh(); /* downloads now include the stroke */
+      }
+      if (panDrag && pointers.size === 0) {
+        panDrag = null;
+        viewport.classList.remove('panning');
+      }
+      if (e.pointerType !== 'mouse') cursor.hidden = true;
+    };
+    viewport.addEventListener('pointerup', endPointer);
+    viewport.addEventListener('pointercancel', endPointer);
+    viewport.addEventListener('pointerleave', () => { if (!pointers.size) cursor.hidden = true; });
+    viewport.addEventListener('wheel', (e) => {
+      if (!ed || !ed.geom) return;
+      e.preventDefault();
+      const s = screenPos(e);
+      setZoomAt(ed.zoom * Math.exp(-e.deltaY * 0.0015), s.x, s.y);
+      showCursor(s);
+    }, { passive: false });
+    viewport.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
   window.__falToolReady = true;
 });

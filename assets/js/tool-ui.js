@@ -61,18 +61,19 @@
     await Promise.all(neededVendors().map(function (p) { return loadScript(BASE + p); }));
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'assets/vendor/pdf.worker.min.js';
   }
-  function preloadVendors() { loadVendors().catch(function () {}); }
+  function preloadVendors() {
+    /* Intent preload only (hover/focus/touch/drag). Never spend a visitor's
+       data on libraries they may not use: skip on save-data / 2g entirely —
+       the upload itself still loads what it needs. */
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+    loadVendors().catch(function () {});
+  }
   /* Result preview needs PDF.js even on tools that convert without it;
      load it lazily after the download is ready. */
   async function ensurePdfJs() {
     if (!window.pdfjsLib) await loadScript(BASE + 'assets/vendor/pdf.min.js');
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'assets/vendor/pdf.worker.min.js';
-  }
-  /* Warm the vendor libraries once the page is idle so upload -> convert
-     does not wait on script downloads. Page stays interactive first. */
-  function idlePreload() {
-    if (window.requestIdleCallback) requestIdleCallback(preloadVendors, { timeout: 1500 });
-    else setTimeout(preloadVendors, 900);
   }
   /* Run async jobs with a small concurrency limit, preserving order. */
   async function mapLimit(items, limit, fn) {
@@ -155,6 +156,24 @@
     var ext = '.' + (file.name.split('.').pop() || '').toLowerCase();
     return CFG.accept.split(',').map(function (s) { return s.trim(); }).indexOf(ext) !== -1;
   }
+  /* A .pdf extension is not proof: validate that the file actually opens
+     with the same engine this tool will use, before calling it "ready".
+     A renamed text file or a truncated download is rejected here with a
+     clear message instead of failing at process time. */
+  async function validatePdf(bytes) {
+    var head = '';
+    for (var i = 0; i < Math.min(1024, bytes.length); i++) head += String.fromCharCode(bytes[i]);
+    if (head.indexOf('%PDF-') === -1) throw new Error('not a pdf');
+    await loadVendors();
+    if (CFG.mode === 'pdf-to-images' || CFG.mode === 'compress') {
+      var doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+      if (!doc.numPages) throw new Error('no pages');
+      if (doc.destroy) await doc.destroy();
+    } else {
+      var parsed = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+      if (!parsed.getPageCount()) throw new Error('no pages');
+    }
+  }
   async function addFiles(list) {
     clearError();
     var incoming = Array.prototype.slice.call(list);
@@ -162,8 +181,16 @@
       var f = incoming[i];
       if (!acceptOk(f)) { showError('"' + f.name + '" is not a supported file type for this tool (' + CFG.accept + ').'); continue; }
       if (f.size > 200 * 1048576) { showError('"' + f.name + '" is larger than 200 MB. Please use a smaller file.'); continue; }
+      var bytes = new Uint8Array(await f.arrayBuffer());
+      if (/\.pdf$/i.test(f.name)) {
+        try { await validatePdf(bytes); }
+        catch (e) {
+          showError('"' + f.name + '" could not be opened. It may be damaged, incomplete, or password-protected — please try another PDF.');
+          continue;
+        }
+      }
       if (!CFG.multi) files = [];
-      files.push({ file: f, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+      files.push({ file: f, name: f.name, bytes: bytes });
       if (!CFG.multi) break;
     }
     result = null; renderResult(); renderFileList();
@@ -214,7 +241,7 @@
       });
     });
     $('#process-btn').disabled = !files.length || processing;
-    $('#workspace').hidden = !files.length;
+    $('#workspace').hidden = !files.length && $('#tool-error').hidden;
     var st = $('#workspace-status');
     if (st) st.textContent = files.length ? files.length + ' file(s) ready' + (CFG.multi ? ' — add more above if needed' : '') : '';
   }
@@ -583,6 +610,7 @@
 
   function resetTool() {
     files = []; extraFile = null; result = null;
+    clearError();
     pageState = { count: 0, order: [], selected: {} };
     renderResult(); renderFileList();
     var shell = $('#tool-shell');
@@ -694,12 +722,13 @@
   /* ---------- wire up ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     renderSettings();
-    idlePreload();
     var zone = $('#drop-zone'), input = $('#file-input');
     $('#process-btn').dataset.label = $('#process-btn').textContent;
-    ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
+    ['pointerenter', 'focus', 'touchstart', 'pointerdown'].forEach(function (ev) {
       zone.addEventListener(ev, preloadVendors, { passive: true });
     });
+    /* Dragging a file over the page is upload intent too. */
+    document.addEventListener('dragenter', preloadVendors, { passive: true });
     zone.addEventListener('click', function () { input.click(); });
     zone.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }

@@ -11,6 +11,32 @@
   var result = null;        // {items:[{name, blob}], note}
   var processing = false, rerunQueued = false, autoTimer = null, scrolledOnce = false;
 
+  /* Header shadow once scrolled (CSS scroll-timeline covers Chrome too). */
+  var headerEl = $('.site-header');
+  if (headerEl) {
+    var onScroll = function () { headerEl.classList.toggle('scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* Scroll reveal for below-fold sections (visible by default without JS). */
+  if ('IntersectionObserver' in window &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var revealEls = Array.prototype.slice.call(
+      document.querySelectorAll('.section-head,.tool-card,.faq,.feature-card,.wide-card'))
+      .filter(function (el) { return el.getBoundingClientRect().top > window.innerHeight * .92; });
+    revealEls.forEach(function (el, i) {
+      el.classList.add('reveal-init');
+      el.style.transitionDelay = (Math.min(i % 4, 3) * 70) + 'ms';
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { var t = en.target; t.classList.add('in'); io.unobserve(t); setTimeout(function () { t.classList.remove('reveal-init', 'in'); t.style.transitionDelay = ''; }, 950); }
+      });
+    }, { threshold: .12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  }
+
   /* Lazy vendor loading: pages ship no heavy libraries; each tool loads
      only what it needs, starting on upload intent (hover/focus/touch). */
   var vendorPromises = {};
@@ -36,6 +62,32 @@
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'assets/vendor/pdf.worker.min.js';
   }
   function preloadVendors() { loadVendors().catch(function () {}); }
+  /* Result preview needs PDF.js even on tools that convert without it;
+     load it lazily after the download is ready. */
+  async function ensurePdfJs() {
+    if (!window.pdfjsLib) await loadScript(BASE + 'assets/vendor/pdf.min.js');
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'assets/vendor/pdf.worker.min.js';
+  }
+  /* Warm the vendor libraries once the page is idle so upload -> convert
+     does not wait on script downloads. Page stays interactive first. */
+  function idlePreload() {
+    if (window.requestIdleCallback) requestIdleCallback(preloadVendors, { timeout: 1500 });
+    else setTimeout(preloadVendors, 900);
+  }
+  /* Run async jobs with a small concurrency limit, preserving order. */
+  async function mapLimit(items, limit, fn) {
+    var out = new Array(items.length), next = 0;
+    async function worker() {
+      while (next < items.length) {
+        var i = next++;
+        out[i] = await fn(items[i], i);
+      }
+    }
+    var workers = [];
+    for (var k = 0; k < Math.min(limit, items.length); k++) workers.push(worker());
+    await Promise.all(workers);
+    return out;
+  }
 
   function fmtSize(n) {
     if (n < 1024) return n + ' B';
@@ -138,7 +190,7 @@
   function scheduleAuto(immediate) {
     if (!canAuto()) return;
     clearTimeout(autoTimer);
-    autoTimer = setTimeout(function () { process(); }, immediate ? 60 : 500);
+    autoTimer = setTimeout(function () { process(); }, immediate ? 30 : 350);
   }
   function renderFileList() {
     var wrap = $('#file-list');
@@ -173,24 +225,29 @@
     var doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
     pageState.count = doc.numPages;
     pageState.order = []; pageState.selected = {};
-    for (var n = 1; n <= doc.numPages; n++) pageState.order.push(n);
-    for (var i = 1; i <= doc.numPages; i++) {
-      var page = await doc.getPage(i);
-      var vp = page.getViewport({ scale: 0.32 });
-      var canvas = document.createElement('canvas');
-      canvas.width = vp.width; canvas.height = vp.height;
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    var cards = [];
+    for (var n = 1; n <= doc.numPages; n++) {
+      pageState.order.push(n);
       var card = document.createElement('div');
-      card.className = 'page-card'; card.dataset.page = i;
-      card.innerHTML = '<span class="page-num">Page ' + i + '</span>';
-      card.appendChild(canvas);
+      card.className = 'page-card'; card.dataset.page = n;
+      card.innerHTML = '<span class="page-num">Page ' + n + '</span>';
       if (CFG.mode === 'organize') {
         card.draggable = true;
         card.innerHTML += '<span class="page-actions"><button type="button" class="mini-btn" data-dir="-1">←</button><button type="button" class="mini-btn" data-dir="1">→</button></span>';
       }
       grid.appendChild(card);
       bindPageCard(card);
+      cards.push(card);
     }
+    await mapLimit(cards, 4, async function (card) {
+      var page = await doc.getPage(+card.dataset.page);
+      var vp = page.getViewport({ scale: 0.28 });
+      var canvas = document.createElement('canvas');
+      canvas.width = vp.width; canvas.height = vp.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      var actions = card.querySelector('.page-actions');
+      if (actions) card.insertBefore(canvas, actions); else card.appendChild(canvas);
+    });
     updatePageHint();
   }
   function updatePageHint() {
@@ -265,30 +322,42 @@
     var ext = f.name.split('.').pop().toLowerCase();
     if (ext === 'jpg' || ext === 'jpeg') return { bytes: f.bytes, kind: 'jpg' };
     if (ext === 'png') return { bytes: f.bytes, kind: 'png' };
-    // WEBP (or other) -> PNG via Canvas so PDF-lib can embed it
+    // WEBP (or other) -> JPEG/PNG via Canvas so PDF-lib can embed it.
+    // JPEG encodes far faster and smaller than PNG for photos; keep PNG
+    // only when the image actually has transparency.
     var bmp = await createImageBitmap(new Blob([f.bytes]));
     var canvas = document.createElement('canvas');
     canvas.width = bmp.width; canvas.height = bmp.height;
-    canvas.getContext('2d').drawImage(bmp, 0, 0);
-    var blob = await new Promise(function (r) { canvas.toBlob(r, 'image/png'); });
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bmp, 0, 0);
+    var probe = ctx.getImageData(0, 0, Math.min(64, bmp.width), Math.min(64, bmp.height)).data;
+    var hasAlpha = false;
+    for (var i = 3; i < probe.length; i += 4) if (probe[i] < 250) { hasAlpha = true; break; }
+    if (!hasAlpha) {
+      var jpg = await canvasBlob(canvas, 'image/jpeg', 0.92);
+      return { bytes: new Uint8Array(await jpg.arrayBuffer()), kind: 'jpg' };
+    }
+    var blob = await canvasBlob(canvas, 'image/png');
     return { bytes: new Uint8Array(await blob.arrayBuffer()), kind: 'png' };
   }
   async function renderPdfPages(bytes, scale, onProgress, maxPages) {
     var doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
-    var canvases = [];
     var total = maxPages ? Math.min(maxPages, doc.numPages) : doc.numPages;
-    for (var i = 1; i <= total; i++) {
-      var page = await doc.getPage(i);
+    var done = 0;
+    var pageNums = [];
+    for (var i = 1; i <= total; i++) pageNums.push(i);
+    return mapLimit(pageNums, 3, async function (n) {
+      var page = await doc.getPage(n);
       var vp = page.getViewport({ scale: scale });
       var canvas = document.createElement('canvas');
       canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
       var ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      canvases.push(canvas);
-      if (onProgress) onProgress(i / total, 'Rendering page ' + i + ' of ' + total);
-    }
-    return canvases;
+      done++;
+      if (onProgress) onProgress(done / total, 'Rendering page ' + done + ' of ' + total);
+      return canvas;
+    });
   }
   function canvasBlob(canvas, type, quality) {
     return new Promise(function (resolve, reject) {
@@ -320,8 +389,13 @@
       var items = [], note = '';
       switch (CFG.mode) {
         case 'images-to-pdf': {
-          var imgs = [];
-          for (var i = 0; i < files.length; i++) { imgs.push(await imageKindAndBytes(files[i])); prog((i + 1) / files.length * 0.6, 'Preparing image ' + (i + 1) + ' of ' + files.length); }
+          var preparedCount = 0;
+          var imgs = await mapLimit(files, 3, async function (f) {
+            var im = await imageKindAndBytes(f);
+            preparedCount++;
+            prog(preparedCount / files.length * 0.6, 'Preparing image ' + preparedCount + ' of ' + files.length);
+            return im;
+          });
           var out = await E.imagesToPdf(imgs, { pageSize: s.pageSize, margin: s.margin, orientation: s.orientation, onProgress: function (p, l) { prog(0.6 + p * 0.4, l); } });
           items = [pdfItem(name + '.pdf', out)];
           note = files.length + ' image(s) → ' + files.length + '-page PDF (' + fmtSize(out.length) + ').';
@@ -330,12 +404,13 @@
         case 'pdf-to-images': {
           var scale = Number(s.scale || 2), fmt = CFG.format;
           var canvases = await renderPdfPages(files[0].bytes, scale, function (p, l) { prog(p * 0.8, l); });
-          var imgs2 = [];
-          for (var j = 0; j < canvases.length; j++) {
-            var blob = await canvasBlob(canvases[j], 'image/' + fmt, fmt === 'png' ? undefined : Number(s.quality || 0.9));
-            imgs2.push({ name: name + '-page-' + (j + 1) + '.' + (fmt === 'jpeg' ? 'jpg' : fmt), blob: blob });
-            prog(0.8 + (j + 1) / canvases.length * 0.2, 'Converting page ' + (j + 1) + ' of ' + canvases.length);
-          }
+          var encoded = 0;
+          var imgs2 = await mapLimit(canvases, 3, async function (canvas, j) {
+            var blob = await canvasBlob(canvas, 'image/' + fmt, fmt === 'png' ? undefined : Number(s.quality || 0.9));
+            encoded++;
+            prog(0.8 + encoded / canvases.length * 0.2, 'Converting page ' + encoded + ' of ' + canvases.length);
+            return { name: name + '-page-' + (j + 1) + '.' + (fmt === 'jpeg' ? 'jpg' : fmt), blob: blob };
+          });
           items = imgs2.length === 1 ? imgs2 : [await zipItems(imgs2, name + '-images.zip')];
           note = canvases.length + ' page(s) converted to ' + fmt.toUpperCase() + (imgs2.length > 1 ? ', packed in one ZIP.' : '.');
           result = { items: items, note: note, previewBlob: imgs2[0].blob };
@@ -371,11 +446,10 @@
             var presets = { low: [110 / 72, 0.6], recommended: [150 / 72, 0.75], high: [200 / 72, 0.85] };
             var pr = presets[s.level] || presets.recommended;
             var pages = await renderPdfPages(orig, pr[0], function (p, l) { prog(p * 0.7, l); });
-            var jpgImgs = [];
-            for (var k = 0; k < pages.length; k++) {
-              var jb = await canvasBlob(pages[k], 'image/jpeg', pr[1]);
-              jpgImgs.push({ bytes: new Uint8Array(await jb.arrayBuffer()), kind: 'jpg' });
-            }
+            var jpgImgs = await mapLimit(pages, 3, async function (canvas) {
+              var jb = await canvasBlob(canvas, 'image/jpeg', pr[1]);
+              return { bytes: new Uint8Array(await jb.arrayBuffer()), kind: 'jpg' };
+            });
             out = await rebuildScaled(jpgImgs, pages, pr[0]);
             if (out.length >= orig.length) {
               items = [pdfItem(name + '-compressed.pdf', orig)];
@@ -441,15 +515,26 @@
       }
       prog(1, 'Done');
       result = { items: items, note: note };
-      // preview first page if result is a PDF
-      if (items[0].name.endsWith('.pdf')) {
-        try {
-          var bytes = new Uint8Array(await items[0].blob.arrayBuffer());
-          var cvs = await renderPdfPages(bytes, 0.9, null, 1);
-          result.previewBlob = await canvasBlob(cvs[0], 'image/png');
-        } catch (e) { /* preview optional */ }
-      }
       renderResult(); hideProgress();
+      // Preview renders after the download is already available, so it
+      // never delays the result.
+      if (items[0].name.endsWith('.pdf')) {
+        (async function () {
+          try {
+            await ensurePdfJs();
+            var bytes = new Uint8Array(await items[0].blob.arrayBuffer());
+            var cvs = await renderPdfPages(bytes, 0.75, null, 1);
+            var preview = await canvasBlob(cvs[0], 'image/jpeg', 0.85);
+            if (result && result.items === items) {
+              result.previewBlob = preview;
+              var img = document.querySelector('.result-preview-img');
+              if (img) { img.src = URL.createObjectURL(preview); img.hidden = false; }
+              var ph = document.querySelector('.result-preview-placeholder');
+              if (ph) ph.hidden = true;
+            }
+          } catch (e) { /* preview optional */ }
+        })();
+      }
     } catch (e) {
       showError(e.message || 'Something went wrong while processing. Please try another file.');
     } finally {
@@ -471,23 +556,145 @@
     return doc.save();
   }
 
+  var RELATED_ICONS = {
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+    merge: '<path d="M8 3v6a4 4 0 0 0 4 4h8"/><path d="M16 3v6a4 4 0 0 1-4 4"/><path d="M4 21v-6a4 4 0 0 1 4-4"/>',
+    split: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 19M8.5 16L20 5"/>',
+    compress: '<path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/>',
+    organize: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+    extract: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+    rotate: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
+    hash: '<path d="M9 3L7 21M17 3l-2 18M4 8h17M3 16h17"/>',
+    stamp: '<path d="M12 3a3 3 0 0 1 3 3c0 3-1 4-1 6h-4c0-2-1-3-1-6a3 3 0 0 1 3-3z"/><path d="M5 16h14v3H5zM3 21h18"/>',
+    type: '<path d="M5 5h14M12 5v14M9 19h6"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+  };
+  function relatedIcon(name) {
+    return '<svg class="continue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (RELATED_ICONS[name] || RELATED_ICONS.image) + '</svg>';
+  }
+
+  function setSettingsCollapsed(collapsed) {
+    var ws = $('#workspace');
+    if (ws) ws.classList.toggle('settings-collapsed', !!collapsed);
+  }
+
+  function resetTool() {
+    files = []; extraFile = null; result = null;
+    pageState = { count: 0, order: [], selected: {} };
+    renderResult(); renderFileList();
+    var shell = $('#tool-shell');
+    if (shell) shell.classList.remove('has-files');
+    scrolledOnce = false;
+    var gridWrap = $('#page-grid-wrap');
+    if (gridWrap) gridWrap.hidden = true;
+    var extraLabel = $('#extra-label');
+    if (extraLabel) extraLabel.textContent = 'Click to choose the image to add (JPG, PNG or WebP)';
+    clearError(); hideProgress();
+    var btn = $('#process-btn');
+    btn.disabled = true; btn.textContent = btn.dataset.label || CFG.title;
+    var zone = $('#drop-zone');
+    if (zone) {
+      zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      zone.focus({ preventScroll: true });
+    }
+  }
+
+  /* Result state, reference style: left panel with the big download,
+     continue-working links and convert-another; right side a large
+     preview with the output filename and a working rename. Settings
+     collapse away but stay one click from returning. */
   function renderResult() {
     var wrap = $('#result');
     var bar = $('#action-downloads');
-    if (!result) { wrap.hidden = true; wrap.innerHTML = ''; if (bar) bar.innerHTML = ''; return; }
+    if (!result) {
+      wrap.hidden = true; wrap.innerHTML = '';
+      if (bar) bar.innerHTML = '';
+      setSettingsCollapsed(false);
+      return;
+    }
     wrap.hidden = false;
-    var html = '<h3>Your file is ready</h3><p class="result-note">' + esc(result.note) + '</p>';
-    if (result.previewBlob) html += '<img class="result-preview" alt="Output preview" src="' + URL.createObjectURL(result.previewBlob) + '">';
-    var links = result.items.map(function (it, i) {
-      return '<a class="btn btn-download" data-dl="' + i + '" href="' + URL.createObjectURL(it.blob) + '" download="' + esc(it.name) + '">⬇ Download ' + esc(it.name) + ' (' + fmtSize(it.blob.size) + ')</a>';
+    setSettingsCollapsed(true);
+    var first = result.items[0];
+    var isPdf = /\.pdf$/i.test(first.name);
+    var continueTitle = isPdf || CFG.mode !== 'pdf-to-images'
+      ? 'Continue working with your PDF. It\'s free.'
+      : 'Continue working with your images. It\'s free.';
+    var related = (CFG.related || []).map(function (r) {
+      return '<li><a href="' + esc(r.href) + '">' + relatedIcon(r.icon) + '<span>' + esc(r.title) + '</span></a></li>';
     }).join('');
-    wrap.innerHTML = html + links;
-    if (bar) bar.innerHTML = links;
+    var extraLinks = result.items.slice(1).map(function (it, i) {
+      return '<a class="result-extra-link" data-dl="' + (i + 1) + '" href="' + URL.createObjectURL(it.blob) +
+        '" download="' + esc(it.name) + '">⬇ ' + esc(it.name) + ' (' + fmtSize(it.blob.size) + ')</a>';
+    }).join('');
+    wrap.innerHTML =
+      '<div class="result-layout">' +
+        '<aside class="result-panel">' +
+          '<h3>' + esc(CFG.resultTitle || 'Your file is ready') + '</h3>' +
+          '<p class="result-note">' + esc(result.note) + '</p>' +
+          '<a class="btn btn-download btn-big result-download" data-dl="0" href="' + URL.createObjectURL(first.blob) +
+            '" download="' + esc(first.name) + '">⬇ Download (' + fmtSize(first.blob.size) + ')</a>' +
+          extraLinks +
+          '<p class="result-privacy">Your file was processed on your device and never uploaded. ' +
+            'Download it now — nothing is stored on a server.</p>' +
+          '<div class="result-continue"><h4>' + continueTitle + '</h4>' +
+            '<ul class="continue-list">' + related + '</ul></div>' +
+          '<div class="result-actions">' +
+            '<button type="button" class="result-link-btn" id="convert-another">↻ Convert another file</button>' +
+            '<button type="button" class="result-link-btn" id="adjust-settings">⚙ Adjust settings</button>' +
+          '</div>' +
+        '</aside>' +
+        '<div class="result-preview-wrap">' +
+          '<div class="result-filebar">' +
+            '<span class="result-filename" id="result-filename">' + esc(first.name) + '</span>' +
+            '<button type="button" class="mini-btn" id="rename-btn" aria-label="Rename file" title="Rename file">✎</button>' +
+            '<span class="rename-box" id="rename-box" hidden>' +
+              '<input type="text" id="rename-input" aria-label="New file name">' +
+              '<button type="button" class="chip" id="rename-save">Save</button>' +
+            '</span>' +
+          '</div>' +
+          (result.previewBlob
+            ? '<img class="result-preview result-preview-img" alt="Output preview" src="' + URL.createObjectURL(result.previewBlob) + '">'
+            : '<img class="result-preview result-preview-img" alt="Output preview" hidden>' +
+              '<div class="result-preview-placeholder">' + (isPdf ? 'PDF' : '✓') + '</div>') +
+        '</div>' +
+      '</div>';
+    if (bar) bar.innerHTML = '';
+    /* rename: pencil -> inline input -> download filename updates */
+    var renameBtn = $('#rename-btn'), renameBox = $('#rename-box'), renameInput = $('#rename-input');
+    renameBtn.addEventListener('click', function () {
+      renameBox.hidden = false;
+      renameInput.value = result.items[0].name;
+      renameInput.focus(); renameInput.select();
+    });
+    function saveRename() {
+      var name = renameInput.value.trim().replace(/[\\/:*?"<>|]/g, '-');
+      if (!name) { renameBox.hidden = true; return; }
+      var ext = (result.items[0].name.match(/\.[^.]+$/) || [''])[0];
+      if (ext && !new RegExp('\\' + ext + '$', 'i').test(name)) name += ext;
+      result.items[0].name = name;
+      $('#result-filename').textContent = name;
+      var dl = wrap.querySelector('[data-dl="0"]');
+      if (dl) dl.setAttribute('download', name);
+      renameBox.hidden = true;
+    }
+    $('#rename-save').addEventListener('click', saveRename);
+    renameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') saveRename(); });
+    $('#convert-another').addEventListener('click', resetTool);
+    $('#adjust-settings').addEventListener('click', function () {
+      setSettingsCollapsed(false);
+      var settingsEl = $('#settings');
+      var target = settingsEl && !settingsEl.hidden ? settingsEl : $('#file-list');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   /* ---------- wire up ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     renderSettings();
+    idlePreload();
     var zone = $('#drop-zone'), input = $('#file-input');
     $('#process-btn').dataset.label = $('#process-btn').textContent;
     ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {

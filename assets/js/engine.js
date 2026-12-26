@@ -99,9 +99,14 @@
     } else {
       for (var i = 1; i <= total; i++) groups.push([i]);
     }
+    /* Copy every part from the already-loaded source instead of
+       re-parsing the PDF once per part. */
     var results = [];
     for (var j = 0; j < groups.length; j++) {
-      results.push({ pages: groups[j], bytes: await copySelected(bytes, groups[j]) });
+      var doc = await lib().PDFDocument.create();
+      var copied = await doc.copyPages(src, groups[j].map(function (n) { return n - 1; }));
+      copied.forEach(function (pg) { doc.addPage(pg); });
+      results.push({ pages: groups[j], bytes: await doc.save({ useObjectStreams: true }) });
       if (opts.onProgress) opts.onProgress((j + 1) / groups.length, 'Creating part ' + (j + 1) + ' of ' + groups.length);
     }
     return results;

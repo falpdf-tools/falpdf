@@ -31,37 +31,9 @@ h3{color:var(--ink)}
 .section{padding:44px 0 8px}
 .section-head{max-width:720px;margin-bottom:26px}
 .section-head .lead{margin-bottom:0}
-/* Reserved ad space (audit H4): fixed height so a filling ad never shifts
-   layout (CLS) and clear separation from workspace/download buttons so an
-   ad can never sit where a thumb expects Download. Empty until ads run. */
-.ad-slot{margin:44px auto;max-width:970px;text-align:center;color:var(--muted);overflow:hidden}
-.ad-slot.ad-empty{display:none}
-.ad-label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
-.ad-inner{min-height:90px;display:grid;place-items:center;margin:0 auto;overflow:hidden}
-.ad-fmt-native .ad-inner{min-height:250px}
-.ad-fmt-728 .ad-inner{width:728px;max-width:100%;height:90px}
-.ad-fmt-300 .ad-inner{width:300px;max-width:100%;height:250px}
-.ad-fmt-160 .ad-inner{width:160px;height:600px}
-.ad-fmt-320 .ad-inner{width:320px;max-width:100%;height:50px;min-height:50px}
-/* Responsive banner: 728x90 on desktop, 320x50 unit on mobile (loader swaps) */
-.ad-fmt-responsive .ad-inner{width:728px;max-width:100%;height:90px}
-.article-body .ad-slot{margin:28px auto;max-width:100%;clear:both}
-.article-body .ad-fmt-native .ad-inner{width:100%;max-width:728px}
-@media (max-width:759px){
-  .ad-slot{margin:36px auto}
-  .ad-fmt-responsive .ad-inner{width:320px;height:50px;min-height:50px}
-  .ad-fmt-728{display:none}
-}
-/* Tool pages: left/right 160x600 rails on wide desktop only, sticky beside
-   (never over) the workspace; below that the page is a single column. */
-.tool-page-grid{display:block}
-.ad-rail{display:none}
-@media (min-width:1400px){
-  .tool-page-grid{display:grid;grid-template-columns:160px minmax(0,1fr) 160px;gap:28px;max-width:1580px;margin:0 auto;padding:0 24px;align-items:start}
-  .ad-rail{display:block;position:sticky;top:92px;padding-top:52px}
-  .ad-rail .ad-slot{margin:0}
-  .tool-main .container{padding-left:0;padding-right:0}
-}
+/* No advertising currently runs on FalPDF. AdSense-ready note: when
+   ads are approved, reserve fixed-height labelled slots below the
+   workspace / between sections so filling ads never shift layout. */
 .noscript-note{background:#FFF4F3;border:1px solid #F5C6C2;color:var(--ink);border-radius:14px;padding:16px 20px;margin:24px 0;font-weight:600}
 .tool-guide h2{margin-top:.2em}.tool-guide h3{margin:1.2em 0 .4em}.tool-guide p{color:var(--body);line-height:1.7}.tool-guide ul{color:var(--body);line-height:1.7;padding-left:22px}.tool-guide li{margin:8px 0}
 

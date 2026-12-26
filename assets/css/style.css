@@ -45,7 +45,8 @@ h3{color:var(--ink)}
 .ad-fmt-320 .ad-inner{width:320px;max-width:100%;height:50px;min-height:50px}
 /* Responsive banner: 728x90 on desktop, 320x50 unit on mobile (loader swaps) */
 .ad-fmt-responsive .ad-inner{width:728px;max-width:100%;height:90px}
-.article-body .ad-slot{margin:36px auto}
+.article-body .ad-slot{margin:28px auto;max-width:100%;clear:both}
+.article-body .ad-fmt-native .ad-inner{width:100%;max-width:728px}
 @media (max-width:759px){
   .ad-slot{margin:36px auto}
   .ad-fmt-responsive .ad-inner{width:320px;height:50px;min-height:50px}

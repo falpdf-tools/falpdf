@@ -26,7 +26,7 @@
 </header>
 <main>
 
-<section class="container">
+<section class="container tool-shell" id="tool-shell">
   <div class="tool-layout">
     <div>
       <p class="crumbs"><a href="../../">Home</a> / <a href="../../pdf-tools/">PDF Tools</a> / Split PDF</p>
@@ -43,22 +43,23 @@
         <p class="drop-formats">PDF · up to 200 MB per file</p>
       </div>
       <input type="file" id="file-input" accept=".pdf"  hidden>
-      <div id="file-list"></div>
       <p class="upload-note"><span class="dot"></span>Processed in your browser — files never leave your device</p>
     </div>
   </div>
-</section>
-<section class="container">
   <div id="workspace" class="workspace-card" hidden>
-    <h2>Split PDF</h2>
+    <div class="workspace-head"><h2>Split PDF</h2><span class="workspace-status" id="workspace-status"></span></div>
+    <div id="file-list"></div>
     
     
     <div id="settings" class="settings"></div>
     <div id="page-grid-wrap" hidden><p id="page-hint" class="page-hint"></p><div id="page-grid" class="page-grid"></div></div>
-    <button id="process-btn" class="btn btn-primary btn-big" disabled>Split PDF</button>
     <div id="progress-wrap" hidden><div class="progress-track"><div id="progress-bar"></div></div><p id="progress-label"></p></div>
     <div id="tool-error" class="tool-error" role="alert" hidden></div>
     <div id="result" hidden></div>
+    <div class="action-bar">
+      <button id="process-btn" class="btn btn-primary btn-big" disabled>Split PDF</button>
+      <span id="action-downloads"></span>
+    </div>
   </div>
   <!-- Ad slot: below-tool (empty until ads are enabled) --><div class="ad-slot" aria-hidden="true"></div>
 </section>
@@ -99,10 +100,7 @@
     <p>FalPDF — A product by RUAStudios.</p>
   </div>
 </footer>
-<script>window.FAL_BASE='../../';window.FAL_TOOL={"slug":"split-pdf","mode":"split","accept":".pdf","multi":false,"pageGrid":false,"format":null,"settings":[{"key":"mode","label":"Split mode","type":"select","value":"each","options":[["each","Every page as its own PDF"],["ranges","Custom ranges (one PDF per range)"]]},{"key":"ranges","label":"Ranges (for custom mode)","type":"text","value":"","placeholder":"e.g. 1-3; 4-6; 8","hint":"Separate ranges with ; — each range becomes one PDF."}]};</script>
-<script src="../../assets/vendor/pdf-lib.min.js"></script>
-<script src="../../assets/vendor/pdf.min.js"></script>
-<script src="../../assets/vendor/jszip.min.js"></script>
+<script>window.FAL_BASE='../../';window.FAL_TOOL={"slug":"split-pdf","mode":"split","accept":".pdf","multi":false,"pageGrid":false,"format":null,"settings":[{"key":"mode","label":"Split mode","type":"select","value":"each","options":[["each","Every page as its own PDF"],["ranges","Custom ranges (one PDF per range)"]]},{"key":"ranges","label":"Ranges (for custom mode)","type":"text","value":"","placeholder":"e.g. 1-3; 4-6; 8","hint":"Separate ranges with ; — each range becomes one PDF."}],"auto":true};</script>
 <script src="../../assets/js/engine.js"></script>
 <script src="../../assets/js/tool-ui.js"></script>
 </body>

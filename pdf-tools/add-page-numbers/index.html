@@ -26,7 +26,7 @@
 </header>
 <main>
 
-<section class="container">
+<section class="container tool-shell" id="tool-shell">
   <div class="tool-layout">
     <div>
       <p class="crumbs"><a href="../../">Home</a> / <a href="../../pdf-tools/">PDF Tools</a> / Add Page Numbers</p>
@@ -43,22 +43,23 @@
         <p class="drop-formats">PDF · up to 200 MB per file</p>
       </div>
       <input type="file" id="file-input" accept=".pdf"  hidden>
-      <div id="file-list"></div>
       <p class="upload-note"><span class="dot"></span>Processed in your browser — files never leave your device</p>
     </div>
   </div>
-</section>
-<section class="container">
   <div id="workspace" class="workspace-card" hidden>
-    <h2>Add Page Numbers</h2>
+    <div class="workspace-head"><h2>Add Page Numbers</h2><span class="workspace-status" id="workspace-status"></span></div>
+    <div id="file-list"></div>
     
     
     <div id="settings" class="settings"></div>
     <div id="page-grid-wrap" hidden><p id="page-hint" class="page-hint"></p><div id="page-grid" class="page-grid"></div></div>
-    <button id="process-btn" class="btn btn-primary btn-big" disabled>Add Page Numbers</button>
     <div id="progress-wrap" hidden><div class="progress-track"><div id="progress-bar"></div></div><p id="progress-label"></p></div>
     <div id="tool-error" class="tool-error" role="alert" hidden></div>
     <div id="result" hidden></div>
+    <div class="action-bar">
+      <button id="process-btn" class="btn btn-primary btn-big" disabled>Add Page Numbers</button>
+      <span id="action-downloads"></span>
+    </div>
   </div>
   <!-- Ad slot: below-tool (empty until ads are enabled) --><div class="ad-slot" aria-hidden="true"></div>
 </section>
@@ -99,10 +100,7 @@
     <p>FalPDF — A product by RUAStudios.</p>
   </div>
 </footer>
-<script>window.FAL_BASE='../../';window.FAL_TOOL={"slug":"add-page-numbers","mode":"page-numbers","accept":".pdf","multi":false,"pageGrid":false,"format":null,"settings":[{"key":"position","label":"Position","type":"select","value":"bottom-center","options":[["bottom-center","Bottom center"],["bottom-left","Bottom left"],["bottom-right","Bottom right"],["top-center","Top center"],["top-left","Top left"],["top-right","Top right"]]},{"key":"format","label":"Format","type":"select","value":"{n}","options":[["{n}","1, 2, 3…"],["Page {n}","Page 1, Page 2…"],["Page {n} of {total}","Page 1 of 10…"],["{n} / {total}","1 / 10…"]]},{"key":"startAt","label":"Start numbering at","type":"number","value":1,"min":0,"max":9999},{"key":"fontSize","label":"Font size","type":"number","value":11,"min":6,"max":48},{"key":"color","label":"Color","type":"color","value":"#333333"}]};</script>
-<script src="../../assets/vendor/pdf-lib.min.js"></script>
-<script src="../../assets/vendor/pdf.min.js"></script>
-<script src="../../assets/vendor/jszip.min.js"></script>
+<script>window.FAL_BASE='../../';window.FAL_TOOL={"slug":"add-page-numbers","mode":"page-numbers","accept":".pdf","multi":false,"pageGrid":false,"format":null,"settings":[{"key":"position","label":"Position","type":"select","value":"bottom-center","options":[["bottom-center","Bottom center"],["bottom-left","Bottom left"],["bottom-right","Bottom right"],["top-center","Top center"],["top-left","Top left"],["top-right","Top right"]]},{"key":"format","label":"Format","type":"select","value":"{n}","options":[["{n}","1, 2, 3…"],["Page {n}","Page 1, Page 2…"],["Page {n} of {total}","Page 1 of 10…"],["{n} / {total}","1 / 10…"]]},{"key":"startAt","label":"Start numbering at","type":"number","value":1,"min":0,"max":9999},{"key":"fontSize","label":"Font size","type":"number","value":11,"min":6,"max":48},{"key":"color","label":"Color","type":"color","value":"#333333"}],"auto":false};</script>
 <script src="../../assets/js/engine.js"></script>
 <script src="../../assets/js/tool-ui.js"></script>
 </body>

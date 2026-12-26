@@ -26,7 +26,7 @@
 </header>
 <main>
 
-<section class="container">
+<section class="container tool-shell" id="tool-shell">
   <div class="tool-layout">
     <div>
       <p class="crumbs"><a href="../../">Home</a> / <a href="../../ai-tools/">Background Remover</a></p>
@@ -59,31 +59,36 @@
       </div>
       <p id="file-label" class="file-label"></p>
       <div id="before-wrap" hidden><img id="before-img" class="before-thumb" alt="Your original photo"></div>
-      <button id="process-btn" class="btn btn-primary btn-big" disabled style="margin-top:18px">Remove Background</button>
+      <div class="bg-choices quality-choices">
+        <span>Quality:</span>
+        <button type="button" class="chip active" data-quality="medium">High detail</button>
+        <button type="button" class="chip" data-quality="small">Faster</button>
+      </div>
+      <button id="process-btn" class="btn btn-primary btn-big" disabled style="margin-top:6px">Remove Background</button>
       <div id="progress-wrap" hidden><div class="progress-track"><div id="progress-bar"></div></div><p id="progress-label"></p></div>
       <div id="tool-error" class="tool-error" role="alert" hidden></div>
-      <p class="upload-note"><span class="dot"></span>First use downloads the removal model (~44 MB) once, then it is cached</p>
+      <p class="upload-note"><span class="dot"></span><span id="model-note">First use downloads the high-detail model (~84 MB) once, then it is cached. Faster quality downloads ~42 MB.</span></p>
     </div>
   </div>
-</section>
-<section class="container">
   <div id="result" class="workspace-card" hidden>
     <h2>Background <span class="accent">removed</span></h2>
     <div class="ba-box checker"><img id="after-img" alt="Photo with background removed"></div>
-    <div class="bg-choices">
-      <span>Background:</span>
-      <button type="button" class="chip active" data-bg="transparent">Transparent</button>
-      <button type="button" class="chip" data-bg="white">White</button>
-      <button type="button" class="chip" data-bg="custom">Custom color</button>
-      <span id="bg-color-wrap" hidden><input type="color" id="bg-color" value="#E5322D" aria-label="Custom background color"></span>
+    <div class="action-bar">
+      <div class="bg-choices">
+        <span>Background:</span>
+        <button type="button" class="chip active" data-bg="transparent">Transparent</button>
+        <button type="button" class="chip" data-bg="white">White</button>
+        <button type="button" class="chip" data-bg="custom">Custom color</button>
+        <span id="bg-color-wrap" hidden><input type="color" id="bg-color" value="#E5322D" aria-label="Custom background color"></span>
+      </div>
+      <a id="download-btn" class="btn btn-download btn-big" href="#" download>⬇ Download PNG</a>
     </div>
-    <a id="download-btn" class="btn btn-download btn-big" href="#" download>⬇ Download PNG</a>
   </div>
   <!-- Ad slot: below-tool (empty until ads are enabled) --><div class="ad-slot" aria-hidden="true"></div>
 </section>
 <section class="section container">
   <div class="section-head"><span class="badge"><span class="dot"></span>How it works</span><h2>How to use Background Remover</h2></div>
-  <ol class="steps"><li><span class="step-num">1</span><strong>Choose a photo</strong>Upload, drag and drop, paste with Ctrl+V, or tap a sample above. A clear subject works best.</li><li><span class="step-num">2</span><strong>Remove the background</strong>Press the button. The removal model runs entirely on your device; the first run downloads it once (~44 MB).</li><li><span class="step-num">3</span><strong>Download your PNG</strong>Pick transparent, white or any color background and download at the original resolution.</li></ol>
+  <ol class="steps"><li><span class="step-num">1</span><strong>Choose a photo</strong>Upload, drag and drop, paste with Ctrl+V, or tap a sample above. A clear subject works best.</li><li><span class="step-num">2</span><strong>Remove the background</strong>Removal starts automatically and runs entirely on your device. High detail downloads the model once (~84 MB, then cached); Faster quality is ~42 MB.</li><li><span class="step-num">3</span><strong>Download your PNG</strong>Pick transparent, white or any color background and download at the original resolution.</li></ol>
 </section>
 <section class="section container">
   <div class="section-head"><span class="badge"><span class="dot"></span>Why FalPDF</span><h2>Free, private and <span class="accent">honest</span></h2></div>

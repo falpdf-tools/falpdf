@@ -8,7 +8,15 @@
    Alpha refinement: a smoothstep curve (115→238) on the model alpha.
    Measured on our samples it removes the semi-transparent background
    haze the raw model leaves (cat transparent area 12% → 18%, dog
-   74% → 76%) while keeping fur/hair strands. */
+   74% → 76%) while keeping fur/hair strands.
+   Adaptive second pass: when the subject fills/crops at the frame edges
+   the model can fail to detect it at all (Raja's Avia shoe close-up:
+   most of the shoe removed, semi-transparent alpha 19.8%). Padding the
+   photo with a 25% gray margin (zoom-out) fixes that case perfectly,
+   but breaks others (cat: keeps everything), so it runs ONLY when
+   pass-1 alpha stats look like a detection failure (semi > 12% or
+   opaque < 12%), and the better-scoring result wins. Normal photos
+   never trigger it and are unchanged. */
 import { removeBackground, preload } from '../vendor/bg-removal/background-removal.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -59,11 +67,11 @@ function preloadModel() {
    left background chunk alpha ~199 direct, ~0 letterboxed). Padding with
    neutral gray preserves aspect; we crop back after. */
 let letterbox = null;
-async function prepareInput(file) {
+async function prepareInput(file, margin = 0) {
   const bmp = await createImageBitmap(file);
-  const size = Math.max(bmp.width, bmp.height);
+  const size = Math.round(Math.max(bmp.width, bmp.height) * (1 + 2 * margin));
   letterbox = { x: Math.round((size - bmp.width) / 2), y: Math.round((size - bmp.height) / 2), w: bmp.width, h: bmp.height };
-  if (bmp.width === bmp.height) return file;
+  if (margin === 0 && bmp.width === bmp.height) return file;
   const canvas = document.createElement('canvas');
   canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext('2d');
@@ -75,7 +83,10 @@ async function prepareInput(file) {
 }
 
 /* Alpha refinement curve + fringe cleanup (see header note), cropping the
-   letterbox padding back off in the same pass. */
+   letterbox/margin padding back off in the same pass. Also returns alpha
+   stats ({transparent, opaque, semi} in %) counted in the same pixel
+   loop — the adaptive second pass uses them to detect a failed subject
+   detection and to pick the better of the two results. */
 async function refineAlpha(blob) {
   const bmp = await createImageBitmap(blob);
   const crop = letterbox && (bmp.width !== letterbox.w || bmp.height !== letterbox.h)
@@ -86,15 +97,31 @@ async function refineAlpha(blob) {
   ctx.drawImage(bmp, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const d = img.data, LO = 115, HI = 238, span = HI - LO;
+  let transparent = 0, opaque = 0;
   for (let i = 0; i < d.length; i += 4) {
     let t = (d[i + 3] - LO) / span;
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     const a = Math.round(t * t * (3 - 2 * t) * 255);
     d[i + 3] = a;
-    if (a === 0) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; }
+    if (a === 0) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; transparent++; }
+    else if (a === 255) opaque++;
   }
   ctx.putImageData(img, 0, 0);
-  return new Promise((r) => canvas.toBlob(r, 'image/png'));
+  const total = canvas.width * canvas.height;
+  const stats = {
+    transparent: transparent / total * 100,
+    opaque: opaque / total * 100,
+    semi: 100 - transparent / total * 100 - opaque / total * 100
+  };
+  const out = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+  return { blob: out, stats };
+}
+
+/* Lower is better: lots of semi-transparent alpha means the model was
+   unsure (ghosting/haze); almost no opaque subject means it removed the
+   subject; almost nothing transparent means it kept the background. */
+function scoreResult(stats) {
+  return stats.semi + Math.max(0, 10 - stats.opaque) * 2 + (stats.transparent < 2 ? 50 : 0);
 }
 
 async function composite(blob, background) {
@@ -121,21 +148,39 @@ async function refreshDownload() {
   after.parentElement.className = 'ba-box' + (bg === 'transparent' ? ' checker' : '');
 }
 
-async function runOnce(device) {
+/* One removal pass. margin = 0 is the normal letterboxed input;
+   margin = 0.25 is the adaptive wider view (see header note).
+   wide=true only changes the progress wording/bar range for pass 2. */
+async function runOnce(device, margin, wide) {
   const config = baseConfig({
     device,
     progress: (key, current, total) => {
       if (key.startsWith('fetch')) {
         const pct = total ? current / total : 0;
-        setProgress(0.02 + pct * 0.53,
+        setProgress((wide ? 0.5 : 0.02) + pct * (wide ? 0.2 : 0.53),
           'Downloading the removal model… ' + fmtSize(current) + (total ? ' of ' + fmtSize(total) + ' (' + Math.round(pct * 100) + '%)' : ''));
       } else if (key.startsWith('compute')) {
         const pct = total ? current / total : 0;
-        setProgress(0.58 + pct * 0.4, 'Removing background on your device… ' + Math.round(pct * 100) + '%');
+        setProgress((wide ? 0.7 : 0.58) + pct * (wide ? 0.28 : 0.4),
+          (wide ? 'Subject was hard to detect — trying a wider view… ' : 'Removing background on your device… ') + Math.round(pct * 100) + '%');
       }
     }
   });
-  return removeBackground(await prepareInput(sourceFile), config);
+  const out = await removeBackground(await prepareInput(sourceFile, margin), config);
+  if (!out || !out.size) throw new Error('The removal model returned an empty result. Please try a different photo.');
+  return refineAlpha(out);
+}
+
+/* A pass with WebGPU when offered and automatic CPU fallback. */
+async function runPass(margin, wide) {
+  try {
+    return await runOnce(deviceChoice(), margin, wide);
+  } catch (e) {
+    if (deviceChoice() !== 'gpu') throw e;
+    /* WebGPU unavailable/failed on this device: retry on CPU. */
+    setProgress(wide ? 0.52 : 0.05, 'Graphics acceleration unavailable here — continuing on CPU…');
+    return runOnce('cpu', margin, wide);
+  }
 }
 
 async function run() {
@@ -147,18 +192,29 @@ async function run() {
   setProgress(0.02, 'Preparing… first use downloads the ' +
     (quality === 'medium' ? 'high-detail' : 'faster') + ' model (' + MODEL_MB[quality] + '), after that it is cached.');
   try {
-    let out;
-    try {
-      out = await runOnce(deviceChoice());
-    } catch (e) {
-      if (deviceChoice() !== 'gpu') throw e;
-      /* WebGPU unavailable/failed on this device: retry on CPU. */
-      setProgress(0.05, 'Graphics acceleration unavailable here — continuing on CPU…');
-      out = await runOnce('cpu');
+    let best = await runPass(0, false);
+    const diag = { passes: 1, first: best.stats, second: null, chosen: 'first' };
+    if (best.stats.semi > 12 || best.stats.opaque < 12) {
+      /* Subject detection looks failed (e.g. subject cropped at the
+         frame edges): retry once with a wider, zoomed-out view and
+         keep whichever result scores better. */
+      setProgress(0.5, 'Subject was hard to detect — trying a wider view…');
+      try {
+        const second = await runPass(0.25, true);
+        diag.passes = 2;
+        diag.second = second.stats;
+        if (scoreResult(second.stats) < scoreResult(best.stats)) {
+          best = second;
+          diag.chosen = 'second';
+        }
+      } catch (e) {
+        /* Wider view failed: keep the first result rather than
+           failing the whole removal. */
+      }
     }
-    if (!out || !out.size) throw new Error('The removal model returned an empty result. Please try a different photo.');
+    window.__falBgLastRun = diag;
     setProgress(0.99, 'Refining edges…');
-    resultBlob = await refineAlpha(out);
+    resultBlob = best.blob;
     setProgress(1, 'Done');
     $('#result').hidden = false;
     await refreshDownload();

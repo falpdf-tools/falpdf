@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove BG: Free Background Remover Online — FalPDF</title>
+<meta name="description" content="Remove image backgrounds automatically, free and in full resolution. Download a transparent PNG, or add a white or custom color background. Processed right in your browser — your photo is never uploaded.">
+<link rel="canonical" href="https://falpdf.com/ai-tools/background-remover/">
+<meta property="og:title" content="Remove BG: Free Background Remover Online — FalPDF">
+<meta property="og:description" content="Remove image backgrounds automatically, free and in full resolution. Download a transparent PNG, or add a white or custom color background. Processed right in your browser — your photo is never uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://falpdf.com/ai-tools/background-remover/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E5322D'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Background Remover free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Background Remover on FalPDF is completely free, with no sign-up and no watermark on your output file."}},{"@type":"Question","name":"Are my files uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Background Remover processes your file directly in your browser. Your documents stay on your device and are never sent to our servers."}},{"@type":"Question","name":"Does it work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes, FalPDF works in modern mobile and desktop browsers. Very large files may be slower on phones with less memory."}}]}</script></head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="../../"><span class="logo-mark">F</span><span>Fal<span class="logo-accent">PDF</span></span></a>
+    <nav class="main-nav">
+      <a href="../../pdf-tools/">PDF Tools</a>
+      <a href="../../ai-tools/background-remover/">Remove BG</a>
+      <a href="../../about-us/">About Us</a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<section class="container">
+  <div class="tool-layout">
+    <div>
+      <p class="crumbs"><a href="../../">Home</a> / <a href="../../ai-tools/">Background Remover</a></p>
+      <span class="badge"><span class="dot"></span>100% Free Tool</span>
+      <h1><span class="accent">Remove BG:</span> Free Background Remover</h1>
+      <p class="lead">Automatic, free and in full resolution. On supported devices, photos are processed right in your browser — your photo is never uploaded.</p>
+      <div class="compare" id="compare">
+    <img src="../../assets/img/samples/dog.jpg" alt="Dog photo before background removal" width="800" height="600">
+    <div class="compare-after"><img src="../../assets/img/samples/dog-after.png" alt="Dog photo with background removed" width="800" height="600"></div>
+    <span class="compare-pill before">Before</span>
+    <span class="compare-pill after">After</span>
+    <div class="compare-line"></div>
+    <div class="compare-handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+    <input type="range" class="compare-range" id="compare-range" min="0" max="100" value="50" aria-label="Drag to compare before and after">
+  </div>
+      <p class="compare-caption">Drag the handle to compare. This example was processed with the same tool on this page. Sample photos: Wikimedia Commons.</p>
+    </div>
+    <div class="upload-card">
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Upload an image">
+        <div class="drop-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg></div>
+        <span class="btn btn-primary btn-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>Upload image</span>
+        <p class="drop-or">or drop a file here, or paste with Ctrl+V</p>
+        <p class="drop-formats">JPG, PNG, WebP · up to 50 MB</p>
+      </div>
+      <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
+      <div class="samples">
+        <p>No image handy? Try a sample:</p>
+        <div class="sample-row"><button type="button" class="sample-thumb" data-sample="dog.jpg" aria-label="Try the dog sample photo"><img src="../../assets/img/samples/dog.jpg" alt="Dog sample photo" loading="lazy"></button><button type="button" class="sample-thumb" data-sample="cat.jpg" aria-label="Try the cat sample photo"><img src="../../assets/img/samples/cat.jpg" alt="Cat sample photo" loading="lazy"></button><button type="button" class="sample-thumb" data-sample="shoe.jpg" aria-label="Try the shoe sample photo"><img src="../../assets/img/samples/shoe.jpg" alt="Shoe sample photo" loading="lazy"></button><button type="button" class="sample-thumb" data-sample="car.jpg" aria-label="Try the car sample photo"><img src="../../assets/img/samples/car.jpg" alt="Car sample photo" loading="lazy"></button></div>
+        <p class="sample-credit">Sample photos from Wikimedia Commons (CC0 / free licences)</p>
+      </div>
+      <p id="file-label" class="file-label"></p>
+      <div id="before-wrap" hidden><img id="before-img" class="before-thumb" alt="Your original photo"></div>
+      <button id="process-btn" class="btn btn-primary btn-big" disabled style="margin-top:18px">Remove Background</button>
+      <div id="progress-wrap" hidden><div class="progress-track"><div id="progress-bar"></div></div><p id="progress-label"></p></div>
+      <div id="tool-error" class="tool-error" role="alert" hidden></div>
+      <p class="upload-note"><span class="dot"></span>First use downloads the removal model (~44 MB) once, then it is cached</p>
+    </div>
+  </div>
+</section>
+<section class="container">
+  <div id="result" class="workspace-card" hidden>
+    <h2>Background <span class="accent">removed</span></h2>
+    <div class="ba-box checker"><img id="after-img" alt="Photo with background removed"></div>
+    <div class="bg-choices">
+      <span>Background:</span>
+      <button type="button" class="chip active" data-bg="transparent">Transparent</button>
+      <button type="button" class="chip" data-bg="white">White</button>
+      <button type="button" class="chip" data-bg="custom">Custom color</button>
+      <span id="bg-color-wrap" hidden><input type="color" id="bg-color" value="#E5322D" aria-label="Custom background color"></span>
+    </div>
+    <a id="download-btn" class="btn btn-download btn-big" href="#" download>⬇ Download PNG</a>
+  </div>
+  <!-- Ad slot: below-tool (empty until ads are enabled) --><div class="ad-slot" aria-hidden="true"></div>
+</section>
+<section class="section container">
+  <div class="section-head"><span class="badge"><span class="dot"></span>How it works</span><h2>How to use Background Remover</h2></div>
+  <ol class="steps"><li><span class="step-num">1</span><strong>Choose a photo</strong>Upload, drag and drop, paste with Ctrl+V, or tap a sample above. A clear subject works best.</li><li><span class="step-num">2</span><strong>Remove the background</strong>Press the button. The removal model runs entirely on your device; the first run downloads it once (~44 MB).</li><li><span class="step-num">3</span><strong>Download your PNG</strong>Pick transparent, white or any color background and download at the original resolution.</li></ol>
+</section>
+<section class="section container">
+  <div class="section-head"><span class="badge"><span class="dot"></span>Why FalPDF</span><h2>Free, private and <span class="accent">honest</span></h2></div>
+  <div class="features">
+    <div><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Private by design</h3><p>Processing happens on your device, in your browser. Your files are never uploaded to a server.</p></div>
+    <div><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5C8 3 12 3.5 12 8zM12 8s4 0 4-2.5C16 3 12 3.5 12 8z"/></svg><h3>Really free</h3><p>No accounts, no watermarks and no fake download buttons. The file you process is the file you download.</p></div>
+    <div><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="2"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><h3>Any device</h3><p>Works in modern browsers on phone, tablet and desktop — nothing to install.</p></div>
+  </div>
+</section>
+<section class="section container narrow"><div class="section-head"><span class="badge"><span class="dot"></span>Good to know</span><h2>Frequently asked questions</h2></div><details class="faq"><summary>Is Background Remover free to use?</summary><p>Yes. Background Remover on FalPDF is completely free, with no sign-up and no watermark on your output file.</p></details><details class="faq"><summary>Are my files uploaded to a server?</summary><p>No. Background Remover processes your file directly in your browser. Your documents stay on your device and are never sent to our servers.</p></details><details class="faq"><summary>Does it work on mobile?</summary><p>Yes, FalPDF works in modern mobile and desktop browsers. Very large files may be slower on phones with less memory.</p></details></section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="logo" href="../../"><span class="logo-mark">F</span><span>Fal<span class="logo-accent">PDF</span></span></a>
+      <p class="footer-blurb">Free PDF tools and background removal that run in your browser. Your files stay on your device.</p>
+    </div>
+    <div><h4>PDF Tools</h4><a href="../../pdf-tools/jpg-to-pdf/">JPG to PDF</a><a href="../../pdf-tools/png-to-pdf/">PNG to PDF</a><a href="../../pdf-tools/webp-to-pdf/">WEBP to PDF</a><a href="../../pdf-tools/pdf-to-jpg/">PDF to JPG</a><a href="../../pdf-tools/pdf-to-png/">PDF to PNG</a><a href="../../pdf-tools/pdf-to-webp/">PDF to WEBP</a></div>
+    <div><h4>More Tools</h4><a href="../../pdf-tools/merge-pdf/">Merge PDF</a><a href="../../pdf-tools/split-pdf/">Split PDF</a><a href="../../pdf-tools/compress-pdf/">Compress PDF</a><a href="../../pdf-tools/organize-pdf/">Organize PDF</a><a href="../../pdf-tools/delete-pdf-pages/">Delete PDF Pages</a><a href="../../pdf-tools/extract-pdf-pages/">Extract PDF Pages</a></div>
+    <div><h4>Company</h4>
+      <a href="../../about-us/">About Us</a><a href="../../contact-us/">Contact Us</a>
+      <a href="../../privacy-policy/">Privacy Policy</a><a href="../../terms-of-service/">Terms of Service</a>
+      <a href="../../ai-tools/background-remover/">Background Remover</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>© 2026 RUAStudios. All rights reserved.</p>
+    <p>FalPDF — A product by RUAStudios.</p>
+  </div>
+</footer>
+<script type="importmap">{"imports":{"onnxruntime-web":"../../assets/vendor/bg-removal/ort.mjs","onnxruntime-web/webgpu":"../../assets/vendor/bg-removal/ort-webgpu.mjs"}}</script>
+<script type="module" src="../../assets/js/bg-remover.js"></script>
+</body>
+</html>

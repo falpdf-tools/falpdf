@@ -9,8 +9,33 @@
   var extraFile = null;     // add-image stamp
   var pageState = { count: 0, order: [], selected: {} };
   var result = null;        // {items:[{name, blob}], note}
+  var processing = false, rerunQueued = false, autoTimer = null, scrolledOnce = false;
 
-  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'assets/vendor/pdf.worker.min.js';
+  /* Lazy vendor loading: pages ship no heavy libraries; each tool loads
+     only what it needs, starting on upload intent (hover/focus/touch). */
+  var vendorPromises = {};
+  function loadScript(src) {
+    if (!vendorPromises[src]) {
+      vendorPromises[src] = new Promise(function (resolve, reject) {
+        var el = document.createElement('script');
+        el.src = src; el.onload = resolve;
+        el.onerror = function () { delete vendorPromises[src]; reject(new Error('A required library could not be loaded. Check your connection and try again.')); };
+        document.head.appendChild(el);
+      });
+    }
+    return vendorPromises[src];
+  }
+  function neededVendors() {
+    var v = ['assets/vendor/pdf-lib.min.js'];
+    if (CFG.pageGrid || CFG.mode === 'pdf-to-images' || CFG.mode === 'compress') v.push('assets/vendor/pdf.min.js');
+    if (CFG.mode === 'pdf-to-images' || CFG.mode === 'split') v.push('assets/vendor/jszip.min.js');
+    return v;
+  }
+  async function loadVendors() {
+    await Promise.all(neededVendors().map(function (p) { return loadScript(BASE + p); }));
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'assets/vendor/pdf.worker.min.js';
+  }
+  function preloadVendors() { loadVendors().catch(function () {}); }
 
   function fmtSize(n) {
     if (n < 1024) return n + ' B';
@@ -55,10 +80,13 @@
       return '<label class="field"><span>' + esc(f.label) + '</span>' + inner + (f.hint ? '<small>' + esc(f.hint) + '</small>' : '') + '</label>';
     }).join('');
     CFG.settings.forEach(function (f) {
+      var el = $('#set-' + f.key);
+      if (!el) return;
       if (f.type === 'range') {
-        var el = $('#set-' + f.key);
         el.addEventListener('input', function () { $('#set-' + f.key + '-val').textContent = el.value + (f.unit || ''); });
       }
+      el.addEventListener('change', scheduleAuto);
+      if (f.type === 'range' || f.type === 'text' || f.type === 'number') el.addEventListener('input', scheduleAuto);
     });
   }
   function settings() {
@@ -87,27 +115,56 @@
       if (!CFG.multi) break;
     }
     result = null; renderResult(); renderFileList();
+    enterWorkspace();
     await afterFilesChanged();
+    scheduleAuto(true);
+  }
+  function enterWorkspace() {
+    var shell = $('#tool-shell');
+    if (shell) shell.classList.toggle('has-files', files.length > 0);
+    if (files.length && !scrolledOnce) {
+      scrolledOnce = true;
+      requestAnimationFrame(function () {
+        $('#workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    if (!files.length) scrolledOnce = false;
+  }
+  function canAuto() {
+    if (!CFG.auto || !files.length) return false;
+    if (CFG.mode === 'merge' && files.length < 2) return false;
+    return true;
+  }
+  function scheduleAuto(immediate) {
+    if (!canAuto()) return;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () { process(); }, immediate ? 60 : 500);
   }
   function renderFileList() {
     var wrap = $('#file-list');
     wrap.innerHTML = files.map(function (f, i) {
-      return '<div class="file-row"><span class="file-name">' + esc(f.name) + '</span><span class="file-size">' + fmtSize(f.bytes.length) + '</span>' +
+      var isImg = /\.(jpe?g|png|webp)$/i.test(f.name);
+      var thumb = isImg
+        ? '<img class="file-thumb" alt="" src="' + URL.createObjectURL(f.file) + '">'
+        : '<span class="file-thumb file-thumb-pdf">PDF</span>';
+      return '<div class="file-row">' + thumb + '<span class="file-name">' + esc(f.name) + '</span><span class="file-size">' + fmtSize(f.bytes.length) + '</span>' +
         (CFG.multi && files.length > 1 ? '<button type="button" class="mini-btn" data-move="-1" data-i="' + i + '" aria-label="Move up">↑</button><button type="button" class="mini-btn" data-move="1" data-i="' + i + '" aria-label="Move down">↓</button>' : '') +
         '<button type="button" class="mini-btn" data-remove="' + i + '" aria-label="Remove">✕</button></div>';
     }).join('');
     wrap.querySelectorAll('[data-remove]').forEach(function (b) {
-      b.addEventListener('click', async function () { files.splice(+b.dataset.remove, 1); renderFileList(); await afterFilesChanged(); });
+      b.addEventListener('click', async function () { files.splice(+b.dataset.remove, 1); result = null; renderResult(); renderFileList(); enterWorkspace(); await afterFilesChanged(); scheduleAuto(true); });
     });
     wrap.querySelectorAll('[data-move]').forEach(function (b) {
       b.addEventListener('click', function () {
         var i = +b.dataset.i, j = i + (+b.dataset.move);
         if (j < 0 || j >= files.length) return;
-        var t = files[i]; files[i] = files[j]; files[j] = t; renderFileList();
+        var t = files[i]; files[i] = files[j]; files[j] = t; renderFileList(); scheduleAuto(true);
       });
     });
-    $('#process-btn').disabled = !files.length;
+    $('#process-btn').disabled = !files.length || processing;
     $('#workspace').hidden = !files.length;
+    var st = $('#workspace-status');
+    if (st) st.textContent = files.length ? files.length + ' file(s) ready' + (CFG.multi ? ' — add more above if needed' : '') : '';
   }
 
   /* ---------- PDF page thumbnails ---------- */
@@ -184,6 +241,7 @@
   }
 
   async function afterFilesChanged() {
+    if (files.length) { try { await loadVendors(); } catch (e) { showError(e.message); return; } }
     var gridWrap = $('#page-grid-wrap');
     if (files.length && CFG.pageGrid) {
       gridWrap.hidden = false;
@@ -215,10 +273,11 @@
     var blob = await new Promise(function (r) { canvas.toBlob(r, 'image/png'); });
     return { bytes: new Uint8Array(await blob.arrayBuffer()), kind: 'png' };
   }
-  async function renderPdfPages(bytes, scale, onProgress) {
+  async function renderPdfPages(bytes, scale, onProgress, maxPages) {
     var doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
     var canvases = [];
-    for (var i = 1; i <= doc.numPages; i++) {
+    var total = maxPages ? Math.min(maxPages, doc.numPages) : doc.numPages;
+    for (var i = 1; i <= total; i++) {
       var page = await doc.getPage(i);
       var vp = page.getViewport({ scale: scale });
       var canvas = document.createElement('canvas');
@@ -227,7 +286,7 @@
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
       canvases.push(canvas);
-      if (onProgress) onProgress(i / doc.numPages, 'Rendering page ' + i + ' of ' + doc.numPages);
+      if (onProgress) onProgress(i / total, 'Rendering page ' + i + ' of ' + total);
     }
     return canvases;
   }
@@ -246,7 +305,14 @@
 
   /* ---------- processing ---------- */
   async function process() {
-    clearError(); result = null; renderResult();
+    if (!files.length) return;
+    if (processing) { rerunQueued = true; return; }
+    processing = true;
+    var btn = $('#process-btn');
+    btn.disabled = true; btn.textContent = 'Processing…';
+    clearError();
+    try { await loadVendors(); } catch (e) { showError(e.message); processing = false; btn.disabled = !files.length; btn.textContent = btn.dataset.label; return; }
+    result = null; renderResult();
     var s = settings(), E = FalEngine, name = baseName(files[0].name);
     var prog = function (p, l) { setProgress(p, l); };
     setProgress(0.02, 'Starting…');
@@ -273,7 +339,11 @@
           items = imgs2.length === 1 ? imgs2 : [await zipItems(imgs2, name + '-images.zip')];
           note = canvases.length + ' page(s) converted to ' + fmt.toUpperCase() + (imgs2.length > 1 ? ', packed in one ZIP.' : '.');
           result = { items: items, note: note, previewBlob: imgs2[0].blob };
-          renderResult(); hideProgress(); return;
+          renderResult(); hideProgress();
+          processing = false;
+          var b3 = $('#process-btn'); b3.disabled = !files.length; b3.textContent = 'Convert again';
+          if (rerunQueued) { rerunQueued = false; scheduleAuto(true); }
+          return;
         }
         case 'merge': {
           if (files.length < 2) throw new Error('Add at least 2 PDF files to merge.');
@@ -306,9 +376,6 @@
               var jb = await canvasBlob(pages[k], 'image/jpeg', pr[1]);
               jpgImgs.push({ bytes: new Uint8Array(await jb.arrayBuffer()), kind: 'jpg' });
             }
-            // rebuild at original page size (points = px at 72dpi scale)
-            out = await E.imagesToPdf(jpgImgs.map(function (im, i) { return im; }), { pageSize: 'fit', margin: 0 });
-            // scale pages back down: fit used image px as points; fix by re-creating with scaled dims
             out = await rebuildScaled(jpgImgs, pages, pr[0]);
             if (out.length >= orig.length) {
               items = [pdfItem(name + '-compressed.pdf', orig)];
@@ -378,13 +445,19 @@
       if (items[0].name.endsWith('.pdf')) {
         try {
           var bytes = new Uint8Array(await items[0].blob.arrayBuffer());
-          var cvs = await renderPdfPages(bytes, 0.9);
+          var cvs = await renderPdfPages(bytes, 0.9, null, 1);
           result.previewBlob = await canvasBlob(cvs[0], 'image/png');
         } catch (e) { /* preview optional */ }
       }
       renderResult(); hideProgress();
     } catch (e) {
       showError(e.message || 'Something went wrong while processing. Please try another file.');
+    } finally {
+      processing = false;
+      var b2 = $('#process-btn');
+      b2.disabled = !files.length;
+      b2.textContent = CFG.auto && result ? 'Convert again' : b2.dataset.label;
+      if (rerunQueued) { rerunQueued = false; scheduleAuto(true); }
     }
   }
   async function rebuildScaled(jpgImgs, canvases, scale) {
@@ -400,20 +473,26 @@
 
   function renderResult() {
     var wrap = $('#result');
-    if (!result) { wrap.hidden = true; wrap.innerHTML = ''; return; }
+    var bar = $('#action-downloads');
+    if (!result) { wrap.hidden = true; wrap.innerHTML = ''; if (bar) bar.innerHTML = ''; return; }
     wrap.hidden = false;
     var html = '<h3>Your file is ready</h3><p class="result-note">' + esc(result.note) + '</p>';
     if (result.previewBlob) html += '<img class="result-preview" alt="Output preview" src="' + URL.createObjectURL(result.previewBlob) + '">';
-    html += result.items.map(function (it, i) {
+    var links = result.items.map(function (it, i) {
       return '<a class="btn btn-download" data-dl="' + i + '" href="' + URL.createObjectURL(it.blob) + '" download="' + esc(it.name) + '">⬇ Download ' + esc(it.name) + ' (' + fmtSize(it.blob.size) + ')</a>';
     }).join('');
-    wrap.innerHTML = html;
+    wrap.innerHTML = html + links;
+    if (bar) bar.innerHTML = links;
   }
 
   /* ---------- wire up ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     renderSettings();
     var zone = $('#drop-zone'), input = $('#file-input');
+    $('#process-btn').dataset.label = $('#process-btn').textContent;
+    ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
+      zone.addEventListener(ev, preloadVendors, { passive: true });
+    });
     zone.addEventListener('click', function () { input.click(); });
     zone.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }

@@ -1,12 +1,22 @@
 /* FalPDF Background Remover.
-   Real on-device segmentation: ISNet (quantized) via @imgly/background-removal
-   + ONNX Runtime Web. JS bundles are vendored locally; the model (~44 MB) and
-   WASM runtime download once from the library CDN on first use, then cache.
-   The photo itself never leaves the device. */
-import { removeBackground } from '../vendor/bg-removal/background-removal.mjs';
+   Real on-device segmentation: ISNet via @imgly/background-removal +
+   ONNX Runtime Web. High detail = fp16 model (~84 MB first download),
+   Faster = quantized model (~42 MB). WebGPU is used when the device
+   offers it, with automatic CPU fallback. JS bundles are vendored
+   locally; model + WASM download once from the library CDN on first
+   use, then cache. The photo itself never leaves the device.
+   Alpha refinement: a smoothstep curve (115→238) on the model alpha.
+   Measured on our samples it removes the semi-transparent background
+   haze the raw model leaves (cat transparent area 12% → 18%, dog
+   74% → 76%) while keeping fur/hair strands. */
+import { removeBackground, preload } from '../vendor/bg-removal/background-removal.mjs';
 
 const $ = (s) => document.querySelector(s);
 let sourceFile = null, resultBlob = null, bgChoice = 'transparent';
+let quality = 'medium'; // 'medium' = high detail, 'small' = faster
+let running = false, preloadedFor = '';
+
+const MODEL_MB = { medium: '~84 MB', small: '~42 MB' };
 
 function fmtSize(n) {
   return n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
@@ -19,6 +29,72 @@ function setProgress(pct, label) {
 function showError(msg) {
   const e = $('#tool-error'); e.hidden = false; e.textContent = msg;
   $('#progress-wrap').hidden = true;
+}
+function deviceChoice() {
+  return navigator.gpu ? 'gpu' : 'cpu';
+}
+function baseConfig(extra) {
+  const config = Object.assign({
+    model: quality,
+    device: deviceChoice(),
+    output: { format: 'image/png', quality: 1 }
+  }, extra || {});
+  if (window.__FAL_BG_PUBLIC_PATH__) config.publicPath = window.__FAL_BG_PUBLIC_PATH__;
+  return config;
+}
+/* Start the model download on user intent so processing starts sooner. */
+function preloadModel() {
+  const key = quality + ':' + deviceChoice();
+  if (preloadedFor === key) return;
+  preloadedFor = key;
+  try {
+    const p = preload(baseConfig());
+    if (p && p.catch) p.catch(() => { preloadedFor = ''; });
+  } catch (e) { preloadedFor = ''; }
+}
+
+/* Letterbox to square before the model: the library stretches the photo
+   to a square input, which badly distorts portrait/landscape subjects and
+   made the model keep blurred background as "subject" (Raja's cat sample:
+   left background chunk alpha ~199 direct, ~0 letterboxed). Padding with
+   neutral gray preserves aspect; we crop back after. */
+let letterbox = null;
+async function prepareInput(file) {
+  const bmp = await createImageBitmap(file);
+  const size = Math.max(bmp.width, bmp.height);
+  letterbox = { x: Math.round((size - bmp.width) / 2), y: Math.round((size - bmp.height) / 2), w: bmp.width, h: bmp.height };
+  if (bmp.width === bmp.height) return file;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(bmp, letterbox.x, letterbox.y);
+  const type = /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg';
+  const blob = await new Promise((r) => canvas.toBlob(r, type, 0.95));
+  return new File([blob], file.name, { type });
+}
+
+/* Alpha refinement curve + fringe cleanup (see header note), cropping the
+   letterbox padding back off in the same pass. */
+async function refineAlpha(blob) {
+  const bmp = await createImageBitmap(blob);
+  const crop = letterbox && (bmp.width !== letterbox.w || bmp.height !== letterbox.h)
+    ? letterbox : { x: 0, y: 0, w: bmp.width, h: bmp.height };
+  const canvas = document.createElement('canvas');
+  canvas.width = crop.w; canvas.height = crop.h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bmp, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data, LO = 115, HI = 238, span = HI - LO;
+  for (let i = 0; i < d.length; i += 4) {
+    let t = (d[i + 3] - LO) / span;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const a = Math.round(t * t * (3 - 2 * t) * 255);
+    d[i + 3] = a;
+    if (a === 0) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; }
+  }
+  ctx.putImageData(img, 0, 0);
+  return new Promise((r) => canvas.toBlob(r, 'image/png'));
 }
 
 async function composite(blob, background) {
@@ -45,37 +121,56 @@ async function refreshDownload() {
   after.parentElement.className = 'ba-box' + (bg === 'transparent' ? ' checker' : '');
 }
 
+async function runOnce(device) {
+  const config = baseConfig({
+    device,
+    progress: (key, current, total) => {
+      if (key.startsWith('fetch')) {
+        const pct = total ? current / total : 0;
+        setProgress(0.02 + pct * 0.53,
+          'Downloading the removal model… ' + fmtSize(current) + (total ? ' of ' + fmtSize(total) + ' (' + Math.round(pct * 100) + '%)' : ''));
+      } else if (key.startsWith('compute')) {
+        const pct = total ? current / total : 0;
+        setProgress(0.58 + pct * 0.4, 'Removing background on your device… ' + Math.round(pct * 100) + '%');
+      }
+    }
+  });
+  return removeBackground(await prepareInput(sourceFile), config);
+}
+
 async function run() {
-  if (!sourceFile) return;
+  if (!sourceFile || running) return;
+  running = true;
   $('#tool-error').hidden = true;
-  $('#process-btn').disabled = true;
-  setProgress(0.02, 'Preparing the removal model… first use downloads it (~44 MB), after that it is cached.');
+  const btn = $('#process-btn');
+  btn.disabled = true; btn.textContent = 'Removing…';
+  setProgress(0.02, 'Preparing… first use downloads the ' +
+    (quality === 'medium' ? 'high-detail' : 'faster') + ' model (' + MODEL_MB[quality] + '), after that it is cached.');
   try {
-    const config = {
-      model: 'small',
-      progress: (key, current, total) => {
-        if (key.startsWith('fetch')) {
-          setProgress(0.02 + (total ? current / total : 0) * 0.55,
-            'Downloading the removal model… ' + fmtSize(current) + (total ? ' of ' + fmtSize(total) : ''));
-        } else if (key.startsWith('compute')) {
-          setProgress(0.6 + (total ? current / total : 0) * 0.38, 'Removing background on your device…');
-        }
-      },
-      output: { format: 'image/png', quality: 1 }
-    };
-    if (window.__FAL_BG_PUBLIC_PATH__) config.publicPath = window.__FAL_BG_PUBLIC_PATH__;
-    const out = await removeBackground(sourceFile, config);
+    let out;
+    try {
+      out = await runOnce(deviceChoice());
+    } catch (e) {
+      if (deviceChoice() !== 'gpu') throw e;
+      /* WebGPU unavailable/failed on this device: retry on CPU. */
+      setProgress(0.05, 'Graphics acceleration unavailable here — continuing on CPU…');
+      out = await runOnce('cpu');
+    }
     if (!out || !out.size) throw new Error('The removal model returned an empty result. Please try a different photo.');
-    resultBlob = out;
+    setProgress(0.99, 'Refining edges…');
+    resultBlob = await refineAlpha(out);
     setProgress(1, 'Done');
     $('#result').hidden = false;
     await refreshDownload();
     $('#progress-wrap').hidden = true;
+    requestAnimationFrame(() => $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   } catch (e) {
     showError('Background removal failed: ' + (e.message || e) +
       ' — check your internet connection for the first model download, then try again. Your photo was not uploaded anywhere.');
   } finally {
-    $('#process-btn').disabled = false;
+    running = false;
+    btn.disabled = !sourceFile;
+    btn.textContent = 'Remove Background';
   }
 }
 
@@ -85,6 +180,13 @@ document.addEventListener('DOMContentLoaded', () => {
   zone.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
   });
+  /* Preload on intent: hovering/focusing/touching upload or samples. */
+  const intent = () => preloadModel();
+  ['pointerenter', 'focus', 'touchstart'].forEach((ev) => {
+    zone.addEventListener(ev, intent, { passive: true });
+    document.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener(ev, intent, { passive: true }));
+  });
+
   const accept = async (file) => {
     if (!file) return false;
     if (!/\.(jpe?g|png|webp)$/i.test(file.name)) { showError('Please choose a JPG, PNG or WebP image.'); return false; }
@@ -96,6 +198,10 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#before-wrap').hidden = false;
     $('#file-label').textContent = file.name + ' (' + fmtSize(file.size) + ')';
     $('#process-btn').disabled = false;
+    const shell = $('#tool-shell');
+    if (shell) shell.classList.add('has-files');
+    preloadModel();
+    run(); /* removal starts automatically, no extra click */
     return true;
   };
   input.addEventListener('change', () => { accept(input.files[0]); input.value = ''; });
@@ -136,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const blob = await res.blob();
         const file = new File([blob], 'sample-' + name, { type: blob.type || 'image/jpeg' });
         $('#progress-wrap').hidden = true;
-        if (await accept(file)) run();
+        await accept(file);
       } catch (e) {
         showError('The sample photo could not be loaded: ' + (e.message || e));
       }
@@ -150,6 +256,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const apply = () => box.style.setProperty('--pos', range.value + '%');
     range.addEventListener('input', apply);
     apply();
+  });
+
+  /* Quality choice: high detail (default) or faster/smaller download. */
+  document.querySelectorAll('[data-quality]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (quality === b.dataset.quality) return;
+      quality = b.dataset.quality;
+      document.querySelectorAll('[data-quality]').forEach((x) => x.classList.toggle('active', x === b));
+      $('#model-note').textContent = quality === 'medium'
+        ? 'First use downloads the high-detail model (~84 MB) once, then it is cached. Faster quality downloads ~42 MB.'
+        : 'First use downloads the faster model (~42 MB) once, then it is cached. High detail downloads ~84 MB.';
+      preloadModel();
+      if (sourceFile && !running) run();
+    });
   });
 
   $('#process-btn').addEventListener('click', run);

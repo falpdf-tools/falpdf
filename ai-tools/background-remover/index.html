@@ -6,6 +6,8 @@
 <title>Remove BG: Free Background Remover Online — FalPDF</title>
 <meta name="description" content="Remove image backgrounds automatically, free and in full resolution. Download a transparent PNG, or add a white or custom color background. Processed right in your browser — your photo is never uploaded.">
 <link rel="canonical" href="https://falpdf.com/ai-tools/background-remover/">
+
+<link rel="alternate" type="application/rss+xml" title="FalPDF Blog" href="../../blog/feed.xml">
 <meta property="og:title" content="Remove BG: Free Background Remover Online — FalPDF">
 <meta property="og:description" content="Remove image backgrounds automatically, free and in full resolution. Download a transparent PNG, or add a white or custom color background. Processed right in your browser — your photo is never uploaded.">
 <meta property="og:type" content="website">
@@ -18,7 +20,7 @@
 <meta name="twitter:image" content="https://falpdf.com/assets/img/og-falpdf.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E5322D'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Background Remover free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Background Remover on FalPDF is completely free, with no sign-up and no watermark on your output file."}},{"@type":"Question","name":"Are my files uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Background Remover processes your file directly in your browser. Your documents stay on your device and are never sent to our servers."}},{"@type":"Question","name":"Does it work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes, FalPDF works in modern mobile and desktop browsers. Very large files may be slower on phones with less memory."}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Background Remover — FalPDF","description":"Remove image backgrounds automatically, free and in full resolution. Download a transparent PNG, or add a white or custom color background. Processed right in your browser — your photo is never uploaded.","url":"https://falpdf.com/ai-tools/background-remover/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"RUAStudios"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://falpdf.com/"},{"@type":"ListItem","position":2,"name":"Background Remover","item":"https://falpdf.com/ai-tools/"},{"@type":"ListItem","position":3,"name":"Remove BG","item":"https://falpdf.com/ai-tools/background-remover/"}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is my photo uploaded to remove the background?","acceptedAnswer":{"@type":"Answer","text":"No. The removal model runs on your device, in your browser. On first use your browser downloads the model itself from staticimgly.com (about 84 MB for High detail, 42 MB for Faster, then cached); your photo is never sent anywhere."}},{"@type":"Question","name":"Why is the first removal slower than later ones?","acceptedAnswer":{"@type":"Answer","text":"The first use downloads the removal model once. After that it is cached on your device, so later photos start processing straight away. On mobile data, the Faster quality option downloads about half as much."}},{"@type":"Question","name":"Can I fix edges the automatic removal got wrong?","acceptedAnswer":{"@type":"Answer","text":"Yes. After removal, use the erase brush to remove leftover background and the restore brush to paint back parts of the original photo, with undo and redo if you change your mind."}},{"@type":"Question","name":"PNG or JPG — which should I download?","acceptedAnswer":{"@type":"Answer","text":"PNG keeps transparency, so it is best for cut-outs you will place over something else. JPG is smaller and works everywhere, but it cannot be transparent, so choose a white, color or image background first."}},{"@type":"Question","name":"What kinds of photos work best?","acceptedAnswer":{"@type":"Answer","text":"A clear subject with some contrast against the background: people, products, pets, cars and shoes all work well. Very busy backgrounds or a subject the same color as the wall behind it are harder, and the editor brushes help finish those."}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Background Remover — FalPDF","description":"Remove image backgrounds automatically, free and in full resolution. Download a transparent PNG, or add a white or custom color background. Processed right in your browser — your photo is never uploaded.","url":"https://falpdf.com/ai-tools/background-remover/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"RUAStudios"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://falpdf.com/"},{"@type":"ListItem","position":2,"name":"Background Remover","item":"https://falpdf.com/ai-tools/"},{"@type":"ListItem","position":3,"name":"Remove BG","item":"https://falpdf.com/ai-tools/background-remover/"}]}</script></head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
@@ -32,6 +34,7 @@
   </div>
 </header>
 <main>
+<noscript><div class="container"><p class="noscript-note">FalPDF tools need JavaScript, because your files are processed in your browser and never uploaded. Please enable JavaScript to use the tools — the blog and guides work without it.</p></div></noscript>
 
 <section class="container tool-shell" id="tool-shell">
   <div class="tool-layout">
@@ -61,7 +64,7 @@
       <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
       <div class="samples">
         <p>No image handy? Try a sample:</p>
-        <div class="sample-row"><button type="button" class="sample-thumb" data-sample="dog.jpg" aria-label="Try the dog sample photo"><img src="../../assets/img/samples/dog.jpg" alt="Dog sample photo" loading="lazy"></button><button type="button" class="sample-thumb" data-sample="cat.jpg" aria-label="Try the cat sample photo"><img src="../../assets/img/samples/cat.jpg" alt="Cat sample photo" loading="lazy"></button><button type="button" class="sample-thumb" data-sample="shoe.jpg" aria-label="Try the shoe sample photo"><img src="../../assets/img/samples/shoe.jpg" alt="Shoe sample photo" loading="lazy"></button><button type="button" class="sample-thumb" data-sample="car.jpg" aria-label="Try the car sample photo"><img src="../../assets/img/samples/car.jpg" alt="Car sample photo" loading="lazy"></button></div>
+        <div class="sample-row"><button type="button" class="sample-thumb" data-sample="dog.jpg" aria-label="Try the dog sample photo"><img src="../../assets/img/samples/dog.jpg" alt="Dog sample photo" width="800" height="600" loading="lazy" decoding="async"></button><button type="button" class="sample-thumb" data-sample="cat.jpg" aria-label="Try the cat sample photo"><img src="../../assets/img/samples/cat.jpg" alt="Cat sample photo" width="666" height="800" loading="lazy" decoding="async"></button><button type="button" class="sample-thumb" data-sample="shoe.jpg" aria-label="Try the shoe sample photo"><img src="../../assets/img/samples/shoe.jpg" alt="Shoe sample photo" width="800" height="601" loading="lazy" decoding="async"></button><button type="button" class="sample-thumb" data-sample="car.jpg" aria-label="Try the car sample photo"><img src="../../assets/img/samples/car.jpg" alt="Car sample photo" width="800" height="600" loading="lazy" decoding="async"></button></div>
         <p class="sample-credit">Sample photos from Wikimedia Commons (CC0 / free licences)</p>
       </div>
       <p id="file-label" class="file-label"></p>
@@ -82,13 +85,29 @@
       <aside class="result-panel">
         <h2>Your image is ready</h2>
         <p class="result-note">Background removed on your device — your photo was never uploaded.</p>
+        <p class="result-resolution" id="result-resolution">Original resolution</p>
         <a id="download-btn" class="btn btn-download btn-big result-download" href="#" download>⬇ Download PNG</a>
+        <a id="download-jpg-btn" class="btn btn-big result-download-jpg" href="#" download>⬇ Download JPG</a>
         <div class="bg-choices">
           <span>Background:</span>
           <button type="button" class="chip active" data-bg="transparent">Transparent</button>
           <button type="button" class="chip" data-bg="white">White</button>
+          <button type="button" class="chip" data-bg="black">Black</button>
           <button type="button" class="chip" data-bg="custom">Custom color</button>
+          <button type="button" class="chip" data-bg="image">Image</button>
           <span id="bg-color-wrap" hidden><input type="color" id="bg-color" value="#E5322D" aria-label="Custom background color"></span>
+        </div>
+        <div class="bg-image-controls" id="bg-image-controls" hidden>
+          <label class="chip bg-image-upload" for="bg-image-input">Upload background image</label>
+          <input type="file" id="bg-image-input" accept=".jpg,.jpeg,.png,.webp" hidden>
+          <span class="bg-image-name" id="bg-image-name"></span>
+          <div class="bg-image-presets">
+            <button type="button" class="chip" id="bg-cover-btn">Cover</button>
+            <button type="button" class="chip" id="bg-contain-btn">Contain</button>
+          </div>
+          <label class="editor-slider-row"><span>Size</span><input type="range" id="bg-image-scale" min="20" max="300" value="100" aria-label="Background image size"><span class="editor-slider-val" id="bg-image-scale-val">100%</span></label>
+          <label class="editor-slider-row"><span>Move ↔</span><input type="range" id="bg-image-x" min="-100" max="100" value="0" aria-label="Background image horizontal position"><span class="editor-slider-val" id="bg-image-x-val">0</span></label>
+          <label class="editor-slider-row"><span>Move ↕</span><input type="range" id="bg-image-y" min="-100" max="100" value="0" aria-label="Background image vertical position"><span class="editor-slider-val" id="bg-image-y-val">0</span></label>
         </div>
         <div class="result-continue">
           <h3>Continue working with your image. It's free.</h3>
@@ -108,16 +127,57 @@
             <button type="button" id="rename-save" class="chip">Save</button>
           </span>
         </div>
-        <div class="ba-box checker"><img id="after-img" alt="Photo with background removed"></div>
+        <div class="editor-toolbar" role="toolbar" aria-label="Image editor tools">
+          <div class="editor-tool-group" role="group" aria-label="Brush tools">
+            <button type="button" class="chip editor-tool active" data-tool="erase" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Erase</button>
+            <button type="button" class="chip editor-tool" data-tool="restore" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restore</button>
+            <button type="button" class="chip editor-tool" data-tool="pan" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Move</button>
+          </div>
+          <label class="editor-brush-size"><span>Brush</span><input type="range" id="brush-size" min="2" max="40" value="12" aria-label="Brush size"><span class="editor-slider-val" id="brush-size-val"></span></label>
+          <div class="editor-tool-group" role="group" aria-label="Edit history">
+            <button type="button" class="chip" id="undo-btn" disabled>↩ Undo</button>
+            <button type="button" class="chip" id="redo-btn" disabled>↪ Redo</button>
+            <button type="button" class="chip" id="reset-edits-btn" disabled>Reset edits</button>
+          </div>
+          <div class="editor-tool-group" role="group" aria-label="Zoom">
+            <button type="button" class="chip" id="zoom-out-btn" aria-label="Zoom out">−</button>
+            <span class="editor-zoom-label" id="zoom-label">100%</span>
+            <button type="button" class="chip" id="zoom-in-btn" aria-label="Zoom in">+</button>
+            <button type="button" class="chip" id="zoom-reset-btn">Reset view</button>
+          </div>
+        </div>
+        <div class="editor-viewport" id="editor-viewport">
+          <canvas id="editor-canvas" aria-label="Edited photo preview. Use the erase or restore brush to touch up the cut-out."></canvas>
+          <img id="after-img" alt="Photo with background removed" hidden>
+          <span class="compare-pill before" id="editor-before-pill" hidden>Before</span>
+          <span class="compare-pill after" id="editor-after-pill" hidden>After</span>
+          <div class="editor-compare-line" id="editor-compare-line" hidden></div>
+          <div class="brush-cursor" id="brush-cursor" hidden></div>
+        </div>
+        <div class="editor-compare-row">
+          <span>Before</span>
+          <input type="range" id="compare-slider" min="0" max="100" value="0" aria-label="Before and after comparison slider">
+          <span>After</span>
+        </div>
+        <p class="editor-hint">Erase removes more, Restore paints the original photo back. Scroll or pinch to zoom, use Move to pan when zoomed.</p>
       </div>
     </div>
   </div>
-  <!-- Ad slot: below-tool (empty until ads are enabled) --><div class="ad-slot" aria-hidden="true"></div>
 </section>
 <section class="section container">
   <div class="section-head"><span class="badge"><span class="dot"></span>How it works</span><h2>How to use Background Remover</h2></div>
-  <ol class="steps"><li><span class="step-num">1</span><strong>Choose a photo</strong>Upload, drag and drop, paste with Ctrl+V, or tap a sample above. A clear subject works best.</li><li><span class="step-num">2</span><strong>Remove the background</strong>Removal starts automatically and runs entirely on your device. High detail downloads the model once (~84 MB, then cached); Faster quality is ~42 MB.</li><li><span class="step-num">3</span><strong>Download your PNG</strong>Pick transparent, white or any color background and download at the original resolution.</li></ol>
+  <ol class="steps"><li><span class="step-num">1</span><strong>Choose a photo</strong>Upload, drag and drop, paste with Ctrl+V, or tap a sample above. A clear subject works best.</li><li><span class="step-num">2</span><strong>Remove the background</strong>Removal starts automatically and runs entirely on your device. High detail downloads the model once (~84 MB, then cached); Faster quality is ~42 MB.</li><li><span class="step-num">3</span><strong>Edit and download</strong>Touch up edges with the erase and restore brushes, pick a transparent, white, black, color or your own image background, then download PNG or JPG at the original resolution.</li></ol>
 </section>
+<section class="section container narrow"><div class="tool-guide"><h2>Getting a clean cut-out</h2>
+<p>The remover works best when the subject is clearly different from what is behind it — a person against a wall, a product on a table, a pet on the floor. Hair, fur and other fine edges are handled by the high-detail model; if an edge still keeps a fringe of the old background, the erase brush in the editor cleans it up, and the restore brush paints back anything removed by mistake.</p>
+<p>White subjects on white backgrounds, such as a white shoe or laptop on a white desk, are the hardest case for any background remover. FalPDF runs extra checks for those scenes, but a photo with a little contrast behind the subject will still give the cleanest result.</p>
+<h3>Transparent, white, color or your own background</h3>
+<ul>
+<li><strong>Transparent PNG</strong> is the right choice for logos, product listings, stickers and placing the subject over another design.</li>
+<li><strong>White background JPG</strong> suits marketplaces, forms and documents that expect a plain white backdrop.</li>
+<li><strong>Custom color or your own image</strong> lets you build a finished picture — for example a product photo on a brand color, or a portrait over a new scene — then download it as PNG or JPG.</li>
+<li>Downloads keep the original photo resolution. Nothing is downscaled to a small preview size.</li>
+</ul></div></section>
 <section class="section container">
   <div class="section-head"><span class="badge"><span class="dot"></span>Why FalPDF</span><h2>Free, private and <span class="accent">honest</span></h2></div>
   <div class="features">
@@ -126,7 +186,8 @@
     <div><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="2"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><h3>Any device</h3><p>Works in modern browsers on phone, tablet and desktop — nothing to install.</p></div>
   </div>
 </section>
-<section class="section container narrow"><div class="section-head"><span class="badge"><span class="dot"></span>Good to know</span><h2>Frequently asked questions</h2></div><details class="faq"><summary>Is Background Remover free to use?</summary><p>Yes. Background Remover on FalPDF is completely free, with no sign-up and no watermark on your output file.</p></details><details class="faq"><summary>Are my files uploaded to a server?</summary><p>No. Background Remover processes your file directly in your browser. Your documents stay on your device and are never sent to our servers.</p></details><details class="faq"><summary>Does it work on mobile?</summary><p>Yes, FalPDF works in modern mobile and desktop browsers. Very large files may be slower on phones with less memory.</p></details></section>
+<div class="container"><div class="ad-slot ad-native" data-ad="native" data-ad-label="below-tool"><span class="ad-label">Advertisement</span><div class="ad-inner"><div id="container-4188c5496d3f1aece116de6eae399e1a"></div></div></div></div>
+<section class="section container narrow"><div class="section-head"><span class="badge"><span class="dot"></span>Good to know</span><h2>Frequently asked questions</h2></div><details class="faq"><summary>Is my photo uploaded to remove the background?</summary><p>No. The removal model runs on your device, in your browser. On first use your browser downloads the model itself from staticimgly.com (about 84 MB for High detail, 42 MB for Faster, then cached); your photo is never sent anywhere.</p></details><details class="faq"><summary>Why is the first removal slower than later ones?</summary><p>The first use downloads the removal model once. After that it is cached on your device, so later photos start processing straight away. On mobile data, the Faster quality option downloads about half as much.</p></details><details class="faq"><summary>Can I fix edges the automatic removal got wrong?</summary><p>Yes. After removal, use the erase brush to remove leftover background and the restore brush to paint back parts of the original photo, with undo and redo if you change your mind.</p></details><details class="faq"><summary>PNG or JPG — which should I download?</summary><p>PNG keeps transparency, so it is best for cut-outs you will place over something else. JPG is smaller and works everywhere, but it cannot be transparent, so choose a white, color or image background first.</p></details><details class="faq"><summary>What kinds of photos work best?</summary><p>A clear subject with some contrast against the background: people, products, pets, cars and shoes all work well. Very busy backgrounds or a subject the same color as the wall behind it are harder, and the editor brushes help finish those.</p></details></section>
 </main>
 <footer class="site-footer">
   <div class="container footer-grid">
@@ -134,12 +195,14 @@
       <a class="logo" href="../../"><span class="logo-mark">F</span><span>Fal<span class="logo-accent">PDF</span></span></a>
       <p class="footer-blurb">Free PDF tools and background removal that run in your browser. Your files stay on your device.</p>
     </div>
-    <div><h4>PDF Tools</h4><a href="../../pdf-tools/jpg-to-pdf/">JPG to PDF</a><a href="../../pdf-tools/png-to-pdf/">PNG to PDF</a><a href="../../pdf-tools/webp-to-pdf/">WEBP to PDF</a><a href="../../pdf-tools/pdf-to-jpg/">PDF to JPG</a><a href="../../pdf-tools/pdf-to-png/">PDF to PNG</a><a href="../../pdf-tools/pdf-to-webp/">PDF to WEBP</a></div>
-    <div><h4>More Tools</h4><a href="../../pdf-tools/merge-pdf/">Merge PDF</a><a href="../../pdf-tools/split-pdf/">Split PDF</a><a href="../../pdf-tools/compress-pdf/">Compress PDF</a><a href="../../pdf-tools/organize-pdf/">Organize PDF</a><a href="../../pdf-tools/delete-pdf-pages/">Delete PDF Pages</a><a href="../../pdf-tools/extract-pdf-pages/">Extract PDF Pages</a></div>
+    <div><h4>Convert Tools</h4><a href="../../pdf-tools/jpg-to-pdf/">JPG to PDF</a><a href="../../pdf-tools/png-to-pdf/">PNG to PDF</a><a href="../../pdf-tools/webp-to-pdf/">WEBP to PDF</a><a href="../../pdf-tools/pdf-to-jpg/">PDF to JPG</a><a href="../../pdf-tools/pdf-to-png/">PDF to PNG</a><a href="../../pdf-tools/pdf-to-webp/">PDF to WEBP</a></div>
+    <div><h4>Organize Tools</h4><a href="../../pdf-tools/merge-pdf/">Merge PDF</a><a href="../../pdf-tools/split-pdf/">Split PDF</a><a href="../../pdf-tools/compress-pdf/">Compress PDF</a><a href="../../pdf-tools/organize-pdf/">Organize PDF</a><a href="../../pdf-tools/delete-pdf-pages/">Delete PDF Pages</a><a href="../../pdf-tools/extract-pdf-pages/">Extract PDF Pages</a></div>
+    <div><h4>Edit Tools</h4><a href="../../pdf-tools/rotate-pdf/">Rotate PDF</a><a href="../../pdf-tools/add-page-numbers/">Add Page Numbers</a><a href="../../pdf-tools/add-watermark/">Add Watermark</a><a href="../../pdf-tools/add-text-to-pdf/">Add Text to PDF</a><a href="../../pdf-tools/add-image-to-pdf/">Add Image to PDF</a><a href="../../pdf-tools/pdf-metadata-editor/">PDF Metadata Editor</a><a href="../../ai-tools/background-remover/">Background Remover</a></div>
     <div><h4>Company</h4>
       <a href="../../about-us/">About Us</a><a href="../../contact-us/">Contact Us</a>
       <a href="../../privacy-policy/">Privacy Policy</a><a href="../../terms-of-service/">Terms of Service</a>
-      <a href="../../ai-tools/background-remover/">Background Remover</a><a href="../../blog/">Blog</a>
+      <a href="../../ai-tools/">Background Remover Tools</a><a href="../../blog/">Blog</a>
+      <a href="../../blog/feed.xml">Blog RSS Feed</a>
     </div>
   </div>
   <div class="container footer-bottom">
@@ -147,6 +210,7 @@
     <p>FalPDF — A product by RUAStudios.</p>
   </div>
 </footer>
+<script src="../../assets/js/ads.js" defer></script>
 <script type="importmap">{"imports":{"onnxruntime-web":"../../assets/vendor/bg-removal/ort.mjs","onnxruntime-web/webgpu":"../../assets/vendor/bg-removal/ort-webgpu.mjs"}}</script>
 <script type="module" src="../../assets/js/bg-remover.js"></script>
 </body>

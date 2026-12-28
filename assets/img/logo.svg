@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FalPDF logo">
+  <title>FalPDF logo</title>
+  <rect width="64" height="64" rx="14" fill="#1A1A1E"/>
+  <!-- back page -->
+  <path d="M24 8h14l8 8v32H24z" fill="#F6C7C5" transform="rotate(6 35 28)"/>
+  <!-- front page -->
+  <path d="M16 12h16l9 9v35H16z" fill="#ffffff"/>
+  <path d="M32 12l9 9h-9z" fill="#E5322D" opacity="0.35"/>
+  <!-- F -->
+  <path d="M23 25h12v5h-7v4h6v5h-6v11h-5z" fill="#E5322D"/>
+  <!-- PDF tab -->
+  <rect x="30" y="45" width="20" height="11" rx="2.5" fill="#E5322D"/>
+  <text x="40" y="53.5" font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="bold" fill="#ffffff" text-anchor="middle">PDF</text>
+</svg>
